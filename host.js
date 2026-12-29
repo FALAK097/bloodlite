@@ -6,7 +6,11 @@ const make = (tag, text, cls = '') =>
   })
 const button = (text, onclick) =>
   Object.assign(make('button', text), { onclick })
-const bytes = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0))
+// The engine dominates startup. Decode its embedded bytes directly where supported.
+const bytes = (str) =>
+  typeof Uint8Array.fromBase64 === 'function'
+    ? Uint8Array.fromBase64(str)
+    : Uint8Array.from(atob(str), (c) => c.charCodeAt(0))
 const show = (id, visible = true) => (el(id).hidden = !visible)
 const click = (id, fn) => (el(id).onclick = fn)
 const closeDialogs = () =>

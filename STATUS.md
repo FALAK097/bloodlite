@@ -1,0 +1,37 @@
+# Engineering status
+
+This repository is a reduced preview. A passing subset does not certify any complete release gate.
+
+## Ownership and pins
+
+| Component | Implementation |
+| --- | --- |
+| Blood compiler | 0.0.26, build 9278c48e, Linux x86-64 archive verified in bootstrap.sh |
+| Engine source | anomalyco/blood at 3a4ccc4d53ec1cc0ef19a541a2c35c416b14af9d, bsqlite.cabi, wasm32 release |
+| Blood Web | anomalyco/blood-web at 49f7dca595840836a4edbdd2894113de9f5e3cd0, optimized for size |
+| LLVM | Debian 19.1.7-3+b1 clang, libclang-cpp, libllvm and lld with SHA-256 checks |
+| viewer.blood | Header validation, identifier quoting, query construction, bound predicates, metadata, pagination helpers, export serialization |
+| chrome.blood | Blood Web header controls and appearance state, reusing the generic upstream island ABI |
+| patcher.js | Generated from the pinned DOM adapter without automatic boot, remote hooks, template HTML or trusted HTML insertion |
+| host.js | Browser APIs, event handling, dialogs, grid rendering, session UI and request dispatch. Some screen state and behavior still live here. DB-02 remains incomplete. |
+| worker.js | Versioned message routing, metadata cache, catalog checks and relationship transport. Further state and policy migration to Blood is required. |
+| bridge.js | ABI calls, typed memory access, decimal-safe BigInt transport, bounded batches, no dynamic SQL construction |
+| build.py | Checks the WASM memory section, caps it at 2,048 pages, embeds bytes and static worker source, and fingerprints assets |
+
+The engine can prepare statements and report statement information. That interface alone does not authorize nested functions, schema expressions or every implicit operation. There is no user-controlled SQL path. The preview's conservative DDL guard can refuse ordinary tables. It is not a full schema validator. The worker must be reviewed before handling adversarial snapshots.
+
+## Release checklist
+
+| Requirements | Evidence and open work |
+| --- | --- |
+| DB-01, SEC-03, T03–04 | External SQLite fixture, read-only image, denied direct mutations, bound lookup, fixed join and signed extrema tested. Parser authorization and free-form SQL remain blocked. |
+| UX-01–06, DB-04, T01–02, T06–07 | Chromium offline demo and second file, inspector return, paging, NULL and literal filters, unusual names, binary lengths, REALs, WITHOUT ROWID and schema tested in part. Deep offsets, ties, composite links, view support, virtual scrolling, long fields and malformed structures need work. |
+| DB-03, SEC-01–02, T05, T08 | Session IDs, stale response checks, cancellation, storage and HTTP request checks. Busy-loop test misses target. Back/forward cache, worker traffic and full privacy audit pending. |
+| UX-07–08, SEC-04–05, T09–10, T15 | Fixed sample join, typed JSON and protected CSV. Differential suite checks cross-page export and formula prefixes. General SQL editor, history, range selection, multiple predicates, database-wide search and full export types pending. |
+| UX-09–10, T11 | Keyboard drill-down, Escape, theme, 375 px emulation, bad-file recovery tested. Screen readers, physical touch devices, zoom, forced colors and comprehensive layout review pending. |
+| PERF-01–02, T12 | Local timing samples and reference comparison only. Full memory, scroll, network and reference-device matrix pending. |
+| OPS-01–03, DB-02, T13–14 | Static build, local CSP, pinned tools and adapter inventory. Blood ownership, dependency audit, protected CI and live-origin validation pending. |
+
+## Deployment and rollback
+
+No production origin is endorsed. After release gates pass, archive dist with its hashes, use a dedicated Cloudflare Pages project with Direct Upload, and disable injected analytics, script rewriting and preview builds from untrusted branches. Keep credentials outside the build. Verify the response headers from _headers, MIME types, no redirects, no added scripts, offline sample and local-file workflow on a synthetic preview. Promote the identical artifact and repeat the checks. On a privacy or correctness regression, roll back to the last verified deployment or publish a maintenance page. Tell users to close affected tabs. Existing tabs cannot be forcibly updated.

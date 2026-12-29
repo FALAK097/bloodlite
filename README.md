@@ -52,6 +52,10 @@ bash baseline/run.sh
 
 The release flag enforces the 250 ms busy-worker disposal threshold. See [benchmark evidence](BENCHMARKS.md), [implementation and release status](STATUS.md) and [security policy](SECURITY.md). The upstream SQLite comparison is a separate Node process. Its npm dependencies never enter dist.
 
+## Performance lab
+
+Start with the [measured highlights](BENCHMARK-SUMMARY.md), [target review](BENCHMARKS.md), [competitor results](COMPARISON.md), [optimization evidence](PERFORMANCE.md) and [privacy tests](PRIVACY-REPORT.md). After [benchmark setup](benchmarks/README.md), run `bash benchmarks/run.sh quick` for a smoke test. The full suite includes third-party page loads with no user files.
+
 ## License
 
 Original work uses the [MIT license](LICENSE). Blood and Blood Web are MIT licensed. Their notices and Unicode attribution are in [notices](notices/). The benchmark-only SQLite WASM package is pinned in [baseline](baseline/package-lock.json) and distributed separately by its publisher.

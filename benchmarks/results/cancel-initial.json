@@ -1,0 +1,304 @@
+{
+ "start": "2026-12-29T23:23:37.248237+00:00",
+ "commit": "6f842c23f7f41ae303b1f7d38610134cd04c599e",
+ "build": {
+  "dist/icon.svg": "641dc2cf27e7ddc94f728ef88e2f6bbe09b5e1ba8cbb77d0f45410c338a35ade",
+  "dist/_headers": "13ef09c28246d76a087ce4aaac3da86a4b7127addf38a5bdb79bc6bbda78f29f",
+  "dist/index.html": "950d370a482f908e2570eea09de73270845afa661df4b46d0961a259e62b6063",
+  "dist/assets/9493090090162af9bf67.css": "9493090090162af9bf6731f2cdb845922d6b5d9c4c2fe6ec34a808c71ddaf6b9",
+  "dist/assets/b0643bb4a9536f31360c.js": "b0643bb4a9536f31360c3d041b6072551c97d278ddc86787a4f37522d5411b5e"
+ },
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "logical": 3,
+ "physical": 3,
+ "cpu_quota": "200000 100000",
+ "ram_available": 9426378752,
+ "ram_limit": "8589934592",
+ "os": "Debian GNU/Linux 13 (trixie)",
+ "kernel": "6.18.64",
+ "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+ "display": "headless, physical refresh NOT MEASURED",
+ "blood": "0.0.26 9278c48e",
+ "web": "49f7dca595840836a4edbdd2894113de9f5e3cd0",
+ "bsqlite": "3a4ccc4d53ec1cc0ef19a541a2c35c416b14af9d",
+ "flags": "wasm32 --cdylib --release / web --opt z, LLVM 19.1.7",
+ "network": "loopback",
+ "python": "3.12.14",
+ "sqlite": "3.53.1",
+ "node": "v24.22.3",
+ "samples": [
+  {
+   "i": -1,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 33.099999997764826,
+    "stillBusy": false
+   },
+   "dispatch": 10.700000002980232,
+   "close": 15.2998046875,
+   "recover": 99
+  },
+  {
+   "i": -1,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 18.199999999254942,
+    "stillBusy": true
+   },
+   "dispatch": 1.8999999985098839,
+   "close": 2009.39990234375,
+   "recover": 74.79999999701977
+  },
+  {
+   "i": 0,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 18.100000001490116,
+    "stillBusy": true
+   },
+   "dispatch": 1.5999999977648258,
+   "close": 2005.699951171875,
+   "recover": 68.59999999776483
+  },
+  {
+   "i": 0,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.699999999254942,
+   "close": 10.300048828125,
+   "recover": 124.10000000149012
+  },
+  {
+   "i": 1,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 34.30000000074506,
+    "stillBusy": false
+   },
+   "dispatch": 1.699999999254942,
+   "close": 12.400146484375,
+   "recover": 84.5
+  },
+  {
+   "i": 1,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 20.899999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 1.5,
+   "close": 2003.400146484375,
+   "recover": 72
+  },
+  {
+   "i": 2,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 22.799999997019768,
+    "stillBusy": true
+   },
+   "dispatch": 2.400000002235174,
+   "close": 2006.099853515625,
+   "recover": 86.5
+  },
+  {
+   "i": 2,
+   "method": "sort",
+   "input": null,
+   "dispatch": 3.300000000745058,
+   "close": 6.5,
+   "recover": 72.30000000074506
+  },
+  {
+   "i": 3,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 29.199999999254942,
+    "stillBusy": false
+   },
+   "dispatch": 2.900000002235174,
+   "close": 7.400146484375,
+   "recover": 85.30000000074506
+  },
+  {
+   "i": 3,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.399999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 1.800000000745058,
+   "close": 2012.400146484375,
+   "recover": 79.60000000149012
+  },
+  {
+   "i": 4,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 25.100000001490116,
+    "stillBusy": true
+   },
+   "dispatch": 3.399999998509884,
+   "close": 2010.0,
+   "recover": 64.39999999850988
+  },
+  {
+   "i": 4,
+   "method": "sort",
+   "input": null,
+   "error": "operation finished before cancel"
+  },
+  {
+   "i": 5,
+   "method": "sort",
+   "input": null,
+   "dispatch": 2.5,
+   "close": 15.599853515625,
+   "recover": 101
+  },
+  {
+   "i": 5,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 17.699999999254942,
+    "stillBusy": true
+   },
+   "dispatch": 2.600000001490116,
+   "close": 2026.900146484375,
+   "recover": 107.30000000074506
+  },
+  {
+   "i": 6,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 20.800000000745058,
+    "stillBusy": true
+   },
+   "dispatch": 3.5,
+   "close": 2020.60009765625,
+   "recover": 101.30000000074506
+  },
+  {
+   "i": 6,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 29.800000000745058,
+    "stillBusy": false
+   },
+   "dispatch": 3.5,
+   "close": 10.199951171875,
+   "recover": 80
+  },
+  {
+   "i": 7,
+   "method": "sort",
+   "input": null,
+   "error": "operation finished before cancel"
+  },
+  {
+   "i": 7,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 18.899999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 2,
+   "close": 2005.5,
+   "recover": 70
+  },
+  {
+   "i": 8,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 28,
+    "stillBusy": true
+   },
+   "dispatch": 2.099999997764826,
+   "close": 2008.89990234375,
+   "recover": 58.900000002235174
+  },
+  {
+   "i": 8,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.8999999985098839,
+   "close": 6.10009765625,
+   "recover": 63.099999997764826
+  },
+  {
+   "i": 9,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 25.5,
+    "stillBusy": false
+   },
+   "dispatch": 2.2000000029802322,
+   "close": 13.7998046875,
+   "recover": 74.19999999925494
+  },
+  {
+   "i": 9,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 17.399999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 2,
+   "close": 2035.89990234375,
+   "recover": 86.30000000074506
+  },
+  {
+   "i": 10,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 21.400000002235174,
+    "stillBusy": true
+   },
+   "dispatch": 1.6000000014901161,
+   "close": 2006.800048828125,
+   "recover": 66.40000000223517
+  },
+  {
+   "i": 10,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.5,
+   "close": 13.10009765625,
+   "recover": 70.79999999701977
+  },
+  {
+   "i": 11,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 18.099999997764826,
+    "stillBusy": false
+   },
+   "error": "operation finished before cancel"
+  }
+ ],
+ "errors": [
+  "operation finished before cancel",
+  "operation finished before cancel",
+  "operation finished before cancel"
+ ],
+ "fixture": "8e487ae05d6729b02287d21b34dd19d8b8708d73c25fb2b9c909660d3e0ebd1b",
+ "end": "2026-12-29T23:24:10.427582+00:00"
+}

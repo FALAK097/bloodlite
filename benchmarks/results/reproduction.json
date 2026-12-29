@@ -1,0 +1,38 @@
+{
+  "setup": "benchmarks/README.md",
+  "original": "486bb57f47ae8ec63e1e3b7600500b74aebd290a",
+  "optimized": "6f842c23f7f41ae303b1f7d38610134cd04c599e",
+  "production": {
+    "dist/icon.svg": "641dc2cf27e7ddc94f728ef88e2f6bbe09b5e1ba8cbb77d0f45410c338a35ade",
+    "dist/_headers": "13ef09c28246d76a087ce4aaac3da86a4b7127addf38a5bdb79bc6bbda78f29f",
+    "dist/index.html": "950d370a482f908e2570eea09de73270845afa661df4b46d0961a259e62b6063",
+    "dist/assets/9493090090162af9bf67.css": "9493090090162af9bf6731f2cdb845922d6b5d9c4c2fe6ec34a808c71ddaf6b9",
+    "dist/assets/b0643bb4a9536f31360c.js": "b0643bb4a9536f31360c3d041b6072551c97d278ddc86787a4f37522d5411b5e"
+  },
+  "commands": [
+    "bash bootstrap.sh",
+    "python -m pip install -r benchmarks/requirements.txt",
+    "npm ci --ignore-scripts --prefix benchmarks",
+    "bash benchmarks/run.sh quick",
+    "bash benchmarks/run.sh full 486bb57",
+    "bash benchmarks/run.sh compare 486bb57 6f842c2",
+    "RESULTS=benchmarks/results bash benchmarks/run.sh reports"
+  ],
+  "requires": "Complete optional setup before full. Use a separate output directory for new runs. Archived observations came from individual suite commands.",
+  "datasets": "matrix.json#cases",
+  "environment": "after.json",
+  "versions": [
+    "engine-env.json",
+    "browser-packages.json",
+    "desktop.json",
+    "browsers.json"
+  ],
+  "deployment": "NOT MEASURED",
+  "failures": {
+    "resources-tab-error": "Playwright required explicit context for second tab",
+    "resources-initial": "download timeout",
+    "export-initial": "burst download timeout",
+    "cancel-initial": "delayed cancellation missed completed sorts",
+    "browsers": "Firefox navigation timeouts and WebKit missing libraries"
+  }
+}

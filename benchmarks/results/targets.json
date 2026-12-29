@@ -1,0 +1,87 @@
+[
+ {
+  "target": "Compressed first transfer \u2264 4 MiB",
+  "status": "PASS",
+  "evidence": "Local gzip p95 2,952,023 B"
+ },
+ {
+  "target": "Warm startup \u2264 800 ms",
+  "status": "PASS",
+  "evidence": "30 observations, p95 178.30 ms on loopback"
+ },
+ {
+  "target": "Cold startup \u2264 2.5 s",
+  "status": "NOT MEASURED",
+  "evidence": "No deployed URL at 50 Mbps and 40 ms RTT. Local 30 observations, p95 420.60 ms"
+ },
+ {
+  "target": "5 MiB to visible rows \u2264 250 ms",
+  "status": "PASS",
+  "evidence": "30 observations, p95 149.70 ms"
+ },
+ {
+  "target": "100 MiB to rows \u2264 1.5 s",
+  "status": "UNSUPPORTED",
+  "evidence": "5 MiB cap enforced"
+ },
+ {
+  "target": "Million-row indexed lookup \u2264 100 ms",
+  "status": "UNSUPPORTED",
+  "evidence": "Generated million-row file exceeded the cap"
+ },
+ {
+  "target": "Previously opened table switch \u2264 120 ms",
+  "status": "PASS",
+  "evidence": "30 observations, p95 48.20 ms on Bookshop"
+ },
+ {
+  "target": "Grid near display cadence",
+  "status": "PASS",
+  "evidence": "Median 59.25 FPS. Operational threshold 95% of headless frame cadence"
+ },
+ {
+  "target": "P95 frame \u2264 20 ms at 60 Hz",
+  "status": "PASS",
+  "evidence": "17782 observations, p95 16.80 ms on virtual display"
+ },
+ {
+  "target": "Input during work \u2264 100 ms",
+  "status": "PASS",
+  "evidence": "30 observations, p95 26.40 ms during injected worker load"
+ },
+ {
+  "target": "Cancellation \u2264 250 ms",
+  "status": "FAIL",
+  "evidence": "30 observations, p95 2031.90 ms under worker saturation"
+ },
+ {
+  "target": "100 MiB peak delta \u2264 512 MiB",
+  "status": "UNSUPPORTED",
+  "evidence": "Header refusal only"
+ },
+ {
+  "target": "Zero source modification",
+  "status": "PASS",
+  "evidence": "33/33 fixture hashes unchanged"
+ },
+ {
+  "target": "Zero database uploads",
+  "status": "PASS",
+  "evidence": "Synthetic online and offline sessions"
+ },
+ {
+  "target": "Zero HTTP requests after Ready",
+  "status": "PASS",
+  "evidence": "Context request events"
+ },
+ {
+  "target": "Zero remote third-party dependencies",
+  "status": "PASS",
+  "evidence": "Local static build"
+ },
+ {
+  "target": "No sustained memory growth",
+  "status": "NOT MEASURED",
+  "evidence": "Short-run PSS grew. Forced GC reduced it. Long-term behavior remains unresolved."
+ }
+]

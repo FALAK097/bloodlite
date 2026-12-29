@@ -1,0 +1,4 @@
+playwright==1.62.0
+psutil==7.2.2
+brotli==1.2.0
+python-xlib==0.33

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="262" viewBox="0 0 840 262" role="img" aria-labelledby="t d">
+<title id="t">Time to enabled file controls</title><desc id="d">Median milliseconds · 30 runs per state · Chromium on loopback · lower is better</desc>
+<rect width="840" height="262" rx="12" fill="#101113"/>
+<g fill="#f1f2f4" font-family="system-ui,sans-serif" font-size="14">
+<text font-size="21" font-weight="600" x="28" y="40">Time to enabled file controls</text>
+<text x="28" y="68" fill="#b6bec9">Median milliseconds · 30 runs per state · Chromium on loopback · lower is better</text>
+<rect x="28" y="90" width="10" height="10" rx="2" fill="#74d9c3"/><text x="45" y="101">Original decoder</text><rect x="228" y="90" width="10" height="10" rx="2" fill="#ada5f8"/><text x="245" y="101">Native decoder</text><text x="28" y="143">Empty cache</text><rect x="176" y="130" width="520.00" height="14" rx="2" fill="#74d9c3"/><text x="808" y="143" text-anchor="end">830.85</text><rect x="176" y="153" width="216.42" height="14" rx="2" fill="#ada5f8"/><text x="808" y="166" text-anchor="end">345.80</text><text x="28" y="204">Populated cache</text><rect x="176" y="191" width="316.94" height="14" rx="2" fill="#74d9c3"/><text x="808" y="204" text-anchor="end">506.40</text><rect x="176" y="214" width="79.23" height="14" rx="2" fill="#ada5f8"/><text x="808" y="227" text-anchor="end">126.60</text>
+</g></svg>

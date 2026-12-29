@@ -29,7 +29,7 @@ The engine can prepare statements and report statement information. That interfa
 | DB-03, SEC-01–02, T05, T08 | Session IDs, stale response checks, cancellation, storage and HTTP request checks. Busy-loop test misses target. Back/forward cache, worker traffic and full privacy audit pending. |
 | UX-07–08, SEC-04–05, T09–10, T15 | Fixed sample join, typed JSON and protected CSV. Differential suite checks cross-page export and formula prefixes. General SQL editor, history, range selection, multiple predicates, database-wide search and full export types pending. |
 | UX-09–10, T11 | Keyboard drill-down, Escape, theme, 375 px emulation, bad-file recovery tested. Screen readers, physical touch devices, zoom, forced colors and comprehensive layout review pending. |
-| PERF-01–02, T12 | Local timing samples and reference comparison only. Full memory, scroll, network and reference-device matrix pending. |
+| PERF-01–02, T12 | [Local measurements](BENCHMARKS.md) cover startup, scrolling, process memory, network and SQL comparisons. Busy-worker cancellation misses the target. Long-term retention, production hosting and physical devices remain unresolved. |
 | OPS-01–03, DB-02, T13–14 | Static build, local CSP, pinned tools and adapter inventory. Blood ownership, dependency audit, protected CI and live-origin validation pending. |
 
 ## Deployment and rollback

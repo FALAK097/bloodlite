@@ -1,0 +1,11 @@
+{
+ "chrome": {
+  "bytes": 151773312,
+  "hash": "41145cd1d7b45a1e6138cb5dd57af3ceadd500693c011638c9befc8be8cede84"
+ },
+ "edge": {
+  "Version": "159.0.4402.72-1",
+  "SHA256": "1cb6ff43d6bb9cb388353a1bc905a04c758bcb22a82aae6e7f1cef5ed8e159ea",
+  "Filename": "pool/main/m/microsoft-edge-stable/microsoft-edge-stable_159.0.4402.72-1_amd64.deb"
+ }
+}

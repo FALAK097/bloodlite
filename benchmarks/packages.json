@@ -1,0 +1,117 @@
+{
+ "sqlite3.deb": [
+  "https://deb.debian.org/debian/pool/main/s/sqlite3/sqlite3_3.46.1-7+deb13u2_amd64.deb",
+  "877b00bd5ab6a3792fdffebd4aeebe0b8178df3c21f0e06f6a3c5186f7a799d9",
+  "desktop"
+ ],
+ "libsqlite3-0.deb": [
+  "https://deb.debian.org/debian/pool/main/s/sqlite3/libsqlite3-0_3.46.1-7+deb13u2_amd64.deb",
+  "0a459adaffd901109f7811ab65f58e7a957b4907d05539cf3d1184efdcde0468",
+  "desktop"
+ ],
+ "sqlitebrowser.deb": [
+  "https://deb.debian.org/debian/pool/main/s/sqlitebrowser/sqlitebrowser_3.13.0-1+b1_amd64.deb",
+  "e6a3b3be0cfe12a3d3eb2caf0c1dcbe0494918de00ecd197a55e6c28d3c49d44",
+  "desktop"
+ ],
+ "libqscintilla2-qt5-15.deb": [
+  "https://deb.debian.org/debian/pool/main/q/qscintilla2/libqscintilla2-qt5-15_2.14.1+dfsg-1+b4_amd64.deb",
+  "935050120d98eed306cbd765357c4266d1fb224d8704368e050bcc18cd6efb30",
+  "desktop"
+ ],
+ "libsqlcipher1.deb": [
+  "https://deb.debian.org/debian/pool/main/s/sqlcipher/libsqlcipher1_4.6.1-2_amd64.deb",
+  "0b674b0f277466eb986498da09d7d8a691e72d44ab3d61035f795dc87b740903",
+  "desktop"
+ ],
+ "xvfb.deb": [
+  "https://deb.debian.org/debian/pool/main/x/xorg-server/xvfb_21.1.16-1.3+deb13u4_amd64.deb",
+  "893d87bf159b6de077a929fc796a73c39f837d45310b2076e3eeebebb80552b6",
+  "desktop"
+ ],
+ "libxfont2.deb": [
+  "https://deb.debian.org/debian/pool/main/libx/libxfont/libxfont2_2.0.6-1+deb13u1_amd64.deb",
+  "79a7f56e4a0c7b1defa706c7b1f3076f7d80aaeea9de253b2a87406253319681",
+  "desktop"
+ ],
+ "libgtk-4-1.deb": [
+  "https://deb.debian.org/debian/pool/main/g/gtk4/libgtk-4-1_4.18.6+ds-2_amd64.deb",
+  "51ab1114a57702e703cce745c24caf5bd31ec1d2a900c72fd15fe47c6c030e68",
+  "webkit"
+ ],
+ "libgraphene-1.0-0.deb": [
+  "https://deb.debian.org/debian/pool/main/g/graphene/libgraphene-1.0-0_1.10.8-5_amd64.deb",
+  "ddcf98f17f6c0a7c76974d7238be1468e59c186034c1b806638d32d9f446ea6e",
+  "webkit"
+ ],
+ "libharfbuzz-icu0.deb": [
+  "https://deb.debian.org/debian/pool/main/h/harfbuzz/libharfbuzz-icu0_10.2.0-1+deb13u1_amd64.deb",
+  "0b45d951629e98673c0da73b2bcd0886a467d833bb3b7499892a168f247165d2",
+  "webkit"
+ ],
+ "libmanette-0.2-0.deb": [
+  "https://deb.debian.org/debian/pool/main/libm/libmanette/libmanette-0.2-0_0.2.12-1_amd64.deb",
+  "98841a467692c46fd1870275113235691ebbfe71a3524f6b2a0fa7e9c33c6e56",
+  "webkit"
+ ],
+ "libhyphen0.deb": [
+  "https://deb.debian.org/debian/pool/main/h/hyphen/libhyphen0_2.8.8-7+b2_amd64.deb",
+  "fa9dca7b8cf1381fd52800c44a385c5725a78a88bd705f7c39b1046a5293435e",
+  "webkit"
+ ],
+ "libgles2.deb": [
+  "https://deb.debian.org/debian/pool/main/libg/libglvnd/libgles2_1.7.0-1+b2_amd64.deb",
+  "e12c18aa77939d122ee1dea520ba0440b97dc19200b7396e03dff03a3ece74c1",
+  "webkit"
+ ],
+ "libcloudproviders0.deb": [
+  "https://deb.debian.org/debian/pool/main/libc/libcloudproviders/libcloudproviders0_0.3.6-2_amd64.deb",
+  "a626bb23ed9ebc4bc3ce446b552048de63d76768bf0fb492754965c5ee28a7e4",
+  "webkit"
+ ],
+ "libepoxy0.deb": [
+  "https://deb.debian.org/debian/pool/main/libe/libepoxy/libepoxy0_1.5.10-2_amd64.deb",
+  "4c4c8024f2175086de65bca9fdc3fbb967f2863ebf249d489c66d0c8103dd3a3",
+  "webkit"
+ ],
+ "libcolord2.deb": [
+  "https://deb.debian.org/debian/pool/main/c/colord/libcolord2_1.4.7-3_amd64.deb",
+  "f11fd3b492781122edf0790f1e1fe24c51a41c67d4bb76cff84a9426c5654fa7",
+  "webkit"
+ ],
+ "libevdev2.deb": [
+  "https://deb.debian.org/debian/pool/main/libe/libevdev/libevdev2_1.13.4+dfsg-1_amd64.deb",
+  "02e85fb9461b85b23f775d5fcf5a31c55d37bec40b63fd98ca5d3a2763714ae7",
+  "webkit"
+ ],
+ "sqlitestudio-3.4.17-linux-x64.tar.xz": [
+  "https://github.com/pawelsalawa/sqlitestudio/releases/download/3.4.17/sqlitestudio-3.4.17-linux-x64.tar.xz",
+  "b8ef8afcc73a00475b88d867636013ab2d99561233546ee7ea8e358badb4071c",
+  "desktop"
+ ],
+ "edge.deb": [
+  "https://packages.microsoft.com/repos/edge/pool/main/m/microsoft-edge-stable/microsoft-edge-stable_159.0.4402.72-1_amd64.deb",
+  "1cb6ff43d6bb9cb388353a1bc905a04c758bcb22a82aae6e7f1cef5ed8e159ea",
+  "edge"
+ ],
+ "chrome.deb": [
+  "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb",
+  "41145cd1d7b45a1e6138cb5dd57af3ceadd500693c011638c9befc8be8cede84",
+  "chrome"
+ ],
+ "libhidapi-hidraw0.deb": [
+  "https://deb.debian.org/debian/pool/main/h/hidapi/libhidapi-hidraw0_0.14.0-1+b2_amd64.deb",
+  "89c546cb55be403ce63fe668baff2515979100a30fa07e2b97de186b9c07f01e",
+  "webkit"
+ ],
+ "libcairo-script-interpreter2.deb": [
+  "https://deb.debian.org/debian/pool/main/c/cairo/libcairo-script-interpreter2_1.18.4-1+b1_amd64.deb",
+  "52b45eb6e49c53c0a35ef45555a9457b094482eafef27d27cd777b916a2f06de",
+  "webkit"
+ ],
+ "liblzo2-2.deb": [
+  "https://deb.debian.org/debian/pool/main/l/lzo2/liblzo2-2_2.10-3+b1_amd64.deb",
+  "f3032201fe2928a87e13f05ce256ff3ac2a7860c7e594dc51ae6d7348a4466ce",
+  "webkit"
+ ]
+}

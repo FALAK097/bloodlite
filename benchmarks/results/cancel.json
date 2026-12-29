@@ -1,0 +1,714 @@
+{
+ "start": "2026-12-29T23:25:39.602041+00:00",
+ "commit": "6f842c23f7f41ae303b1f7d38610134cd04c599e",
+ "build": {
+  "dist/icon.svg": "641dc2cf27e7ddc94f728ef88e2f6bbe09b5e1ba8cbb77d0f45410c338a35ade",
+  "dist/_headers": "13ef09c28246d76a087ce4aaac3da86a4b7127addf38a5bdb79bc6bbda78f29f",
+  "dist/index.html": "950d370a482f908e2570eea09de73270845afa661df4b46d0961a259e62b6063",
+  "dist/assets/9493090090162af9bf67.css": "9493090090162af9bf6731f2cdb845922d6b5d9c4c2fe6ec34a808c71ddaf6b9",
+  "dist/assets/b0643bb4a9536f31360c.js": "b0643bb4a9536f31360c3d041b6072551c97d278ddc86787a4f37522d5411b5e"
+ },
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "logical": 3,
+ "physical": 3,
+ "cpu_quota": "200000 100000",
+ "ram_available": 9409761280,
+ "ram_limit": "8589934592",
+ "os": "Debian GNU/Linux 13 (trixie)",
+ "kernel": "6.18.64",
+ "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+ "display": "headless, physical refresh NOT MEASURED",
+ "blood": "0.0.26 9278c48e",
+ "web": "49f7dca595840836a4edbdd2894113de9f5e3cd0",
+ "bsqlite": "3a4ccc4d53ec1cc0ef19a541a2c35c416b14af9d",
+ "flags": "wasm32 --cdylib --release / web --opt z, LLVM 19.1.7",
+ "network": "loopback",
+ "python": "3.12.14",
+ "sqlite": "3.53.1",
+ "node": "v24.22.3",
+ "samples": [
+  {
+   "i": -1,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 43.600000001490116,
+    "stillBusy": false
+   },
+   "dispatch": 9,
+   "close": 13.699951171875,
+   "recover": 64.69999999925494
+  },
+  {
+   "i": -1,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 16.5,
+    "stillBusy": true
+   },
+   "dispatch": 1.9000000022351742,
+   "close": 2004.39990234375,
+   "recover": 85.30000000074506
+  },
+  {
+   "i": 0,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 25.299999997019768,
+    "stillBusy": true
+   },
+   "dispatch": 2.2999999970197678,
+   "close": 2004.39990234375,
+   "recover": 99.5
+  },
+  {
+   "i": 0,
+   "method": "sort",
+   "input": null,
+   "dispatch": 4.399999998509884,
+   "close": 14.5,
+   "recover": 74.39999999850988
+  },
+  {
+   "i": 1,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 29.199999999254942,
+    "stillBusy": false
+   },
+   "dispatch": 3.699999999254942,
+   "close": 11.5,
+   "recover": 72.5
+  },
+  {
+   "i": 1,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 22.399999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 1.699999999254942,
+   "close": 2004.10009765625,
+   "recover": 82.09999999776483
+  },
+  {
+   "i": 2,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 22,
+    "stillBusy": true
+   },
+   "dispatch": 2.800000000745058,
+   "close": 2006.300048828125,
+   "recover": 78.19999999925494
+  },
+  {
+   "i": 2,
+   "method": "sort",
+   "input": null,
+   "dispatch": 5.100000001490116,
+   "close": 8.2001953125,
+   "recover": 83.80000000074506
+  },
+  {
+   "i": 3,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 21.800000000745058,
+    "stillBusy": false
+   },
+   "dispatch": 1.800000000745058,
+   "close": 7.900146484375,
+   "recover": 67.10000000149012
+  },
+  {
+   "i": 3,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 23.899999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 1.800000000745058,
+   "close": 2006.800048828125,
+   "recover": 66.19999999925494
+  },
+  {
+   "i": 4,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 21.199999999254942,
+    "stillBusy": true
+   },
+   "dispatch": 2.100000001490116,
+   "close": 2013.5,
+   "recover": 75.19999999925494
+  },
+  {
+   "i": 4,
+   "method": "sort",
+   "input": null,
+   "dispatch": 3.5,
+   "close": 13.0,
+   "recover": 72.29999999701977
+  },
+  {
+   "i": 5,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 27.399999998509884,
+    "stillBusy": false
+   },
+   "dispatch": 2.300000000745058,
+   "close": 7.199951171875,
+   "recover": 77
+  },
+  {
+   "i": 5,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.5,
+    "stillBusy": true
+   },
+   "dispatch": 1.8999999985098839,
+   "close": 2031.89990234375,
+   "recover": 82.5
+  },
+  {
+   "i": 6,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 22.5,
+    "stillBusy": true
+   },
+   "dispatch": 1.800000000745058,
+   "close": 2006.400146484375,
+   "recover": 63.79999999701977
+  },
+  {
+   "i": 6,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.3999999985098839,
+   "close": 9.800048828125,
+   "recover": 118.60000000149012
+  },
+  {
+   "i": 7,
+   "method": "sort",
+   "input": null,
+   "dispatch": 4.199999999254942,
+   "close": 10.60009765625,
+   "recover": 75
+  },
+  {
+   "i": 7,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 23.100000001490116,
+    "stillBusy": true
+   },
+   "dispatch": 1.699999999254942,
+   "close": 2013.10009765625,
+   "recover": 90.60000000149012
+  },
+  {
+   "i": 8,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 20.300000000745058,
+    "stillBusy": true
+   },
+   "dispatch": 1.699999999254942,
+   "close": 2006.89990234375,
+   "recover": 69.20000000298023
+  },
+  {
+   "i": 8,
+   "method": "sort",
+   "input": null,
+   "dispatch": 2.100000001490116,
+   "close": 9.5,
+   "recover": 68.19999999925494
+  },
+  {
+   "i": 9,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.3999999985098839,
+   "close": 7.900146484375,
+   "recover": 74.19999999925494
+  },
+  {
+   "i": 9,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 27.300000000745058,
+    "stillBusy": true
+   },
+   "dispatch": 1.5,
+   "close": 2006.199951171875,
+   "recover": 65.19999999925494
+  },
+  {
+   "i": 10,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 23.5,
+    "stillBusy": true
+   },
+   "dispatch": 1.199999999254942,
+   "close": 2004.400146484375,
+   "recover": 71.30000000074506
+  },
+  {
+   "i": 10,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 27.699999999254942,
+    "stillBusy": false
+   },
+   "dispatch": 1.699999999254942,
+   "close": 5.300048828125,
+   "recover": 79.80000000074506
+  },
+  {
+   "i": 11,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 25.399999998509884,
+    "stillBusy": false
+   },
+   "dispatch": 2.899999998509884,
+   "close": 6.0,
+   "recover": 92.10000000149012
+  },
+  {
+   "i": 11,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 22.5,
+    "stillBusy": true
+   },
+   "dispatch": 1.5,
+   "close": 2034.199951171875,
+   "recover": 73.89999999850988
+  },
+  {
+   "i": 12,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.199999999254942,
+    "stillBusy": true
+   },
+   "dispatch": 1.5,
+   "close": 2011.300048828125,
+   "recover": 79.89999999850988
+  },
+  {
+   "i": 12,
+   "method": "sort",
+   "input": null,
+   "dispatch": 4.5,
+   "close": 12.89990234375,
+   "recover": 63.599999997764826
+  },
+  {
+   "i": 13,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.699999999254942,
+   "close": 8.400146484375,
+   "recover": 68.90000000223517
+  },
+  {
+   "i": 13,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.399999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 2,
+   "close": 2025.0,
+   "recover": 111.80000000074506
+  },
+  {
+   "i": 14,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 19.5,
+    "stillBusy": true
+   },
+   "dispatch": 1.7000000029802322,
+   "close": 2004.699951171875,
+   "recover": 71.19999999925494
+  },
+  {
+   "i": 14,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 30.699999999254942,
+    "stillBusy": false
+   },
+   "dispatch": 1.800000000745058,
+   "close": 7.300048828125,
+   "recover": 80.19999999925494
+  },
+  {
+   "i": 15,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.5,
+   "close": 10.0,
+   "recover": 81.5
+  },
+  {
+   "i": 15,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 18,
+    "stillBusy": true
+   },
+   "dispatch": 1.3999999985098839,
+   "close": 2009.0,
+   "recover": 76.80000000074506
+  },
+  {
+   "i": 16,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 21.299999997019768,
+    "stillBusy": true
+   },
+   "dispatch": 1.6000000014901161,
+   "close": 2009.900146484375,
+   "recover": 64
+  },
+  {
+   "i": 16,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 30.100000001490116,
+    "stillBusy": false
+   },
+   "dispatch": 3.900000002235174,
+   "close": 9.300048828125,
+   "recover": 69.40000000223517
+  },
+  {
+   "i": 17,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 26.400000002235174,
+    "stillBusy": false
+   },
+   "dispatch": 1.9000000022351742,
+   "close": 14.39990234375,
+   "recover": 67.80000000074506
+  },
+  {
+   "i": 17,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 21.199999999254942,
+    "stillBusy": true
+   },
+   "dispatch": 1.7000000029802322,
+   "close": 2015.699951171875,
+   "recover": 59
+  },
+  {
+   "i": 18,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.100000001490116,
+    "stillBusy": true
+   },
+   "dispatch": 1.5,
+   "close": 2014.39990234375,
+   "recover": 58.79999999701977
+  },
+  {
+   "i": 18,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 51.79999999701977,
+    "stillBusy": false
+   },
+   "dispatch": 1.4000000022351742,
+   "close": 6.800048828125,
+   "recover": 62.69999999925494
+  },
+  {
+   "i": 19,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.800000000745058,
+   "close": 10.800048828125,
+   "recover": 72.19999999925494
+  },
+  {
+   "i": 19,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 23.199999999254942,
+    "stillBusy": true
+   },
+   "dispatch": 1.699999999254942,
+   "close": 2004.400146484375,
+   "recover": 70.20000000298023
+  },
+  {
+   "i": 20,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 26.399999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 1.699999999254942,
+   "close": 2009.800048828125,
+   "recover": 64.30000000074506
+  },
+  {
+   "i": 20,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 30.600000001490116,
+    "stillBusy": false
+   },
+   "dispatch": 1.7000000029802322,
+   "close": 9.099853515625,
+   "recover": 91.30000000074506
+  },
+  {
+   "i": 21,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 52.099999997764826,
+    "stillBusy": false
+   },
+   "dispatch": 1.800000000745058,
+   "close": 7.10009765625,
+   "recover": 142.59999999776483
+  },
+  {
+   "i": 21,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 25,
+    "stillBusy": true
+   },
+   "dispatch": 2,
+   "close": 2005.7001953125,
+   "recover": 71.10000000149012
+  },
+  {
+   "i": 22,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 23.800000000745058,
+    "stillBusy": true
+   },
+   "dispatch": 2.600000001490116,
+   "close": 2013.800048828125,
+   "recover": 72.09999999776483
+  },
+  {
+   "i": 22,
+   "method": "sort",
+   "input": null,
+   "dispatch": 3.399999998509884,
+   "close": 5.699951171875,
+   "recover": 69.40000000223517
+  },
+  {
+   "i": 23,
+   "method": "sort",
+   "input": null,
+   "dispatch": 2.300000000745058,
+   "close": 6.7998046875,
+   "recover": 65.20000000298023
+  },
+  {
+   "i": 23,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 21.599999997764826,
+    "stillBusy": true
+   },
+   "dispatch": 1.8999999985098839,
+   "close": 2008.60009765625,
+   "recover": 78.5
+  },
+  {
+   "i": 24,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 20.200000002980232,
+    "stillBusy": true
+   },
+   "dispatch": 2.199999999254942,
+   "close": 2004.199951171875,
+   "recover": 69.79999999701977
+  },
+  {
+   "i": 24,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.3999999985098839,
+   "close": 6.800048828125,
+   "recover": 84.59999999776483
+  },
+  {
+   "i": 25,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.5,
+   "close": 6.89990234375,
+   "recover": 75.60000000149012
+  },
+  {
+   "i": 25,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 21.5,
+    "stillBusy": true
+   },
+   "dispatch": 1.699999999254942,
+   "close": 2010.5,
+   "recover": 76.09999999776483
+  },
+  {
+   "i": 26,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.300000000745058,
+    "stillBusy": true
+   },
+   "dispatch": 1.699999999254942,
+   "close": 2018.5,
+   "recover": 67.20000000298023
+  },
+  {
+   "i": 26,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 24.199999999254942,
+    "stillBusy": false
+   },
+   "dispatch": 1.699999999254942,
+   "close": 13.2001953125,
+   "recover": 103.39999999850988
+  },
+  {
+   "i": 27,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 28.599999997764826,
+    "stillBusy": false
+   },
+   "dispatch": 1.5,
+   "close": 3.89990234375,
+   "recover": 64.39999999850988
+  },
+  {
+   "i": 27,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.399999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 1.5999999977648258,
+   "close": 2008.800048828125,
+   "recover": 79.30000000074506
+  },
+  {
+   "i": 28,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 24.899999998509884,
+    "stillBusy": true
+   },
+   "dispatch": 1.6000000014901161,
+   "close": 2018.5,
+   "recover": 71.80000000074506
+  },
+  {
+   "i": 28,
+   "method": "sort",
+   "input": {
+    "pending": true,
+    "paint": 31.900000002235174,
+    "stillBusy": false
+   },
+   "dispatch": 1.2999999970197678,
+   "close": 9.60009765625,
+   "recover": 88.19999999925494
+  },
+  {
+   "i": 29,
+   "method": "sort",
+   "input": null,
+   "dispatch": 1.3999999985098839,
+   "close": 10.10009765625,
+   "recover": 74
+  },
+  {
+   "i": 29,
+   "method": "busy",
+   "input": {
+    "pending": true,
+    "paint": 20.600000001490116,
+    "stillBusy": true
+   },
+   "dispatch": 1.7999999970197678,
+   "close": 2023.800048828125,
+   "recover": 86.19999999925494
+  }
+ ],
+ "errors": [],
+ "fixture": "8e487ae05d6729b02287d21b34dd19d8b8708d73c25fb2b9c909660d3e0ebd1b",
+ "end": "2026-12-29T23:27:00.934571+00:00"
+}

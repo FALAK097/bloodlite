@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="350" viewBox="0 0 840 350" role="img" aria-labelledby="t d">
+<title id="t">Browser memory after close</title><desc id="d">Process-tree PSS in MiB · 150 ms after each close · 5 MiB snapshot · cycle number</desc>
+<rect width="840" height="350" rx="12" fill="#101113"/>
+<g fill="#f1f2f4" font-family="system-ui,sans-serif" font-size="14">
+<text font-size="21" font-weight="600" x="28" y="40">Browser memory after close</text>
+<text x="28" y="68" fill="#b6bec9">Process-tree PSS in MiB · 150 ms after each close · 5 MiB snapshot · cycle number</text>
+<path d="M80 105h720" stroke="#34373c"/><text x="62" y="109" text-anchor="end">395.0</text><path d="M80 152h720" stroke="#34373c"/><text x="62" y="156" text-anchor="end">380.0</text><path d="M80 199h720" stroke="#34373c"/><text x="62" y="203" text-anchor="end">365.0</text><path d="M80 246h720" stroke="#34373c"/><text x="62" y="250" text-anchor="end">350.0</text><path d="M80 293h720" stroke="#34373c"/><text x="62" y="297" text-anchor="end">335.0</text><polyline points="80.0,258.8 117.9,251.1 155.8,240.4 193.7,228.4 231.6,225.9 269.5,222.0 307.4,213.0 345.3,203.0 383.2,199.7 421.1,181.1 458.9,171.9 496.8,163.1 534.7,153.1 572.6,147.5 610.5,146.5 648.4,146.0 686.3,146.7 724.2,147.0 762.1,146.3 800.0,146.4" stroke="#74d9c3" stroke-width="2.5" fill="none"/><text x="80.0" y="322" text-anchor="middle">1</text><text x="231.57894736842104" y="322" text-anchor="middle">5</text><text x="421.05263157894734" y="322" text-anchor="middle">10</text><text x="610.5263157894736" y="322" text-anchor="middle">15</text><text x="800.0" y="322" text-anchor="middle">20</text>
+</g></svg>

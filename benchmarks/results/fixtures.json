@@ -1,0 +1,55 @@
+{
+ "mib1": {
+  "bytes": 1048576,
+  "rows": {
+   "customers": 1000,
+   "logs": 249
+  },
+  "seed": 140297,
+  "sha256": "57225ca40120aadbcd3ef46ac2ad08858e1ebe37b879cdd6c9a8341d75c22d18",
+  "sqlite": "3.53.1"
+ },
+ "mib5": {
+  "bytes": 5242880,
+  "rows": {
+   "customers": 1000,
+   "users": 100,
+   "products": 100,
+   "orders": 10000,
+   "transactions": 10000,
+   "events": 1000,
+   "logs": 850,
+   "analytics": 1000
+  },
+  "seed": 140297,
+  "sha256": "8e487ae05d6729b02287d21b34dd19d8b8708d73c25fb2b9c909660d3e0ebd1b",
+  "sqlite": "3.53.1"
+ },
+ "export1000": {
+  "bytes": 32768,
+  "rows": {
+   "records": 1000
+  },
+  "seed": 140297,
+  "sha256": "26c29192ba7253c3a4a5f461358bd43e6b495fe774bfa1435ee004030e79f7c0",
+  "sqlite": "3.53.1"
+ },
+ "export5000": {
+  "bytes": 118784,
+  "rows": {
+   "records": 5000
+  },
+  "seed": 140297,
+  "sha256": "fd3e604ae8d861fcbcce9711c927c8dfc55997080079f273d138cb5e4a610cbd",
+  "sqlite": "3.53.1"
+ },
+ "wide50": {
+  "bytes": 20480,
+  "rows": {
+   "wide": 100
+  },
+  "seed": 140297,
+  "sha256": "b863528112937ce89529d93707c16e0aa415a94fa622c9090b92488a856141fd",
+  "sqlite": "3.53.1"
+ }
+}

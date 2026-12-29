@@ -1,0 +1,69 @@
+"""Compare matched startup variants in disposable Git archives using identical tool binaries."""
+
+import json
+import os
+import statistics
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+from common import R, digest, save, sh
+
+refs = sys.argv[1:3]
+if len(refs) != 2:
+    raise SystemExit("Usage: python benchmarks/compare.py OLD NEW")
+root = Path.cwd()
+for idx, ref in enumerate(refs):
+    commit = sh("git rev-parse --verify " + ref + "^{commit}")
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp)
+        with subprocess.Popen(
+            ["git", "archive", commit], stdout=subprocess.PIPE
+        ) as proc:
+            with tarfile.open(fileobj=proc.stdout, mode="r|") as ar:
+                ar.extractall(tmp, filter="data")
+        if proc.returncode:
+            raise RuntimeError("git archive failed")
+        for file in [
+            "viewer.blood",
+            "chrome.blood",
+            "compile.sh",
+            "web.sh",
+            "bootstrap.sh",
+        ]:
+            if digest(file) != digest(target / file):
+                raise ValueError(
+                    "Native source differs. Rebuild that commit before comparing."
+                )
+        for file in ["engine.wasm", "chrome.wasm", "patcher.js"]:
+            (target / file).write_bytes(Path(file).read_bytes())
+        subprocess.run([sys.executable, "build.py"], cwd=tmp, check=True)
+        subprocess.run(
+            [sys.executable, str(root / "benchmarks/startup.py"), "variant" + str(idx)],
+            cwd=tmp,
+            check=True,
+            env=dict(os.environ, RESULTS=str(R.absolute()), SOURCE_COMMIT=commit),
+        )
+out = {}
+for mode in ["cold", "warm"]:
+    vals = []
+    for idx in [0, 1]:
+        rows = json.load(open(R / f"variant{idx}.json"))
+        if rows["errors"]:
+            raise ValueError(rows["errors"])
+        vals.append(
+            statistics.median(
+                r["ready"]
+                for r in rows["samples"]
+                if r["phase"] == mode and r["i"] >= 0
+            )
+        )
+    out[mode] = dict(
+        medians_ms=vals,
+        speedup=vals[0] / vals[1],
+        reduction_percent=(vals[0] - vals[1]) * 100 / vals[0],
+    )
+print(out)
+save("comparison", out)

@@ -1,0 +1,37 @@
+namespace counter
+
+@derive(Copy, Eq, Show)
+pub enum Msg { Theme, Help, Privacy }
+
+@derive(Copy)
+pub struct State { pub count: i64 }
+
+pub fn on(mut s: State, move msg: Msg, mut _cmds: web.Cmds<Msg>) {
+    match msg {
+        .Theme => s.count = (s.count + 1) % 3,
+        .Help => {},
+        .Privacy => {},
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.div { v =>
+        v.class(if s.count == 1 { "dark" } else if s.count == 2 { "light" } else { "auto" })
+        v.button { v =>
+            v.aria_label("Change theme")
+            v.on_click(.Theme)
+            v.text(if s.count == 1 { "Dark" } else if s.count == 2 { "Light" } else { "System" })
+        }
+        v.button { v =>
+            v.class("help")
+            v.aria_label("Keyboard help")
+            v.on_click(.Help)
+            v.text("?")
+        }
+        v.button { v =>
+            v.class("privacy")
+            v.on_click(.Privacy)
+            v.text("Privacy")
+        }
+    }
+}

@@ -1,0 +1,10 @@
+*.db*
+*.sqlite*
+*.wasm
+.b2*
+dist/
+__pycache__/
+*.log
+*.trace
+.env*
+patcher.js

@@ -1,0 +1,91 @@
+// One engine instance per worker. Never retain views across memory growth.
+function engine(module) {
+  const w = new WebAssembly.Instance(module, {}).exports
+  w.__wasm_call_ctors?.()
+  const ptr = w.blood_alloc(1048608,16)
+  const mem = () => new DataView(w.memory.buffer)
+  const check = code => { if (code !== 1) throw Error('ABI '+code) }
+  const handle = () => mem().getBigUint64(ptr,true)
+  const bytes = (p,n) => new Uint8Array(w.memory.buffer,p,n)
+  const decoder = new TextDecoder('utf8',{fatal:true,ignoreBOM:true})
+  const encoder = new TextEncoder()
+  let db
+  function header(data,size) {
+    bytes(ptr,data.length).set(data)
+    return w.bsqlite_header(ptr,data.length,BigInt(size))
+  }
+  function open(image) {
+    const p=w.blood_alloc(image.length,16)
+    bytes(p,image.length).set(image)
+    check(w.bsqlite_open_image(p,image.length,1,ptr))
+    db=handle()
+    w.blood_free(p,image.length)
+  }
+  function query({action=0,key=0n,table='',field='',op=0,value='',sort='',dir=0,skip=0,format}) {
+    let cursor=ptr+16
+    function put(str) {
+      const data=encoder.encode(str)
+      if(data.length>4096) throw Error('length')
+      const p=cursor
+      bytes(p,data.length).set(data)
+      cursor+=data.length
+      return [p,data.length]
+    }
+    if(action) check(w.bsqlite_view(db,action,key,ptr))
+    else check(w.bsqlite_browse(db,...put(table),...put(field),op,...put(value),...put(sort),dir,BigInt(skip),ptr))
+    const s=handle()
+    function text(fn,i) {
+      check(fn(s,i,ptr+16,4096,ptr))
+      return decoder.decode(bytes(ptr+16,Number(handle())))
+    }
+    try {
+      if(format) {
+        const n=w.bsqlite_download(s,format,ptr+16,1048576)
+        if(n<=0) throw Error('export')
+        return bytes(ptr+16,n).slice().buffer
+      }
+      check(w.bsqlite_column_count(s,ptr))
+      const count=mem().getUint32(ptr,true)
+      if(count>64) throw Error('width')
+      const cols=Array.from({length:count},(_,i)=>text(w.bsqlite_column_name,i))
+      const rows=[]
+      let budget=900000
+      for (;;) {
+        const code=w.bsqlite_step(s)
+        if(code===101) return {cols,rows,more:false}
+        if(code!==100) throw Error('step '+code)
+        if(rows.length===100) {
+          if(action===3) throw Error('catalog limit')
+          return {cols,rows,more:true}
+        }
+        const row=cols.map((_,i)=>{
+          check(w.bsqlite_column_type(s,i,ptr))
+          budget-=32
+          switch(mem().getUint32(ptr,true)) {
+            case 1: check(w.bsqlite_column_int64(s,i,ptr)); return mem().getBigInt64(ptr,true)
+            case 2: check(w.bsqlite_column_double(s,i,ptr)); return mem().getFloat64(ptr,true)
+            case 3: {
+              const v=text(w.bsqlite_column_text,i)
+              budget-=v.length*2
+              return v
+            }
+            case 4: {
+              const rc=w.bsqlite_column_blob(s,i,ptr+16,4096,ptr)
+              check(rc)
+              return {blob:Number(handle())}
+            }
+            case 5: return null
+            default: throw Error('unsupported')
+          }
+        })
+        if(budget<0) throw Error('page limit')
+        if(action===3) {
+          cursor=ptr+16
+          row.push(w.bsqlite_simple(...put(row[1]))===1)
+        }
+        rows.push(row)
+      }
+    } finally { check(w.bsqlite_finalize(s)) }
+  }
+  return {open,header,query}
+}

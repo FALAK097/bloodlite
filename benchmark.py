@@ -138,7 +138,7 @@ if __name__ == "__main__":
             worker = page.workers[-1]
             page.evaluate("""async () => {
                 document.querySelector("th:nth-child(3) button").click()
-                await new Promise(r=>setTimeout(r,5))
+                await new Promise(r=>setTimeout(r,1))
                 if(document.querySelector('#activity').hidden) throw Error('Sort already ended')
             }""")
             with worker.expect_event("close", timeout=6000):

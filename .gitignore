@@ -8,3 +8,5 @@ __pycache__/
 *.trace
 .env*
 patcher.js
+node_modules/
+baseline/generated.mjs

@@ -1,333 +1,688 @@
-const el=id=>document.getElementById(id)
-const make=(tag,text,cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls})
-const button=(text,onclick)=>Object.assign(make('button',text),{onclick})
-const bytes=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0))
-const show=(id,visible=true)=>el(id).hidden=!visible
-const click=(id,fn)=>el(id).onclick=fn
-const closeDialogs=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close())
-function sheet(title,...nodes){
-  const d=el('modal')
-  d.querySelector('h2').textContent=title
+const el = (id) => document.getElementById(id)
+const make = (tag, text, cls = '') =>
+  Object.assign(document.createElement(tag), {
+    textContent: text,
+    className: cls,
+  })
+const button = (text, onclick) =>
+  Object.assign(make('button', text), { onclick })
+const bytes = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0))
+const show = (id, visible = true) => (el(id).hidden = !visible)
+const click = (id, fn) => (el(id).onclick = fn)
+const closeDialogs = () =>
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close())
+function sheet(title, ...nodes) {
+  const d = el('modal')
+  d.querySelector('h2').textContent = title
   el('content').replaceChildren(...nodes)
-  if(!d.open)d.showModal()
+  if (!d.open) d.showModal()
 }
-for(const b of document.querySelectorAll('.close')) b.onclick=()=>b.closest('dialog').close()
-async function mountChrome(){
-  const {instance}=await WebAssembly.instantiate(bytes(chromeBytes),{})
-  const w=instance.exports
+for (const b of document.querySelectorAll('.close'))
+  b.onclick = () => b.closest('dialog').close()
+async function mountChrome() {
+  const { instance } = await WebAssembly.instantiate(bytes(chromeBytes), {})
+  const w = instance.exports
   w.__wasm_call_ctors?.()
-  const p=w.blood_alloc(8192,16), h=w.bw_open(p,0)
-  const apply=n=>host.apply(new Uint8Array(w.memory.buffer,p,n))
-  const host=createHost(el('chrome'),slot=>apply(w.bw_event(h,slot,p,0,p,8192)))
-  apply(w.bw_mount(h,p,8192))
+  const p = w.blood_alloc(8192, 16),
+    h = w.bw_open(p, 0)
+  const apply = (n) => host.apply(new Uint8Array(w.memory.buffer, p, n))
+  const host = createHost(el('chrome'), (slot) =>
+    apply(w.bw_event(h, slot, p, 0, p, 8192)),
+  )
+  apply(w.bw_mount(h, p, 8192))
 }
-let module,worker,sid,serial=0,timer,ready=false,active=false,isDemo=false
-let catalog=[],current,states=new Map(),result,source,tab
-function reset(){
+let module,
+  worker,
+  sid,
+  serial = 0,
+  timer,
+  ready = false,
+  active = false,
+  isDemo = false
+let catalog = [],
+  current,
+  states = new Map(),
+  result,
+  source,
+  tab
+function reset() {
   serial++
   clearTimeout(timer)
   worker?.terminate()
-  worker=null
-  active=false
-  catalog=[]
+  worker = null
+  active = false
+  el('grid').onscroll = null
+  catalog = []
   states.clear()
-  current=result=source=tab=null
+  current = result = source = tab = null
   closeDialogs()
-  for(const id of ['file','grid','objects','content','ddl','status','title','field']) el(id).replaceChildren()
-  for(const id of ['record','related']) el(id).querySelector('div').replaceChildren()
-  el('record').querySelector('h2').textContent=''
-  el('filter').textContent='Filter'
-  el('picker').value=el('value').value=''
-  show('activity',false)
-  show('app',false)
-  show('file',false)
+  for (const id of [
+    'file',
+    'grid',
+    'objects',
+    'content',
+    'ddl',
+    'status',
+    'title',
+    'field',
+  ])
+    el(id).replaceChildren()
+  for (const id of ['record', 'related'])
+    el(id).querySelector('div').replaceChildren()
+  el('record').querySelector('h2').textContent = ''
+  el('count').title = el('count').textContent = ''
+  el('search').value = ''
+  el('related').querySelector('h2').textContent = ''
+  el('filter').textContent = 'Filter'
+  el('picker').value = el('value').value = ''
+  show('activity', false)
+  show('app', false)
+  show('file', false)
   show('start')
 }
-function fail(message){
+function fail(message) {
   reset()
-  sheet('Viewer stopped',make('p',message),button('Choose another file',pick))
+  if (!ready)
+    return sheet(
+      'This browser could not start the local engine.',
+      button('Retry loading app', () => location.reload()),
+    )
+  sheet(
+    'Viewer stopped',
+    make('p', message),
+    button('Choose another file', pick),
+  )
 }
-function send(payload,done){
-  const id=++serial
+function send(payload, done) {
+  const id = ++serial
   clearTimeout(timer)
   show('activity')
-  timer=setTimeout(()=>fail('Query stopped. Your file is unchanged.'),5000)
-  worker.onmessage=({data:m})=>{
-    if(m.id!==serial||m.sid!==sid||m.v!==1)return
+  timer = setTimeout(() => fail('Query stopped. Your file is unchanged.'), 5000)
+  worker.onmessage = ({ data: m }) => {
+    if (m.id !== serial || m.sid !== sid || m.v !== 1) return
     clearTimeout(timer)
-    show('activity',false)
-    if(m.error){
-      if(active && m.error===-4){
-        if(payload.request.format) return sheet('Export unavailable',make('p','Only complete results up to 100 rows and 1 MiB with integer, text and NULL cells can be exported.'))
-        return fail('This object needs a feature unavailable here, or exceeds the preview limits.')
+    show('activity', false)
+    if (m.error) {
+      if (active && m.error === -4) {
+        if (payload.request.format)
+          return sheet(
+            'Export unavailable',
+            make(
+              'p',
+              'Only complete results up to 5,000 rows and 1 MiB with integer, text and NULL cells can be exported.',
+            ),
+          )
+        return fail(
+          'This object needs a feature unavailable here, or exceeds the preview limits.',
+        )
       }
-      return fail(({'-1':'This file is not a readable SQLite 3 snapshot. Encrypted files are unsupported.','-2':'This file exceeds the 5 MiB local limit.','-3':'Open a standalone database backup. Recent changes may be in a separate journal.'})[m.error]||'This snapshot is unsupported or damaged.')
+      return fail(
+        {
+          '-1': 'This file is not a readable SQLite 3 snapshot. Encrypted files are unsupported.',
+          '-2': 'This file exceeds the 5 MiB local limit.',
+          '-3': 'Open a standalone database backup. Recent changes may be in a separate journal.',
+        }[m.error] || 'This snapshot is unsupported or damaged.',
+      )
     }
     done(m.result)
   }
-  worker.postMessage({v:1,id,sid,...payload})
+  worker.postMessage({ v: 1, id, sid, ...payload })
 }
-function startWorker(done){
-  sid=crypto.randomUUID()
-  const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}))
-  worker=new Worker(url)
+function startWorker(done) {
+  sid = crypto.randomUUID()
+  const url = URL.createObjectURL(
+    new Blob([workerSource], { type: 'text/javascript' }),
+  )
+  worker = new Worker(url)
   URL.revokeObjectURL(url)
-  worker.onerror=()=>fail('The local viewer stopped.')
-  send({module},done)
+  const owner = worker
+  worker.onerror = () => {
+    if (worker === owner) fail('The local viewer stopped.')
+  }
+  send({ module }, done)
 }
-function load(file,demo=false){
-  if(!ready || !file)return
-  if(active&&!confirm('Close database and discard this session?'))return
+function load(file, demo = false) {
+  if (!ready || !file) return
+  if (active && !confirm('Close database and discard this session?')) return
   reset()
-  isDemo=demo
-  startWorker(()=>send({file},({rows})=>{
-    catalog=rows
-    active=true
-    show('start',false)
-    show('app')
-    show('file')
-    el('file').textContent=file.name+' ▾'
-    el('count').textContent=rows.length
-    rows.forEach(([name],index)=>{
-      const b=button(name,()=>select(index))
-      b.dir='auto'
-      el('objects').append(b)
-    })
-    if(rows.length)select(0)
-    else {
-      show('tools',false)
-      show('editor',false)
-      show('tabs',false)
-      show('ddl',false)
-      show('prev',false)
-      show('next',false)
-      el('grid').append(make('p','No supported tables in this database'),button('Open another file',pick))
-    }
-  }))
+  isDemo = demo
+  startWorker(() =>
+    send({ file, demo }, ({ rows }) => {
+      catalog = rows
+      active = true
+      show('start', false)
+      show('app')
+      show('file')
+      el('file').textContent = file.name + ' ▾'
+      el('count').title = file.size.toLocaleString() + ' bytes'
+      el('count').textContent = rows.length
+      rows.forEach(([name], index) => {
+        const b = button(name, () => select(index))
+        b.dir = 'auto'
+        el('objects').append(b)
+      })
+      if (rows.length) select(0)
+      else {
+        show('tools', false)
+        show('editor', false)
+        show('tabs', false)
+        show('ddl', false)
+        show('prev', false)
+        show('next', false)
+        el('grid').append(
+          make('p', 'No supported tables in this database'),
+          button('Open another file', pick),
+        )
+      }
+    }),
+  )
 }
-function pick(){if(ready)el('picker').click()}
-click('open',pick)
-click('demo',()=>load(new File([bytes(sample)],'Bookshop.db'),true))
-click('cancel',()=>fail('Query stopped. Your file is unchanged.'))
-el('picker').onchange=e=>{const f=e.target.files[0];e.target.value='';load(f)}
-window.ondragover=e=>{e.preventDefault();if(ready)document.body.classList.add('drag')}
-window.ondragleave=()=>document.body.classList.remove('drag')
-window.ondrop=e=>{
+function pick() {
+  if (ready) el('picker').click()
+}
+click('open', pick)
+click('demo', () => load(new File([bytes(sample)], 'Bookshop.db'), true))
+click('cancel', () => fail('Query stopped. Your file is unchanged.'))
+el('picker').onchange = (e) => {
+  const f = e.target.files[0]
+  e.target.value = ''
+  load(f)
+}
+window.ondragover = (e) => {
+  e.preventDefault()
+  if (ready) document.body.classList.add('drag')
+}
+window.ondragleave = () => document.body.classList.remove('drag')
+window.ondrop = (e) => {
   e.preventDefault()
   window.ondragleave()
-  const {files,items}=e.dataTransfer
-  if(files.length!==1||items.length!==1||items[0].webkitGetAsEntry?.()?.isDirectory)
-    return sheet('Open one file',make('p','Choose a single standalone SQLite backup.'))
+  const { files, items } = e.dataTransfer
+  if (
+    files.length !== 1 ||
+    items.length !== 1 ||
+    items[0].webkitGetAsEntry?.()?.isDirectory
+  )
+    return sheet(
+      'Open one file',
+      make('p', 'Choose a single standalone SQLite backup.'),
+    )
   load(files[0])
 }
-function fileMenu(){
-  sheet('Database',make('p',catalog.length+' ordinary tables · bsqlite · Read-only'),
-    button('Open another file',pick),button('Close database',reset))
+function fileMenu() {
+  sheet(
+    'Database',
+    make(
+      'p',
+      el('count').title +
+        ' · ' +
+        catalog.length +
+        ' ordinary tables · bsqlite · Read-only',
+    ),
+    button('Open another file', pick),
+    button('Close database', reset),
+  )
 }
-click('file',fileMenu)
-function help(){
-  sheet('Keyboard help',make('pre','Ctrl / ⌘ O     Open database\nCtrl / ⌘ K     Commands\nArrow keys     Move between cells\nEnter          Inspect row\nEscape         Go back\n?              Keyboard help'))
+click('file', fileMenu)
+function help() {
+  sheet(
+    'Keyboard help',
+    make(
+      'pre',
+      'Ctrl / ⌘ O     Open database\nCtrl / ⌘ K     Commands\nArrow keys     Move between cells\nEnter          Inspect row\nEscape         Go back\n?              Keyboard help',
+    ),
+  )
 }
-el('chrome').onclick=e=>{
-  if(e.target.closest('.help'))help()
-  if(e.target.closest('.privacy'))sheet('Privacy',make('p','This experimental build reads a memory copy in a local worker. Use trusted, standalone backups only. An external journal may contain newer changes. Your browser handles any downloads. The host receives normal page requests.'),
-    ...(active?[button('Close database',reset)]:[]))
+el('chrome').onclick = (e) => {
+  if (e.target.closest('.help')) help()
+  if (e.target.closest('.privacy'))
+    sheet(
+      'Privacy',
+      make(
+        'p',
+        'This experimental build reads a memory copy in a local worker. Use trusted, standalone backups only. An external journal may contain newer changes. Your browser handles any downloads. The host receives normal page requests.',
+      ),
+      ...(active ? [button('Close database', reset)] : []),
+    )
 }
-function select(index){
-  current=index
-  if(!states.has(index))states.set(index,{table:catalog[index][0],skip:0})
-  Array.from(el('objects').children).forEach((b,i)=>b.classList.toggle('active',i===index))
-  switchTab(catalog[index][2]?'data':'structure')
+el('search').oninput = () => {
+  for (const b of el('objects').children)
+    b.hidden = !b.textContent
+      .toLowerCase()
+      .includes(el('search').value.toLowerCase())
 }
-function switchTab(name){
+click('schema', () =>
+  send({ request: { action: 8 } }, ({ rows, more }) => {
+    const nodes = []
+    for (const [kind, name, owner, sql] of rows)
+      nodes.push(
+        make('label', kind + ' · ' + name),
+        make('pre', sql || 'Unknown'),
+      )
+    sheet(
+      'Indexes, views and triggers',
+      ...(nodes.length ? nodes : [make('p', 'No other objects')]),
+      ...(more ? [make('p', 'Only the first 100 objects are shown.')] : []),
+    )
+  }),
+)
+function select(index) {
+  current = index
+  if (!states.has(index))
+    states.set(index, { table: catalog[index][0], skip: 0 })
+  Array.from(el('objects').children).forEach((b, i) =>
+    b.classList.toggle('active', i === index),
+  )
+  switchTab(catalog[index][2] ? 'data' : 'structure')
+}
+function switchTab(name) {
   serial++
   clearTimeout(timer)
-  show('activity',false)
-  tab=name
-  result=source=null
-  for(const t of ['data','structure','sql'])el(t).classList.toggle('active',tab===t)
-  const [table,ddl,supported]=catalog[current]
+  show('activity', false)
+  tab = name
+  result = source = null
+  for (const t of ['data', 'structure', 'sql'])
+    el(t).classList.toggle('active', tab === t)
+  const [table, ddl, supported] = catalog[current]
   show('tabs')
-  show('tools',tab!=='structure')
-  show('filter',tab==='data')
-  show('clear',false)
-  show('ddl',tab==='structure')
-  show('editor',tab==='sql')
-  show('run',isDemo)
-  show('prev',false)
-  show('next',false)
-  el('ddl').textContent=ddl
+  show('tools', tab !== 'structure')
+  show('filter', tab === 'data')
+  show('columns', tab === 'data')
+  show('clear', false)
+  show('ddl', tab === 'structure')
+  show('editor', tab === 'sql')
+  show('run', isDemo)
+  show('prev', false)
+  show('next', false)
+  el('ddl').textContent = ddl
+  el('grid').onscroll = null
   el('grid').replaceChildren()
-  el('status').textContent=''
-  el('title').textContent=tab==='sql'?'Bookshop join':table
-  el('export').disabled=el('filter').disabled=true
-  if(!supported && tab!=='sql'){
-    el('status').textContent='Preview supports simple tables only.'
+  el('status').textContent = ''
+  el('title').textContent =
+    tab === 'sql' ? (isDemo ? 'Bookshop join' : 'SQL') : table
+  el('columns').disabled = el('export').disabled = el('filter').disabled = true
+  if (!supported && tab !== 'sql') {
+    el('status').textContent = 'Preview supports simple tables only.'
     return
   }
-  if(tab==='data')refresh()
+  if (tab === 'structure') {
+    send({ request: { table, structure: true } }, ({ info, refs }) => {
+      el('grid').append(make('h3', 'Columns'), metaTable(info))
+      if (refs.rows.length)
+        el('grid').append(make('h3', 'Foreign keys'), metaTable(refs))
+    })
+  }
+  if (tab === 'data') refresh()
 }
-for(const name of ['data','structure','sql'])click(name,()=>switchTab(name))
-click('run',()=>{if(isDemo)refresh()})
-function refresh(){
-  const q=tab==='data'?{...states.get(current)}:{action:4,skip:0}
-  const start=performance.now()
+for (const name of ['data', 'structure', 'sql'])
+  click(name, () => switchTab(name))
+click('run', () => {
+  if (isDemo) refresh()
+})
+function refresh() {
+  const { layout, ...q } =
+    tab === 'data' ? states.get(current) : { action: 4, skip: 0 }
+  const start = performance.now()
+  el('grid').onscroll = null
   el('grid').replaceChildren()
-  el('export').disabled=el('filter').disabled=true
-  show('prev',false)
-  show('next',false)
-  send({request:q},r=>{
-    result=r
-    source=q
+  el('columns').disabled = el('export').disabled = el('filter').disabled = true
+  show('prev', false)
+  show('next', false)
+  send({ request: q }, (r) => {
+    result = r
+    source = q
     render()
-    el('export').disabled=r.more||q.skip>0||!r.rows.length
-    el('filter').disabled=false
-    show('clear',!!q.op)
-    el('filter').textContent=q.op?q.field+' '+el('op').options[q.op-1].text+' '+q.value:'Filter'
-    el('status').textContent=(r.rows.length?'Rows '+(q.skip+1)+'–'+(q.skip+r.rows.length):'0 rows')+(r.more?' · More available':'')+' · '+Math.round(performance.now()-start)+' ms'
-    show('prev',q.skip>0)
-    show('next',r.more)
+    el('export').disabled = !r.rows.length
+    el('columns').disabled = el('filter').disabled = false
+    show('clear', !!q.op)
+    el('filter').textContent = q.op
+      ? q.field + ' ' + el('op').options[q.op - 1].text + ' ' + q.value
+      : 'Filter'
+    el('status').textContent =
+      (r.rows.length
+        ? 'Rows ' + (q.skip + 1) + '–' + (q.skip + r.rows.length)
+        : '0 rows') +
+      (r.more ? ' · More available' : '') +
+      ' · ' +
+      Math.round(performance.now() - start) +
+      ' ms'
+    show('prev', q.skip > 0)
+    show('next', r.more)
   })
 }
-function change(options){
-  Object.assign(states.get(current),{skip:0},options)
+function change(options) {
+  Object.assign(states.get(current), { skip: 0 }, options)
   refresh()
 }
-click('next',()=>change({skip:source.skip+100}))
-click('prev',()=>change({skip:source.skip-100}))
-click('clear',()=>change({op:0,field:'',value:''}))
-click('filter',()=>{
-  el('field').replaceChildren(...result.cols.map(c=>new Option(c,c)))
-  el('field').value=source.field||result.cols[0]
-  el('op').selectedIndex=(source.op||1)-1
-  el('value').value=source.value||''
+click('next', () => change({ skip: result.next }))
+click('prev', () => change({ skip: result.previous }))
+click('clear', () => change({ op: 0, field: '', value: '' }))
+click('filter', () => {
+  el('field').replaceChildren(...result.cols.map((c) => new Option(c, c)))
+  el('field').value = source.field || result.cols[0]
+  el('op').selectedIndex = (source.op || 1) - 1
+  el('value').value = source.value || ''
   el('op').onchange()
   el('filters').showModal()
   el('value').focus()
 })
-el('op').onchange=()=>show('inputLabel',![4,5].includes(el('op').selectedIndex))
-click('apply',()=>{
+el('op').onchange = () =>
+  show('inputLabel', ![4, 5].includes(el('op').selectedIndex))
+click('apply', () => {
   el('filters').close()
-  change({field:el('field').value,op:el('op').selectedIndex+1,value:el('inputLabel').hidden?'':el('value').value})
+  change({
+    field: el('field').value,
+    op: el('op').selectedIndex + 1,
+    value: el('inputLabel').hidden ? '' : el('value').value,
+  })
 })
-el('value').onkeydown=e=>{if(e.key==='Enter')el('apply').click()}
-function display(v){
-  if(v===null)return 'NULL'
-  if(typeof v==='object')return 'BLOB · '+v.blob+' B'
-  if(typeof v==='string'&&!v.trim())return JSON.stringify(v)
+el('value').onkeydown = (e) => {
+  if (e.key === 'Enter') el('apply').click()
+}
+function display(v) {
+  if (v === null) return 'NULL'
+  if (typeof v === 'object') return 'BLOB · ' + v.blob + ' B'
+  if (typeof v === 'string' && !v.trim()) return JSON.stringify(v)
   return String(v)
 }
-function render(){
-  const {cols,rows}=result
-  const table=make('table','')
-  const head=table.createTHead().insertRow()
-  head.append(make('th','#'))
-  cols.forEach(name=>{
-    const th=make('th','')
-    const dir=source.sort===name?source.dir:0
-    if(tab==='data'){
-      th.append(button(name+(['',' ↑',' ↓'][dir]),()=>change({sort:name,dir:(dir+1)%3})))
-      th.setAttribute('aria-sort',['none','ascending','descending'][dir])
-    } else th.textContent=name
+function metaTable({ cols, rows }) {
+  const table = make('table', '')
+  const head = table.createTHead().insertRow()
+  for (const c of cols) head.append(make('th', c))
+  for (const row of rows) {
+    const tr = table.insertRow()
+    for (const v of row) tr.insertCell().textContent = display(v)
+  }
+  return table
+}
+function render() {
+  const { cols, rows } = result
+  const state = tab === 'data' ? states.get(current) : {}
+  const layout = (state.layout ??= { hidden: new Set(), pin: -1, x: 0, y: 0 })
+  const visible = cols.map((_, i) => i).filter((i) => !layout.hidden.has(i))
+  const ordered = visible.sort(
+    (a, b) => Number(b === layout.pin) - Number(a === layout.pin),
+  )
+  const table = make('table', '')
+  const head = table.createTHead().insertRow()
+  head.append(make('th', '#'))
+  ordered.forEach((index) => {
+    const name = cols[index]
+    const th = make('th', '')
+    const dir = source.sort === name ? source.dir : 0
+    if (tab === 'data') {
+      th.append(
+        button(name + ['', ' ↑', ' ↓'][dir], () =>
+          change({ sort: name, dir: (dir + 1) % 3 }),
+        ),
+      )
+      th.setAttribute('aria-sort', ['none', 'ascending', 'descending'][dir])
+    } else th.textContent = name
+    if (index === layout.pin) th.className = 'pinned'
     head.append(th)
   })
-  const body=table.createTBody()
-  rows.forEach((row,i)=>{
-    const tr=body.insertRow()
-    tr.insertCell().textContent=source.skip+i+1
-    row.forEach((v,j)=>{
-      const cell=tr.insertCell()
-      cell.textContent=display(v)
-      cell.tabIndex=i+j===0?0:-1
-      cell.dir='auto'
-      cell.className=v===null?'null':['number','bigint'].includes(typeof v)?'num':''
+  const body = table.createTBody()
+  rows.forEach((row, i) => {
+    const tr = body.insertRow()
+    tr.insertCell().textContent = source.skip + i + 1
+    ordered.forEach((index, j) => {
+      const v = row[index]
+      const cell = tr.insertCell()
+      const shown = display(v)
+      cell.textContent = shown.length > 256 ? shown.slice(0, 256) + '…' : shown
+      cell.tabIndex = i + j === 0 ? 0 : -1
+      cell.dir = 'auto'
+      cell.className =
+        v === null
+          ? 'null'
+          : ['number', 'bigint'].includes(typeof v)
+            ? 'num'
+            : ''
+      if (index === layout.pin) cell.classList.add('pinned')
     })
   })
-  table.onfocusin=e=>{
-    if(!e.target.matches('td[tabindex]'))return
-    table.querySelector('td[tabindex="0"]').tabIndex=-1
-    e.target.tabIndex=0
+  table.onfocusin = (e) => {
+    if (!e.target.matches('td[tabindex]')) return
+    table.querySelector('td[tabindex="0"]').tabIndex = -1
+    e.target.tabIndex = 0
   }
-  table.onkeydown=e=>{
-    const c=e.target
-    if(!c.matches('td'))return
-    const i=c.parentNode.sectionRowIndex,j=c.cellIndex
-    const pos={ArrowUp:[i-1,j],ArrowDown:[i+1,j],ArrowRight:[i,j+1],ArrowLeft:[i,j-1],Home:[i,1],End:[i,cols.length],PageDown:[i+10,j],PageUp:[i-10,j]}[e.key]
-    if(pos){
+  table.onkeydown = (e) => {
+    const c = e.target
+    if (!c.matches('td')) return
+    const i = c.parentNode.sectionRowIndex,
+      j = c.cellIndex
+    const pos = {
+      ArrowUp: [i - 1, j],
+      ArrowDown: [i + 1, j],
+      ArrowRight: [i, j + 1],
+      ArrowLeft: [i, j - 1],
+      Home: [i, 1],
+      End: [i, ordered.length],
+      PageDown: [i + 10, j],
+      PageUp: [i - 10, j],
+    }[e.key]
+    if (pos) {
       e.preventDefault()
-      body.rows[Math.max(0,Math.min(rows.length-1,pos[0]))].cells[Math.max(1,Math.min(cols.length,pos[1]))].focus()
+      body.rows[Math.max(0, Math.min(rows.length - 1, pos[0]))].cells[
+        Math.max(1, Math.min(ordered.length, pos[1]))
+      ].focus()
     }
-    if(e.key==='Enter')inspect(i)
+    if (e.key === 'Enter') inspect(i)
   }
-  table.ondblclick=e=>{if(e.target.matches('td'))inspect(e.target.parentNode.sectionRowIndex)}
+  table.ondblclick = (e) => {
+    if (e.target.matches('td')) inspect(e.target.parentNode.sectionRowIndex)
+  }
   el('grid').replaceChildren(table)
-  if(!rows.length)el('grid').append(make('p',source.op?'No matching rows':'This table has no rows'))
+  el('grid').scrollTo(layout.x, layout.y)
+  el('grid').onscroll = () => {
+    if (table.isConnected) {
+      layout.x = el('grid').scrollLeft
+      layout.y = el('grid').scrollTop
+    }
+  }
+  if (!rows.length)
+    el('grid').append(
+      make('p', source.op ? 'No matching rows' : 'This table has no rows'),
+    )
 }
-function fields(dialog,cols,row){
-  const pane=el(dialog).querySelector('div')
+click('columns', () => {
+  const state = states.get(current)
+  const layout = state.layout
+  const controls = result.cols.map((name, i) => {
+    const line = make('div', '', 'choice')
+    const box = make('input', '')
+    box.type = 'checkbox'
+    box.checked = !layout.hidden.has(i)
+    box.setAttribute('aria-label', 'Show ' + name)
+    box.onchange = () => {
+      if (!box.checked && layout.hidden.size === result.cols.length - 1) {
+        box.checked = true
+        return
+      }
+      if (box.checked) layout.hidden.delete(i)
+      else layout.hidden.add(i)
+      render()
+    }
+    line.append(
+      box,
+      make('span', name),
+      button(layout.pin === i ? 'Unpin' : 'Pin', () => {
+        layout.pin = layout.pin === i ? -1 : i
+        layout.hidden.delete(i)
+        closeDialogs()
+        render()
+      }),
+    )
+    return line
+  })
+  sheet(
+    'Visible columns',
+    ...controls,
+    button('Reset layout', () => {
+      delete state.layout
+      closeDialogs()
+      render()
+    }),
+  )
+})
+function fields(dialog, cols, row) {
+  const pane = el(dialog).querySelector('div')
   pane.replaceChildren()
-  row.forEach((v,j)=>{
-    const type=v===null?'NULL':({bigint:'INTEGER',string:'TEXT',number:'REAL',object:'BLOB'})[typeof v]
-    pane.append(make('label',cols[j]+' · '+type),make('pre',display(v)))
+  row.forEach((v, j) => {
+    const type =
+      v === null
+        ? 'NULL'
+        : { bigint: 'INTEGER', string: 'TEXT', number: 'REAL', object: 'BLOB' }[
+            typeof v
+          ]
+    pane.append(make('label', cols[j] + ' · ' + type), make('pre', display(v)))
+    if (type === 'TEXT' || type === 'INTEGER')
+      pane.append(
+        button('Copy exact value', async (e) => {
+          if (
+            type === 'TEXT' &&
+            !confirm(
+              'Raw text may contain spreadsheet formulas. Copy the exact text?',
+            )
+          )
+            return
+          const b = e.currentTarget
+          try {
+            await navigator.clipboard.writeText(String(v))
+            b.textContent = 'Copied'
+          } catch {
+            b.textContent = 'Copy blocked · select the text above'
+          }
+        }),
+      )
   })
   el(dialog).showModal()
   return pane
 }
-function inspect(i){
-  const row=result.rows[i]
-  el('record').querySelector('h2').textContent=(source.table||'Join')+' · Row '+(source.skip+i+1)
-  const pane=fields('record',result.cols,row)
-  if(isDemo&&source.table==='orders')pane.append(button('View related record',()=>{
-    send({request:{action:6,key:row[1]}},r=>{
-      if(el('record').open)fields('related',r.cols,r.rows[0])
-    })
-  }))
+function inspect(i) {
+  const row = result.rows[i]
+  el('record').querySelector('h2').textContent =
+    (source.table || 'Join') + ' · Row ' + (source.skip + i + 1)
+  const pane = fields('record', result.cols, row)
+  for (const link of result.links || []) {
+    const value = row[result.cols.indexOf(link.field)]
+    if (!['bigint', 'string'].includes(typeof value)) continue
+    pane.append(
+      button('View related record · ' + link.field + ' → ' + link.table, () => {
+        send(
+          {
+            request: {
+              table: link.table,
+              field: link.target,
+              op: 1,
+              value: String(value),
+              skip: 0,
+            },
+          },
+          (r) => {
+            if (!el('record').open) return
+            el('related').querySelector('h2').textContent =
+              source.table + ' › ' + link.table
+            if (r.rows.length === 1) fields('related', r.cols, r.rows[0])
+            else sheet('Referenced record unavailable')
+          },
+        )
+      }),
+    )
+  }
 }
-click('export',()=>{
-  const download=format=>{
+click('export', () => {
+  const download = (format) => {
     el('modal').close()
-    send({request:{...source,format}},buffer=>{
-      const url=URL.createObjectURL(new Blob([buffer]))
-      const a=document.createElement('a')
-      a.download='query-result.'+(format===1?'json':'csv')
-      a.href=url
+    send({ request: { ...source, format } }, (buffer) => {
+      const url = URL.createObjectURL(new Blob([buffer]))
+      const a = document.createElement('a')
+      a.download = 'query-result.' + (format === 1 ? 'json' : 'csv')
+      a.href = url
       a.click()
-      setTimeout(()=>URL.revokeObjectURL(url),1000)
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     })
   }
-  sheet('Export '+(source.table||'Bookshop join'),
-    make('p',result.rows.length+' rows · Current order · '+result.cols.join(', ')),
-    make('p','Complete results only. Limit of 100 rows and 1 MiB. REAL and BLOB exports are unavailable.'),
-    make('p','CSV uses blank fields for NULL and quoted empty strings. Protective prefixes change some text, including non-ASCII starts. Spreadsheet behavior varies. Use typed JSON for exact values.'),
-    button('Typed JSON',()=>download(1)),button('CSV',()=>download(2)))
+  sheet(
+    'Export ' + (source.table || 'Bookshop join'),
+    make(
+      'p',
+      (result.more || source.skip
+        ? 'All matching rows'
+        : result.rows.length + ' rows') +
+        ' · Current order · ' +
+        result.cols.join(', '),
+    ),
+    make(
+      'p',
+      'Export includes hidden columns in schema order. Complete results only. Limit of 5,000 rows and 1 MiB. REAL and BLOB exports are unavailable.',
+    ),
+    make(
+      'p',
+      'CSV uses blank fields for NULL and quoted empty strings. Protective prefixes change some text, including non-ASCII starts. Spreadsheet behavior varies. Use typed JSON for exact values.',
+    ),
+    button('Typed JSON', () => download(1)),
+    button('CSV', () => download(2)),
+  )
 })
-window.onkeydown=e=>{
-  if(document.querySelector('dialog[open]'))return
-  const key=e.key.toLowerCase()
-  if(e.ctrlKey||e.metaKey){
-    if(key==='o'){e.preventDefault();pick()}
-    if(key==='k'){
+window.onkeydown = (e) => {
+  if (document.querySelector('dialog[open]')) return
+  const key = e.key.toLowerCase()
+  if (e.key === '/' && e.target.matches('td') && tab === 'data') {
+    e.preventDefault()
+    el('filter').click()
+    el('op').selectedIndex = 6
+    el('op').onchange()
+    el('value').focus()
+    return
+  }
+  if (e.ctrlKey || e.metaKey) {
+    if (key === 'enter' && tab === 'sql' && isDemo) {
       e.preventDefault()
-      sheet('Commands',button('Open database',()=>{closeDialogs();pick()}),...catalog.map(([name],i)=>button(name,()=>{closeDialogs();select(i)})))
+      el('run').click()
     }
-  }else if(key==='?')help()
+    if (key === 'o') {
+      e.preventDefault()
+      pick()
+    }
+    if (key === 'k') {
+      e.preventDefault()
+      sheet(
+        'Commands',
+        button('Open database', () => {
+          closeDialogs()
+          pick()
+        }),
+        ...catalog.map(([name], i) =>
+          button(name, () => {
+            closeDialogs()
+            select(i)
+          }),
+        ),
+      )
+    }
+  } else if (key === '?' && !e.target.matches('input,select,textarea')) help()
 }
-window.onpagehide=reset
-async function boot(){
-  try{
-    const pending=setTimeout(()=>{el('open').textContent='Starting the local viewer…'},300)
+window.onpagehide = reset
+async function boot() {
+  try {
+    const pending = setTimeout(() => {
+      el('open').textContent = 'Starting the local viewer…'
+    }, 300)
     await mountChrome()
-    module=await WebAssembly.compile(bytes(binary))
-    if(WebAssembly.Module.imports(module).length)throw Error()
-    startWorker(()=>{
+    module = await WebAssembly.compile(bytes(binary))
+    if (WebAssembly.Module.imports(module).length) throw Error()
+    startWorker(() => {
       clearTimeout(pending)
       worker.terminate()
-      ready=true
-      el('open').textContent='Open database'
-      el('open').disabled=el('demo').disabled=false
+      ready = true
+      el('open').textContent = 'Open database'
+      el('open').disabled = el('demo').disabled = false
     })
-  }catch{
-    sheet('This browser could not start the local engine.',button('Retry loading app',()=>location.reload()))
+  } catch {
+    sheet(
+      'This browser could not start the local engine.',
+      button('Retry loading app', () => location.reload()),
+    )
   }
 }
 boot()

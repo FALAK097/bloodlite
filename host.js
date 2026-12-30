@@ -677,13 +677,19 @@ window.onkeydown = (e) => {
   } else if (key === '?' && !e.target.matches('input,select,textarea')) help()
 }
 window.onpagehide = reset
+async function compileEngine() {
+  // Only the build-generated engine is compressed. Never pass input files here.
+  const stream = new Blob([bytes(binary)]).stream()
+    .pipeThrough(new DecompressionStream('gzip'))
+  return WebAssembly.compile(await new Response(stream).arrayBuffer())
+}
 async function boot() {
   try {
     const pending = setTimeout(() => {
       el('open').textContent = 'Starting the local viewer…'
     }, 300)
     const [compiled] = await Promise.all([
-      WebAssembly.compile(bytes(binary)),
+      compileEngine(),
       mountChrome(),
     ])
     module = compiled

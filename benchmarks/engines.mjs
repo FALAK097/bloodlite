@@ -2,6 +2,7 @@
 import init from '@sqlite.org/sqlite-wasm'
 import sqljs from 'sql.js'
 import fs from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 const { cases, iterations, expected, path } = JSON.parse(
@@ -31,7 +32,8 @@ const script = fs.readFileSync(
   'dist/assets/' + fs.readdirSync('dist/assets').find((n) => n.endsWith('.js')),
   'utf8',
 )
-const binary = Buffer.from(script.match(/const binary="([^"]+)"/)[1], 'base64')
+const payload = Buffer.from(script.match(/const binary="([^"]+)"/)[1], 'base64')
+const binary = payload[0] === 0x1f ? gunzipSync(payload) : payload
 const w = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports
 w.__wasm_call_ctors?.()
 function check(n) {

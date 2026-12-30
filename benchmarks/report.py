@@ -303,6 +303,8 @@ for name, token in [
 ]:
     b64 = re.search(r"\b" + token + r'="([a-zA-Z0-9+/=]+)"', script).group(1)
     data = base64.b64decode(b64)
+    if token == "binary" and data.startswith(b"\x1f\x8b"):
+        data = gzip.decompress(data)
     components[name] = [
         len(data),
         len(gzip.compress(data)),

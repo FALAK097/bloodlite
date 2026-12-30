@@ -1,5 +1,6 @@
 from pathlib import Path
 import base64
+import gzip
 import json
 import hashlib
 import shutil
@@ -67,7 +68,7 @@ ui = (
 js = (
     ui
     + "const binary="
-    + encode(bounded(Path("engine.wasm").read_bytes()))
+    + encode(gzip.compress(bounded(Path("engine.wasm").read_bytes()), compresslevel=9, mtime=0))
     + ", sample="
     + encode(sample())
     + ", workerSource="

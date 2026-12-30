@@ -853,7 +853,7 @@ kbd {
 #drafts {
   max-width: 145px;
 }
-#grid tbody tr:nth-child(even) {
+#grid table:not(.windowed) tbody tr:nth-child(even) {
   background: color-mix(in srgb, var(--side) 50%, transparent);
 }
 #grid tbody tr:hover {

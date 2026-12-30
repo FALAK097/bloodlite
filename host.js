@@ -513,20 +513,20 @@ function render() {
   }
   function paint(y, x = layout.x) {
     const begin = windowed
-      ? Math.max(0, Math.min(rows.length - 1, Math.floor(y / rowHeight) - 6))
+      ? Math.max(0, Math.min(rows.length - 1, Math.floor(y / rowHeight) - 4))
       : 0
     const end = windowed
       ? Math.min(
           rows.length,
-          begin + Math.ceil(pane.clientHeight / rowHeight) + 14,
+          begin + Math.ceil(pane.clientHeight / rowHeight) + 10,
         )
       : rows.length
     let lo = pinned,
       hi = ordered.length
     if (windowed && ordered.length > 16) {
       const width = pane.clientWidth
-      while (lo < hi - 1 && edges[lo + 1] < x - 328) lo++
-      while (hi > lo + 1 && edges[hi - 1] > x + width + 328) hi--
+      while (lo < hi - 1 && edges[lo + 1] < x - 164) lo++
+      while (hi > lo + 1 && edges[hi - 1] > x + width + 164) hi--
     }
     if (first === begin && last === end && left === lo && right === hi) return
     const focused = body.contains(document.activeElement)

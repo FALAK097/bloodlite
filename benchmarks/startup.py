@@ -18,6 +18,11 @@ d.update(
     files={},
     errors=[],
 )
+shaped = os.getenv("SHAPED") == "1"
+if shaped:
+    d["conditions"] = d["conditions"].replace(
+        "no latency shaping", "CDP emulation 50 Mbps each way, latency 40 ms"
+    )
 files = {}
 for p in Path("dist").rglob("*"):
     if not p.is_file() or p.name == "_headers":
@@ -59,6 +64,16 @@ with browser(Static) as (br, _, url):
         page.set_default_timeout(10000)
         cdp = ctx.new_cdp_session(page)
         cdp.send("Network.enable")
+        if shaped:
+            cdp.send(
+                "Network.emulateNetworkConditions",
+                dict(
+                    offline=False,
+                    latency=40,
+                    downloadThroughput=6250000,
+                    uploadThroughput=6250000,
+                ),
+            )
         net = {}
         cdp.on(
             "Network.responseReceived",

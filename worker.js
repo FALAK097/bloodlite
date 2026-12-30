@@ -1,9 +1,16 @@
 let session,
   api,
   last = 0,
+  receivedFile = false,
   catalog,
   demo
 const metadata = new Map()
+// One immutable snapshot per worker. Keep at most four bounded browse
+// pages. Exports, metadata and the sample join always run independently.
+const pages = new Map()
+function pageKey(q) {
+  return JSON.stringify([q.table, q.field, q.op, q.value, q.sort, q.dir, q.skip])
+}
 onmessage = async ({ data: m }) => {
   const { id, sid, v } = m
   if (v !== 1 || id <= last || (session && sid !== session)) return
@@ -16,10 +23,13 @@ onmessage = async ({ data: m }) => {
     )
   try {
     if (m.module) {
+      if (api) throw Error()
       api = engine(m.module)
       return reply(true)
     }
     if (m.file) {
+      if (!api || receivedFile) throw Error()
+      receivedFile = true
       demo = m.demo
       const head = new Uint8Array(await m.file.slice(0, 100).arrayBuffer())
       const rc = api.header(head, m.file.size)
@@ -47,6 +57,13 @@ onmessage = async ({ data: m }) => {
     if (q.structure) return reply({ info, refs })
     if (q.op && !info.rows.some((r) => r[1] === q.field)) throw Error()
     if (q.dir && !info.rows.some((r) => r[1] === q.sort)) throw Error()
+    const key = q.format ? null : pageKey(q)
+    if (key && pages.has(key)) {
+      const hit = pages.get(key)
+      pages.delete(key)
+      pages.set(key, hit)
+      return reply(hit)
+    }
     const out = api.query(q)
     if (!q.format) {
       out.previous = api.page(q.skip, 1)
@@ -60,6 +77,8 @@ onmessage = async ({ data: m }) => {
         if (target && api.link(arity, 1, +ok))
           out.links.push({ table, field, target })
       }
+      if (pages.size === 4) pages.delete(pages.keys().next().value)
+      pages.set(key, out)
     }
     reply(out)
   } catch {

@@ -27,10 +27,13 @@ with sync_playwright() as pw:
     page.on("request", lambda r: requests.append(r.url))
     page.goto(url)
     page.wait_for_selector("#demo:enabled")
+    assert len(page.workers) == 1
+    probe = page.workers[0]
     requests.clear()
     page.context.set_offline(True)
     click = page.click
     click("#demo")
+    assert page.workers == [probe]
     click("#objects >> text=orders")
     click("#filter")
     page.fill("#value", "1042")
@@ -60,7 +63,8 @@ with sync_playwright() as pw:
         dict(name="synthetic.db", mimeType="application/octet-stream", buffer=sample()),
     )
     page.wait_for_selector('td:text-is("Alex Chen")')
-    assert len(requests) == 2 and all(r.startswith("blob:" + url) for r in requests), (
+    assert probe not in page.workers
+    assert len(requests) == 1 and all(r.startswith("blob:" + url) for r in requests), (
         requests
     )
     print(browser.version, "offline flow passed")

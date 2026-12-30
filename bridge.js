@@ -3,7 +3,13 @@ function engine(module) {
   const w = new WebAssembly.Instance(module, {}).exports
   w.__wasm_call_ctors?.()
   const ptr = w.blood_alloc(1048608, 16)
-  const mem = () => new DataView(w.memory.buffer)
+  // Growth replaces the backing buffer. Reuse the view only while it matches.
+  let view
+  function mem() {
+    const buffer = w.memory.buffer
+    if (view?.buffer !== buffer) view = new DataView(buffer)
+    return view
+  }
   const check = (code) => {
     if (code !== 1) throw Error('ABI ' + code)
   }

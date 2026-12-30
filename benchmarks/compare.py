@@ -29,7 +29,6 @@ for idx, ref in enumerate(refs):
         for file in [
             "viewer.blood",
             "chrome.blood",
-            "compile.sh",
             "web.sh",
             "bootstrap.sh",
         ]:
@@ -37,7 +36,26 @@ for idx, ref in enumerate(refs):
                 raise ValueError(
                     "Native source differs. Rebuild that commit before comparing."
                 )
+        compiler = (target / "compile.sh").read_text()
+        known = Path("compile.sh").read_text()
+        original = known.split('cd "$root"')[0].replace(
+            "engine.raw.wasm", "engine.wasm"
+        )
+        if compiler not in (known, original):
+            raise ValueError("Unrecognized compiler configuration")
+        if (target / "optimize.sh").exists():
+            for tool in ("optimize.sh", "optimizer/package-lock.json"):
+                if digest(target / tool) != digest(tool):
+                    raise ValueError("Optimizer changed. Rebuild each revision.")
+        # The pre-Binaryen compiler emitted the same raw Blood module.
         for file in ["engine.wasm", "chrome.wasm", "patcher.js"]:
+            if (
+                file == "engine.wasm"
+                and not (target / "optimize.sh").exists()
+                and Path("engine.raw.wasm").exists()
+            ):
+                (target / file).write_bytes(Path("engine.raw.wasm").read_bytes())
+                continue
             (target / file).write_bytes(Path(file).read_bytes())
         subprocess.run([sys.executable, "build.py"], cwd=tmp, check=True)
         subprocess.run(

@@ -6,11 +6,13 @@ const make = (tag, text, cls = '') =>
   })
 const button = (text, onclick) =>
   Object.assign(make('button', text), { onclick })
-// The engine dominates startup. Decode its embedded bytes directly where supported.
-const bytes = (str) =>
-  typeof Uint8Array.fromBase64 === 'function'
-    ? Uint8Array.fromBase64(str)
-    : Uint8Array.from(atob(str), (c) => c.charCodeAt(0))
+function bytes(str) {
+  if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(str)
+  const decoded = atob(str)
+  const data = new Uint8Array(decoded.length)
+  for (let i = 0; i < data.length; ++i) data[i] = decoded.charCodeAt(i)
+  return data
+}
 const show = (id, visible = true) => (el(id).hidden = !visible)
 const click = (id, fn) => (el(id).onclick = fn)
 const closeDialogs = () =>
@@ -40,6 +42,7 @@ let module,
   sid,
   serial = 0,
   timer,
+  pristine = false,
   ready = false,
   active = false,
   isDemo = false
@@ -50,6 +53,7 @@ let catalog = [],
   source,
   tab
 function reset() {
+  pristine = false
   serial++
   clearTimeout(timer)
   worker?.terminate()
@@ -148,9 +152,14 @@ function startWorker(done) {
 function load(file, demo = false) {
   if (!ready || !file) return
   if (active && !confirm('Close database and discard this session?')) return
-  reset()
+  // Only the boot probe can be handed off. A worker that has received a
+  // file is always disposed, including during a pending or failed open.
+  const reuse = pristine
+  if (reuse) closeDialogs()
+  else reset()
+  pristine = false
   isDemo = demo
-  startWorker(() =>
+  const openFile = () =>
     send({ file, demo }, ({ rows }) => {
       catalog = rows
       active = true
@@ -178,8 +187,9 @@ function load(file, demo = false) {
           button('Open another file', pick),
         )
       }
-    }),
-  )
+    })
+  if (reuse) openFile()
+  else startWorker(openFile)
 }
 function pick() {
   if (ready) el('picker').click()
@@ -672,12 +682,15 @@ async function boot() {
     const pending = setTimeout(() => {
       el('open').textContent = 'Starting the local viewer…'
     }, 300)
-    await mountChrome()
-    module = await WebAssembly.compile(bytes(binary))
+    const [compiled] = await Promise.all([
+      WebAssembly.compile(bytes(binary)),
+      mountChrome(),
+    ])
+    module = compiled
     if (WebAssembly.Module.imports(module).length) throw Error()
     startWorker(() => {
       clearTimeout(pending)
-      worker.terminate()
+      pristine = true
       ready = true
       el('open').textContent = 'Open database'
       el('open').disabled = el('demo').disabled = false

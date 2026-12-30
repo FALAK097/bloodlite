@@ -60,7 +60,10 @@ def env():
         blood="0.0.26 9278c48e",
         web="49f7dca595840836a4edbdd2894113de9f5e3cd0",
         bsqlite="3a4ccc4d53ec1cc0ef19a541a2c35c416b14af9d",
-        flags="wasm32 --cdylib --release / web --opt z, LLVM 19.1.7",
+        flags="wasm32 --cdylib --release / web --opt z, LLVM 19.1.7"
+        + (
+            " / Binaryen 123 -Oz --all-features" if Path("optimize.sh").exists() else ""
+        ),
         network="loopback",
         python=platform.python_version(),
         sqlite=__import__("sqlite3").sqlite_version,

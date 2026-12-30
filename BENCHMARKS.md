@@ -1,5 +1,7 @@
 # Bloodlite benchmark evidence
 
+> This report covers the earlier preview. See the [current browser trials](benchmarks/round2/), [optimized engine](benchmarks/round2/ENGINE.md), [privacy checks](benchmarks/round2/packed/privacy.json) and [tradeoffs](PERFORMANCE.md).
+
 The measured application is a **5 MiB preview**. Tests use static production output, local synthetic data and independent controllers. These results do not certify a Cloudflare deployment.
 
 [Comparison](COMPARISON.md) · [Optimization](PERFORMANCE.md) · [Privacy](PRIVACY-REPORT.md) · [Reproduce](benchmarks/README.md) · [Raw runs](benchmarks/results) · [Statistics](benchmarks/results/statistics.csv)

@@ -9,12 +9,13 @@ This repository is a reduced preview. A passing subset does not certify any comp
 | Blood compiler | 0.0.26, build 9278c48e, Linux x86-64 archive verified in bootstrap.sh |
 | Engine source | anomalyco/blood at 3a4ccc4d53ec1cc0ef19a541a2c35c416b14af9d, bsqlite.cabi, wasm32 release |
 | Blood Web | anomalyco/blood-web at 49f7dca595840836a4edbdd2894113de9f5e3cd0, optimized for size |
+| WASM optimization | Binaryen 123.0.0 from optimizer/package-lock.json, -Oz --all-features before the memory cap |
 | LLVM | Debian 19.1.7-3+b1 clang, libclang-cpp, libllvm and lld with SHA-256 checks |
 | viewer.blood | Header validation, identifier quoting, query construction, bound predicates, metadata, pagination helpers, export serialization |
 | chrome.blood | Blood Web header controls and appearance state, reusing the generic upstream island ABI |
 | patcher.js | Generated from the pinned DOM adapter without automatic boot, remote hooks, template HTML or trusted HTML insertion |
 | host.js | Browser APIs, event handling, dialogs, grid rendering, session UI and request dispatch. Some screen state and behavior still live here. DB-02 remains incomplete. |
-| worker.js | Versioned message routing, metadata cache, catalog checks and relationship transport. Further state and policy migration to Blood is required. |
+| worker.js | Versioned message routing, metadata cache, four bounded snapshot pages, catalog checks and relationship transport. Further state and policy migration to Blood is required. |
 | bridge.js | ABI calls, typed memory access, decimal-safe BigInt transport, bounded batches, no dynamic SQL construction |
 | build.py | Checks the WASM memory section, caps it at 2,048 pages, embeds bytes and static worker source, and fingerprints assets |
 

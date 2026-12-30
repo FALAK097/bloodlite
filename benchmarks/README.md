@@ -52,11 +52,12 @@ This produces /tmp/libbsqlite.so and /tmp/bsqlite.h. Alternatively set BSQLITE_L
 | `privacy` | Online and offline canaries |
 | `memory` | Session cycles, stress, CPU and memory profiles, real 30-minute idle |
 | `competitors` | Desktop launch tests and paced public landing-page requests |
+| `round2` | Rebuild the three optimization variants, measure startup, emulated network, opening and repeated searches, then generate comparison tables |
 | `compare 486bb57 HEAD` | Rebuild static shells from two Git revisions and rerun paired startup trials |
 | `full` | All of the above, including public website visits and cancellation. Provision optional tools first. |
 | `reports` | Regenerate Markdown, CSV, JSON summaries and SVG charts from a complete result directory |
 
-Use `RESULTS=benchmarks/runs/my-run` to select an output directory. The wrapper defaults to benchmarks/runs/current. Use a separate output directory per experiment. Reports from a custom output directory go into its report/ subdirectory. New runs emit tables and charts only. The reviewed narrative and public summary apply exclusively to the archived runs. To regenerate the published files without running any new measurements, use `RESULTS=benchmarks/results bash benchmarks/run.sh reports` with the exact production build present. The generator checks the bundle digest. Standalone scripts use benchmarks/results by default, so set RESULTS when running them independently.
+Use `RESULTS=benchmarks/runs/my-run` to select an output directory. The wrapper defaults to benchmarks/runs/current. Use a separate output directory per experiment. Reports from a custom output directory go into its report/ subdirectory. New runs emit tables and charts only. The reviewed narrative and public summary apply exclusively to the archived runs. To regenerate the published files without running any new measurements, use `RESULTS=benchmarks/results bash benchmarks/run.sh reports` in the original b446051 checkout with the exact production build present. The generator checks the bundle digest. Standalone scripts use benchmarks/results by default, so set RESULTS when running them independently.
 
 Set N to change the default 30 rounds for individual timing suites. The full command sets 30. Negative indices are warmups. CPU, functional privacy, stress, rapid scrolling and fault evidence are separate diagnostics. JSON contains the original protocol events and measurements. [Statistics](results/statistics.csv) uses nearest rank for p90, p95 and p99 and sample deviation. [Long-form measurements](results/measurements.csv) include measured numeric series. [WASM ratios](results/ratios.csv) cover matched queries only. Time units are milliseconds except explicit seconds fields. Memory and transfer use bytes, FPS and rows/s are rates.
 
@@ -65,5 +66,19 @@ Set N to change the default 30 rounds for individual timing suites. The full com
 - Run suites sequentially on an otherwise quiet host. The idle trial in the checked-in data overlapped other isolated controllers. A short desktop discovery probe overlapped part of the native engine suite. Browser scheduling, shared memory and OS caches can change results. Native and JavaScript conversion overheads differ.
 - The on-disk fixture manifest is validated before reuse. To create a particular database outside the default selection use `RESULTS=benchmarks/runs/custom python benchmarks/generate.py rows1000000 wide100`. The product still applies its normal limits.
 - The workload oracle is upstream Python SQLite in read-only mode. Each full result is checked, in order, before its timing enters the comparison. Duplicate column names in CLI JSON are read positionally. The production preview has no arbitrary SQL endpoint. The benchmark engine process accepts only the suite's fixed SQL.
-- Only compare trusted revisions. compare.py refuses changes in native sources or build scripts because a fresh toolchain build is needed in that case. The comparison uses identical generated WASM assets across the two shell revisions.
+- Only compare trusted revisions. compare.py refuses changes in native sources or build scripts because a fresh toolchain build is needed in that case. The comparison uses engine.raw.wasm for builds before the Binaryen step and engine.wasm for optimized builds. It checks the compiler scripts and optimizer pins. Use the exact artifacts from a current bootstrap.
 - The public-site runner performs page loads with no accounts or user files, stops a site's sequence on an error and does not bypass challenges. Its network timings cannot be compared directly with loopback. Record production results only after verifying the origin serves the identical artifact.
+
+## Reproduce the optimization trials
+
+From a Git clone with full history and the current toolchain outputs, use `RESULTS=benchmarks/runs/latest bash benchmarks/run.sh round2`. The runner uses trusted Git archives, shared Blood compiler outputs and independent result directories. It requires b446051, 35b8755 and ad03e25. Use `python benchmarks/round2.py` to render only the archived tables. The archived runs used individual suite commands. The served asset digests identify each build. Raw metadata corrections are documented in the JSON where checkout changes overlapped collection. No timing samples changed.
+
+## Check a live Cloudflare deployment
+
+Use a dedicated origin serving the contents of dist/ directly at the root. Include _headers. Disable any injected analytics, HTML rewriting or script transformations. After publishing the exact local build, replace the example with your public HTTPS origin.
+
+```sh
+DEPLOYED_ORIGIN=https://your-project.pages.dev RESULTS=benchmarks/runs/live bash benchmarks/run.sh deployed
+```
+
+This verifies the decoded HTML, CSS, JavaScript and icon hashes and checks the document CSP in a separate request context before timing. A redirect, build mismatch or unexpected policy stops the run. The check can warm the CDN. Cold means empty browser HTTP cache. The test navigates 31 pairs including a warm-up, never selects a file and records startup, response metadata and transfer observations in deployed.json. Set SHAPED=1 to add CDP throttling on top of the actual network. Avoid private URLs, secrets or authenticated sites. A local preflight smoke check uses `VERIFY_BUILD=1 N=1 RESULTS=benchmarks/runs/check python benchmarks/startup.py check`.

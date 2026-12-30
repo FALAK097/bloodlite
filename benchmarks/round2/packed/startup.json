@@ -1,0 +1,2412 @@
+{
+ "start": "2026-12-30T03:51:24.145458+00:00",
+ "commit": "ad03e25672835c25618d1346df459c32956bc2db",
+ "build": {
+  "dist/icon.svg": "641dc2cf27e7ddc94f728ef88e2f6bbe09b5e1ba8cbb77d0f45410c338a35ade",
+  "dist/_headers": "13ef09c28246d76a087ce4aaac3da86a4b7127addf38a5bdb79bc6bbda78f29f",
+  "dist/index.html": "59929fc8975e3976aacfda94cb918e79cccaf2a08a52b9a5371c01a9caa0e34c",
+  "dist/assets/9493090090162af9bf67.css": "9493090090162af9bf6731f2cdb845922d6b5d9c4c2fe6ec34a808c71ddaf6b9",
+  "dist/assets/85ae9a16e8a2bff19a2c.js": "85ae9a16e8a2bff19a2c71bb93deb4116f4056d74c85ebd483d00faa62ee1a1c"
+ },
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "logical": 3,
+ "physical": 3,
+ "cpu_quota": "200000 100000",
+ "ram_available": 9170452480,
+ "ram_limit": "8589934592",
+ "os": "Debian GNU/Linux 13 (trixie)",
+ "kernel": "6.18.64",
+ "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+ "display": "headless, physical refresh NOT MEASURED",
+ "blood": "0.0.26 9278c48e",
+ "web": "49f7dca595840836a4edbdd2894113de9f5e3cd0",
+ "bsqlite": "3a4ccc4d53ec1cc0ef19a541a2c35c416b14af9d",
+ "flags": "wasm32 --cdylib --release / web --opt z, LLVM 19.1.7 / Binaryen 123 -Oz --all-features",
+ "network": "loopback",
+ "python": "3.12.14",
+ "sqlite": "3.53.1",
+ "node": "v24.22.3",
+ "conditions": "loopback gzip, no latency shaping, fresh incognito context per pair; immutable assets, no-cache HTML",
+ "samples": [
+  {
+   "ready": 573.1000000014901,
+   "fcp": 280,
+   "response": 4.899999998509884,
+   "js_end": 188.39999999850988,
+   "after_js": 384.70000000298023,
+   "cache_js": false,
+   "phase": "cold",
+   "i": -1,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 187,
+   "fcp": 132,
+   "response": 4.699999995529652,
+   "js_end": 20.5,
+   "after_js": 166.5,
+   "cache_js": true,
+   "phase": "warm",
+   "i": -1,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 488.19999999552965,
+   "fcp": 228,
+   "response": 7.0999999940395355,
+   "js_end": 183.39999999850988,
+   "after_js": 304.79999999701977,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 0,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 219.19999999552965,
+   "fcp": 148,
+   "response": 27.599999994039536,
+   "js_end": 48.79999999701977,
+   "after_js": 170.39999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 0,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 477.29999999701977,
+   "fcp": 272,
+   "response": 6.899999998509884,
+   "js_end": 165.19999999552965,
+   "after_js": 312.1000000014901,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 1,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 237.5,
+   "fcp": 84,
+   "response": 4.100000001490116,
+   "js_end": 29.100000001490116,
+   "after_js": 208.39999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 1,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 404.80000000447035,
+   "fcp": 204,
+   "response": 10.399999998509884,
+   "js_end": 153.70000000298023,
+   "after_js": 251.10000000149012,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 2,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 214.5,
+   "fcp": 152,
+   "response": 5,
+   "js_end": 26.399999998509884,
+   "after_js": 188.10000000149012,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 2,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 427.8999999985099,
+   "fcp": 240,
+   "response": 8.299999997019768,
+   "js_end": 122.39999999850988,
+   "after_js": 305.5,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 3,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 223,
+   "fcp": 76,
+   "response": 5.100000001490116,
+   "js_end": 17.5,
+   "after_js": 205.5,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 3,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 403.8999999985099,
+   "fcp": 220,
+   "response": 8,
+   "js_end": 139.39999999850988,
+   "after_js": 264.5,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 4,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 187.5,
+   "fcp": 100,
+   "response": 8.399999998509884,
+   "js_end": 31,
+   "after_js": 156.5,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 4,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 450.69999999552965,
+   "fcp": 284,
+   "response": 30.299999997019768,
+   "js_end": 185.89999999850988,
+   "after_js": 264.79999999701977,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 5,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 151.79999999701977,
+   "fcp": 88,
+   "response": 3.100000001490116,
+   "js_end": 15.399999998509884,
+   "after_js": 136.39999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 5,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 398.90000000596046,
+   "fcp": 204,
+   "response": 8.600000001490116,
+   "js_end": 165.90000000596046,
+   "after_js": 233,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 6,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 196.69999999552965,
+   "fcp": 148,
+   "response": 6.5,
+   "js_end": 21,
+   "after_js": 175.69999999552965,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 6,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 498.3999999985099,
+   "fcp": 296,
+   "response": 7.899999998509884,
+   "js_end": 200.70000000298023,
+   "after_js": 297.69999999552965,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 7,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 153,
+   "fcp": 108,
+   "response": 4.299999997019768,
+   "js_end": 25,
+   "after_js": 128,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 7,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 397.30000000447035,
+   "fcp": 244,
+   "response": 6.200000002980232,
+   "js_end": 176.10000000149012,
+   "after_js": 221.20000000298023,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 8,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 188.89999999850988,
+   "fcp": 128,
+   "response": 4.100000001490116,
+   "js_end": 16.799999997019768,
+   "after_js": 172.10000000149012,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 8,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 417.30000000447035,
+   "fcp": 196,
+   "response": 4.4000000059604645,
+   "js_end": 136,
+   "after_js": 281.30000000447035,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 9,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 184.89999999850988,
+   "fcp": 108,
+   "response": 7.100000001490116,
+   "js_end": 41.600000001490116,
+   "after_js": 143.29999999701977,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 9,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 441.80000000447035,
+   "fcp": 272,
+   "response": 25.399999998509884,
+   "js_end": 230.80000000447035,
+   "after_js": 211,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 10,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 259.30000000447035,
+   "fcp": 96,
+   "response": 3.7000000029802322,
+   "js_end": 17.30000000447035,
+   "after_js": 242,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 10,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 484.79999999701977,
+   "fcp": 300,
+   "response": 4.899999998509884,
+   "js_end": 222.70000000298023,
+   "after_js": 262.09999999403954,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 11,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 166.10000000149012,
+   "fcp": 100,
+   "response": 8.100000001490116,
+   "js_end": 22.200000002980232,
+   "after_js": 143.89999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 11,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 407.30000000447035,
+   "fcp": 220,
+   "response": 10.300000004470348,
+   "js_end": 184.60000000149012,
+   "after_js": 222.70000000298023,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 12,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 201.39999999850988,
+   "fcp": 68,
+   "response": 3.7000000029802322,
+   "js_end": 18.5,
+   "after_js": 182.89999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 12,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 332.69999999552965,
+   "fcp": 164,
+   "response": 5,
+   "js_end": 117.19999999552965,
+   "after_js": 215.5,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 13,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 149,
+   "fcp": 116,
+   "response": 4.5,
+   "js_end": 20.899999998509884,
+   "after_js": 128.10000000149012,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 13,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 350.90000000596046,
+   "fcp": 204,
+   "response": 8.100000001490116,
+   "js_end": 127.10000000149012,
+   "after_js": 223.80000000447035,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 14,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 192.5,
+   "fcp": 84,
+   "response": 4.4000000059604645,
+   "js_end": 23.600000001490116,
+   "after_js": 168.89999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 14,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 499.6000000014901,
+   "fcp": 264,
+   "response": 6.600000001490116,
+   "js_end": 166.29999999701977,
+   "after_js": 333.30000000447035,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 15,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 215.10000000149012,
+   "fcp": 180,
+   "response": 5.899999998509884,
+   "js_end": 24.399999998509884,
+   "after_js": 190.70000000298023,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 15,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 439,
+   "fcp": 236,
+   "response": 4.799999997019768,
+   "js_end": 152,
+   "after_js": 287,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 16,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 160,
+   "fcp": 120,
+   "response": 3.899999998509884,
+   "js_end": 18.100000001490116,
+   "after_js": 141.89999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 16,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 337.20000000298023,
+   "fcp": 148,
+   "response": 4.799999997019768,
+   "js_end": 111,
+   "after_js": 226.20000000298023,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 17,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 163.70000000298023,
+   "fcp": 108,
+   "response": 3.899999998509884,
+   "js_end": 17.899999998509884,
+   "after_js": 145.80000000447035,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 17,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 369.30000000447035,
+   "fcp": 248,
+   "response": 5.100000001490116,
+   "js_end": 167.5,
+   "after_js": 201.80000000447035,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 18,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 184.89999999850988,
+   "fcp": 144,
+   "response": 28.19999999552965,
+   "js_end": 50.19999999552965,
+   "after_js": 134.70000000298023,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 18,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 368.5,
+   "fcp": 212,
+   "response": 6.600000001490116,
+   "js_end": 134.89999999850988,
+   "after_js": 233.60000000149012,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 19,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 148.40000000596046,
+   "fcp": 112,
+   "response": 3.5,
+   "js_end": 22.400000005960464,
+   "after_js": 126,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 19,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 424.5,
+   "fcp": 208,
+   "response": 6.700000002980232,
+   "js_end": 106.60000000149012,
+   "after_js": 317.8999999985099,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 20,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 188.29999999701977,
+   "fcp": 132,
+   "response": 2.5,
+   "js_end": 16.200000002980232,
+   "after_js": 172.09999999403954,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 20,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 377.5,
+   "fcp": 188,
+   "response": 6.600000001490116,
+   "js_end": 140.70000000298023,
+   "after_js": 236.79999999701977,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 21,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 175,
+   "fcp": 68,
+   "response": 3.6999999955296516,
+   "js_end": 15.199999995529652,
+   "after_js": 159.80000000447035,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 21,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 383.3999999985099,
+   "fcp": 224,
+   "response": 6,
+   "js_end": 169.30000000447035,
+   "after_js": 214.09999999403954,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 22,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 224.80000000447035,
+   "fcp": 60,
+   "response": 6.100000001490116,
+   "js_end": 22.700000002980232,
+   "after_js": 202.10000000149012,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 22,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 369.1000000014901,
+   "fcp": 212,
+   "response": 7.200000002980232,
+   "js_end": 163,
+   "after_js": 206.10000000149012,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 23,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 151.89999999850988,
+   "fcp": 56,
+   "response": 3,
+   "js_end": 18,
+   "after_js": 133.89999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 23,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 351.90000000596046,
+   "fcp": 196,
+   "response": 7.600000001490116,
+   "js_end": 143.80000000447035,
+   "after_js": 208.10000000149012,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 24,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 167.30000000447035,
+   "fcp": 72,
+   "response": 3.4000000059604645,
+   "js_end": 19.700000002980232,
+   "after_js": 147.60000000149012,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 24,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 388,
+   "fcp": 204,
+   "response": 47.30000000447035,
+   "js_end": 199.40000000596046,
+   "after_js": 188.59999999403954,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 25,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 158.5,
+   "fcp": 124,
+   "response": 3.9000000059604645,
+   "js_end": 23.200000002980232,
+   "after_js": 135.29999999701977,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 25,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 309.70000000298023,
+   "fcp": 180,
+   "response": 6.200000002980232,
+   "js_end": 105.30000000447035,
+   "after_js": 204.39999999850988,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 26,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 170.30000000447035,
+   "fcp": 96,
+   "response": 2.9000000059604645,
+   "js_end": 20.900000005960464,
+   "after_js": 149.39999999850988,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 26,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 407.29999999701977,
+   "fcp": 192,
+   "response": 4.799999997019768,
+   "js_end": 129.89999999850988,
+   "after_js": 277.3999999985099,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 27,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 154.5,
+   "fcp": 80,
+   "response": 3.4000000059604645,
+   "js_end": 15.300000004470348,
+   "after_js": 139.19999999552965,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 27,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 395.79999999701977,
+   "fcp": 228,
+   "response": 3.100000001490116,
+   "js_end": 139.39999999850988,
+   "after_js": 256.3999999985099,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 28,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 164.20000000298023,
+   "fcp": 64,
+   "response": 5.600000001490116,
+   "js_end": 26,
+   "after_js": 138.20000000298023,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 28,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  },
+  {
+   "ready": 443.29999999701977,
+   "fcp": 256,
+   "response": 4.700000002980232,
+   "js_end": 186.29999999701977,
+   "after_js": 257,
+   "cache_js": false,
+   "phase": "cold",
+   "i": 29,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 2398
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 2055278
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 2061292,
+   "requests": 4
+  },
+  {
+   "ready": 170.79999999701977,
+   "fcp": 60,
+   "response": 5.899999998509884,
+   "js_end": 25.599999994039536,
+   "after_js": 145.20000000298023,
+   "cache_js": true,
+   "phase": "warm",
+   "i": 29,
+   "http": [
+    {
+     "url": "",
+     "cache": false,
+     "type": "Document",
+     "bytes": 2647
+    },
+    {
+     "url": "assets/9493090090162af9bf67.css",
+     "cache": false,
+     "type": "Stylesheet",
+     "bytes": 0
+    },
+    {
+     "url": "assets/85ae9a16e8a2bff19a2c.js",
+     "cache": false,
+     "type": "Script",
+     "bytes": 0
+    },
+    {
+     "url": "icon.svg",
+     "cache": false,
+     "type": "Other",
+     "bytes": 969
+    }
+   ],
+   "transfer": 3616,
+   "requests": 2
+  }
+ ],
+ "files": {
+  "dist/icon.svg": [
+   203,
+   166,
+   138
+  ],
+  "dist/index.html": [
+   4856,
+   1847,
+   1656
+  ],
+  "dist/assets/9493090090162af9bf67.css": [
+   7489,
+   2181,
+   2043
+  ],
+  "dist/assets/85ae9a16e8a2bff19a2c.js": [
+   2838684,
+   2055051,
+   2034293
+  ]
+ },
+ "errors": [],
+ "end": "2026-12-30T03:51:54.445939+00:00"
+}

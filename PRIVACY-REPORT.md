@@ -1,5 +1,7 @@
 # Local processing checks
 
+> This report covers the earlier preview. See the [current browser trials](benchmarks/round2/), [optimized engine](benchmarks/round2/ENGINE.md), [privacy checks](benchmarks/round2/packed/privacy.json) and [tradeoffs](PERFORMANCE.md).
+
 Two clean Chromium contexts opened a loopback build with the repository CSP. One stayed online. The other disconnected after Ready. This is a functional test of each path, not a frequency estimate.
 
 | Session | Startup requests | Later HTTP | Request body bytes | Third-party | Canary seen outside data | Workers after close |

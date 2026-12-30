@@ -1,6 +1,9 @@
 """Matched loopback cold/warm pairs. Build bytes are served unchanged."""
 
 import gzip
+import hashlib
+from urllib.parse import urlsplit
+from analyze import summary
 import mimetypes
 import os
 import sys
@@ -58,6 +61,70 @@ class Static(Quiet):
 
 
 with browser(Static) as (br, _, url):
+    origin = os.getenv("DEPLOYED_ORIGIN") if name == "deployed" else None
+    if name == "deployed" and not origin:
+        raise SystemExit("Set DEPLOYED_ORIGIN to the HTTPS root of your deployment")
+    if origin:
+        parsed = urlsplit(origin)
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.path not in ("", "/")
+            or parsed.query
+            or parsed.fragment
+            or parsed.username is not None
+        ):
+            raise ValueError("Expected a bare HTTPS origin without credentials")
+        url = origin.rstrip("/") + "/"
+        d["network"] = url
+        d["conditions"] = (
+            d["conditions"]
+            .replace("loopback gzip", "public HTTPS, server-selected encoding")
+            .split(";")[0]
+        )
+    if origin or os.getenv("VERIFY_BUILD") == "1":
+        # No file input or user data. Separate context outside all timed trials.
+        ctx = br.new_context()
+        d["preflight"] = {}
+        try:
+            for path, expected in d["build"].items():
+                if path == "dist/_headers":
+                    continue
+                rel = path.removeprefix("dist/")
+                response = ctx.request.get(
+                    url + ("" if rel == "index.html" else rel),
+                    max_redirects=0,
+                    timeout=15000,
+                )
+                sha = hashlib.sha256(response.body()).hexdigest()
+                d["preflight"][rel] = dict(
+                    status=response.status,
+                    sha256=sha,
+                    headers={
+                        key: response.headers.get(key)
+                        for key in [
+                            "content-security-policy",
+                            "cache-control",
+                            "content-encoding",
+                            "cf-cache-status",
+                            "cf-ray",
+                        ]
+                    },
+                )
+                if not response.ok or sha != expected:
+                    raise RuntimeError("Build mismatch on " + rel)
+                if rel == "index.html":
+                    required = (
+                        Path("dist/_headers")
+                        .read_text()
+                        .split("Content-Security-Policy: ", 1)[1]
+                        .splitlines()[0]
+                    )
+                    if response.headers.get("content-security-policy") != required:
+                        raise RuntimeError("Unexpected CSP on document")
+        finally:
+            ctx.close()
+            save(name, d)
     for i in range(-1, n):
         ctx = br.new_context(viewport=dict(width=1440, height=900))
         page = ctx.new_page()
@@ -116,4 +183,16 @@ with browser(Static) as (br, _, url):
             d["errors"].append([i, str(e)[:300]])
         finally:
             ctx.close()
+        save(name, d)
+        if origin and d["errors"]:
+            raise RuntimeError(d["errors"][-1])
+    if origin:
+        d["summary"] = {}
+        for label in ("cold", "warm"):
+            rows = [r for r in d["samples"] if r["phase"] == label and r["i"] >= 0]
+            d["summary"][label] = {
+                field: summary([r[field] for r in rows])
+                for field in ["ready", "transfer", "requests"]
+            }
+            print(label, d["summary"][label]["ready"])
         save(name, d)

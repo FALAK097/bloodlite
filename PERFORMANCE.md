@@ -1,5 +1,31 @@
 # What changed and what still costs time
 
+## Cloudflare candidate
+
+[Three-build browser measurements](benchmarks/round2/) · [Optimized SQL measurements](benchmarks/round2/ENGINE.md) · [Online and offline checks](benchmarks/round2/packed/privacy.json)
+
+The new baseline is b446051, which contains the native base64 improvement described below. Browser timings changed between sessions on this VM. All reductions here use the new baseline. The simulated connection adds 40 ms latency at 50 Mbps on Chromium loopback.
+
+| Median | Original | Optimized engine and worker | Packed deployment |
+|---|---:|---:|---:|
+| Local cold Ready | 465 ms | 405 ms | 404 ms |
+| Local warm Ready | 176 ms | 148 ms | 180 ms |
+| Emulated cold Ready | 920 ms | 838 ms | 700 ms |
+| Emulated warm Ready | 146 ms | 143 ms | 160 ms |
+| Local gzip first transfer | 2,952,023 B | 2,765,695 B | 2,061,292 B |
+
+**35b8755** applies Binaryen 123 at build time and shrinks the raw Blood engine from 5,641,643 to 5,041,949 bytes. The host starts the independent WASM tasks together and hands the untouched worker to the first database. Opening a second file still discards the worker. The bridge now reuses its DataView until memory growth. The older browser fallback fills a typed array directly. No fallback speedup was measured.
+
+The 5 MiB selection-to-paint median improved from 72.85 to 58.65 ms, with p95 dropping from 87.10 to 77.60 ms. Replacement improved from 88.85 to 77.00 ms. Both use the double animation frame approximation. [Functional smoke checks](benchmarks/round2/packed/browsers.json) passed in Chrome, Edge and Firefox with the network disconnected after startup. These were one warm-up and one trial per browser, insufficient for timing claims. WebKit could not launch due to missing libraries. The packed build's Chromium cancellation test recorded 2,008.6 ms under injected worker load.
+
+The worker retains up to four bounded pages for the current snapshot. The key covers the table, filter, sort and offset. Exports bypass this cache. The first candidate took 30.0 ms to repaint a repeated empty search versus 27.3 ms originally. Clearing improved from 33.55 to 32.2 ms. Repeated search fell to 24.3 ms on the final build. Changes of a few milliseconds in a frame-based test do not establish a consistent cache win. Cache identity, recency, eviction and export bypass have separate tests.
+
+**ad03e25** packages the capped WASM with gzip before embedding. Base64 inflates the script and disrupts repeated byte sequences. Compressing the binary first reduced the JavaScript asset from 7,748,591 to 2,838,684 bytes. The browser unpacks it locally using DecompressionStream. No script origin, network permission or SQL capability changed. Final and intermediate engine bytes match after unpacking. Under simulated network conditions, cold readiness improved by 24.0% against the original. Warm readiness regressed by 9.0%. I chose the packed variant for smaller first visits. The intermediate build had the best warm medians.
+
+The 44-query WASM suite checked all 3,960 measured results across three adapters against SQLite. The optimized engine still took about 1.17 seconds on the 10,000-value IN query, compared with 0.92 seconds in the historical session. The two sessions differed in VM performance. No general SQL speedup is established. Worker saturation still misses the cancellation target. The 5 MiB cap remains. Cloudflare and physical devices remain unmeasured.
+
+## Earlier baseline
+
 ![Startup before and after](benchmarks/charts/startup.svg)
 
 ## Embedded engine decoding

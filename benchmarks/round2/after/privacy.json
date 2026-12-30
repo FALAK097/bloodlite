@@ -1,0 +1,208 @@
+{
+ "start": "2026-12-30T03:48:07.707466+00:00",
+ "commit": "35b87556f4fa1e1ae830564aaa73e480de281386",
+ "build": {
+  "dist/icon.svg": "641dc2cf27e7ddc94f728ef88e2f6bbe09b5e1ba8cbb77d0f45410c338a35ade",
+  "dist/_headers": "13ef09c28246d76a087ce4aaac3da86a4b7127addf38a5bdb79bc6bbda78f29f",
+  "dist/index.html": "076d3d4e583c33c52c206fd562c3a2b49b70176a31d93d2fdf17193ac765051b",
+  "dist/assets/9493090090162af9bf67.css": "9493090090162af9bf6731f2cdb845922d6b5d9c4c2fe6ec34a808c71ddaf6b9",
+  "dist/assets/0592a5329bfecd2006cd.js": "0592a5329bfecd2006cd7617ccce82b1f92bdf1749712cd627275a301c53399b"
+ },
+ "cpu": "AMD EPYC 9V74 80-Core Processor",
+ "logical": 3,
+ "physical": 3,
+ "cpu_quota": "200000 100000",
+ "ram_available": 9270386688,
+ "ram_limit": "8589934592",
+ "os": "Debian GNU/Linux 13 (trixie)",
+ "kernel": "6.18.64",
+ "browser": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+ "display": "headless, physical refresh NOT MEASURED",
+ "blood": "0.0.26 9278c48e",
+ "web": "49f7dca595840836a4edbdd2894113de9f5e3cd0",
+ "bsqlite": "3a4ccc4d53ec1cc0ef19a541a2c35c416b14af9d",
+ "flags": "wasm32 --cdylib --release / web --opt z, LLVM 19.1.7 / Binaryen 123 -Oz --all-features",
+ "network": "loopback",
+ "python": "3.12.14",
+ "sqlite": "3.53.1",
+ "node": "v24.22.3",
+ "sessions": [
+  {
+   "offline": false,
+   "sha256": "95ea4155282a25a2057da5f049236aa5eb538e1407cf4a35fdc7c6ced442e1a2",
+   "size": 8192,
+   "requests": [
+    {
+     "phase": "boot",
+     "url": "/",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    },
+    {
+     "phase": "boot",
+     "url": "/assets/9493090090162af9bf67.css",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    },
+    {
+     "phase": "boot",
+     "url": "/assets/0592a5329bfecd2006cd.js",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    },
+    {
+     "phase": "boot",
+     "url": "/icon.svg",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    }
+   ],
+   "storage": {
+    "boot": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    },
+    "open": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    },
+    "close": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    },
+    "error": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    }
+   },
+   "actions": [
+    "open",
+    "search",
+    "filter",
+    "sort",
+    "JSON download",
+    "close",
+    "fixed join",
+    "replace",
+    "invalid header"
+   ],
+   "unchanged": true,
+   "marker_in_logs": false,
+   "events": 17,
+   "workers_remaining": 0
+  },
+  {
+   "offline": true,
+   "sha256": "7bf58988335b6521907c39500c292174d9be33bd19e1d42fce15d0865c239aef",
+   "size": 8192,
+   "requests": [
+    {
+     "phase": "boot",
+     "url": "/",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    },
+    {
+     "phase": "boot",
+     "url": "/assets/9493090090162af9bf67.css",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    },
+    {
+     "phase": "boot",
+     "url": "/assets/0592a5329bfecd2006cd.js",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    },
+    {
+     "phase": "boot",
+     "url": "/icon.svg",
+     "method": "GET",
+     "body": 0,
+     "third_party": false
+    }
+   ],
+   "storage": {
+    "boot": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    },
+    "open": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    },
+    "close": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    },
+    "error": {
+     "local": [],
+     "session": [],
+     "indexedDB": [],
+     "cache": [],
+     "workers": 0,
+     "opfs": [],
+     "cookies": []
+    }
+   },
+   "actions": [
+    "open",
+    "search",
+    "filter",
+    "sort",
+    "JSON download",
+    "close",
+    "fixed join",
+    "replace",
+    "invalid header"
+   ],
+   "unchanged": true,
+   "marker_in_logs": false,
+   "events": 17,
+   "workers_remaining": 0
+  }
+ ],
+ "end": "2026-12-30T03:48:14.173317+00:00"
+}

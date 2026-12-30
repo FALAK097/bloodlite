@@ -11,8 +11,9 @@ from pathlib import Path
 
 from common import R, digest, save, sh
 
-refs = sys.argv[1:3]
-if len(refs) != 2:
+extended = os.getenv("ROUND2") == "1"
+refs = sys.argv[1:]
+if len(refs) != (3 if extended else 2):
     raise SystemExit("Usage: python benchmarks/compare.py OLD NEW")
 root = Path.cwd()
 for idx, ref in enumerate(refs):
@@ -49,21 +50,42 @@ for idx, ref in enumerate(refs):
                     raise ValueError("Optimizer changed. Rebuild each revision.")
         # The pre-Binaryen compiler emitted the same raw Blood module.
         for file in ["engine.wasm", "chrome.wasm", "patcher.js"]:
-            if (
-                file == "engine.wasm"
-                and not (target / "optimize.sh").exists()
-                and Path("engine.raw.wasm").exists()
-            ):
+            if file == "engine.wasm" and not (target / "optimize.sh").exists():
                 (target / file).write_bytes(Path("engine.raw.wasm").read_bytes())
                 continue
             (target / file).write_bytes(Path(file).read_bytes())
         subprocess.run([sys.executable, "build.py"], cwd=tmp, check=True)
-        subprocess.run(
-            [sys.executable, str(root / "benchmarks/startup.py"), "variant" + str(idx)],
-            cwd=tmp,
-            check=True,
-            env=dict(os.environ, RESULTS=str(R.absolute()), SOURCE_COMMIT=commit),
-        )
+
+        def trial(script, *args, shaped=False):
+            dest = R / ["before", "after", "packed"][idx] if extended else R
+            subprocess.run(
+                [sys.executable, str(root / ("benchmarks/" + script + ".py")), *args],
+                cwd=tmp,
+                check=True,
+                env=dict(
+                    os.environ,
+                    RESULTS=str(dest.absolute()),
+                    SOURCE_COMMIT=commit,
+                    SHAPED=str(int(shaped)),
+                ),
+            )
+
+        if extended:
+            fixtures = target / "benchmarks/fixtures"
+            fixtures.mkdir(exist_ok=True, parents=True)
+            for name in ["mib1.db", "mib5.db"]:
+                (fixtures / name).write_bytes(
+                    (root / "benchmarks/fixtures" / name).read_bytes()
+                )
+            trial("revisit")
+            trial("startup", "startup")
+            trial("startup", "shaped", shaped=True)
+            trial("phases")
+        else:
+            trial("startup", "variant" + str(idx))
+if extended:
+    subprocess.run([sys.executable, "benchmarks/round2.py", str(R)], check=True)
+    sys.exit()
 out = {}
 for mode in ["cold", "warm"]:
     vals = []

@@ -22,6 +22,8 @@ case "${1:-quick}" in
  memory) fixtures; bench ui cycles; bench ui stress; bench resources; bench idle ;;
  privacy) bench privacy ;;
  competitors) bench desktop; bench webapps ;;
+ deployed) bench startup deployed ;;
+ round2) fixtures; ROUND2=1 N=30 bench compare b446051 35b8755 ad03e25 ;;
  compare) bench compare "${@:2}" ;;
  reports) bench report ;;
  full)

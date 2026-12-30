@@ -1,5 +1,7 @@
 # Bloodlite comparisons
 
+> This report covers the earlier preview. See the [current browser trials](benchmarks/round2/), [optimized engine](benchmarks/round2/ENGINE.md), [privacy checks](benchmarks/round2/packed/privacy.json) and [tradeoffs](PERFORMANCE.md).
+
 Three different measurement boundaries are reported separately. All runs used the same Linux VM. Only the first three engine adapters share a common timing harness.
 
 ## Browser applications

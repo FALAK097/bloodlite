@@ -1,5 +1,7 @@
 # Bloodlite preview · measured highlights
 
+> This report covers the earlier preview. See the [current browser trials](benchmarks/round2/), [optimized engine](benchmarks/round2/ENGINE.md), [privacy checks](benchmarks/round2/packed/privacy.json) and [tradeoffs](PERFORMANCE.md).
+
 - On a Linux VM in local Chromium, median warm startup improved from 506.4 to **126.6 ms** after changing the embedded-byte decoder.
 - A 5 MiB synthetic snapshot reached visible rows in **74.6 ms median** and 149.7 ms p95 across 30 trials.
 - The complete local gzip first visit transferred **2.82 MiB**, including the engine and sample.

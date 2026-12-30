@@ -15,16 +15,20 @@ You can disconnect after the buttons become available. A fresh visit requires ac
 
 ## Build from source
 
-Run from the project root. The verified Linux path targets Debian 13 x86-64 with Bash, Git, curl, tar, dpkg-deb, sha256sum, Python 3.12 with SQLite serialization, and the system libraries for LLVM 19. Allow several GB of working space. The first build downloads the pinned toolchain and two upstream checkouts into a new temporary directory. The script prints that directory for cleanup.
+Run from the project root. The verified Linux path targets Debian 13 x86-64 with Bash, Git, curl, tar, Node 24 with npm, dpkg-deb, sha256sum, Python 3.12 with SQLite serialization, and the system libraries for LLVM 19. Allow several GB of working space. The first build downloads the pinned toolchain and two upstream checkouts into a new temporary directory. The script prints that directory for cleanup.
 
 ```sh
 bash bootstrap.sh
 python3 serve.py
 ```
 
-Open http://127.0.0.1:8000/ in Chromium. The loopback server is for development. The publishable directory is **dist/**. There is no application server. The build includes the engine, worker and demo in a fingerprinted script.
+Open http://127.0.0.1:8000/ in Chromium. The loopback server is for development. The publishable directory is **dist/**. There is no application server. The build includes the engine, worker and demo in a fingerprinted script. Binaryen 123 is pinned in optimizer/package-lock.json and runs at build time only. At startup, the browser unpacks the embedded engine with the local DecompressionStream API. Use a current browser with gzip stream support. The raw compiler output is engine.raw.wasm. Use engine.wasm for tests of the optimized module.
 
 For subsequent changes to HTML, CSS or host adapters, run `python3 build.py` with the generated WASM and patcher still present. For Blood changes, rerun the bootstrap or use `bash compile.sh /path/to/disposable/blood` and `bash web.sh /path/to/disposable/blood-web` with the pinned tools on PATH, then rebuild the static bundle. Both scripts modify the supplied dependency checkouts.
+
+## Deploy and verify
+
+Upload the **contents** of dist/ to a dedicated Cloudflare Pages site. Keep _headers at the root with index.html. Disable injected scripts, analytics and HTML rewriting. Once the deployment is live, follow the [deployment benchmark](benchmarks/README.md#check-a-live-cloudflare-deployment) to verify content hashes and security policy before timing the public origin. No user file is needed.
 
 ## Preview boundaries
 
@@ -45,6 +49,7 @@ cat bridge.js smoke.cjs | node
 python3 differential.py
 python3 test.py
 python3 test.py --release
+node cache-test.cjs
 python3 benchmark.py
 npm ci --ignore-scripts --prefix baseline
 bash baseline/run.sh
@@ -54,7 +59,7 @@ The release flag enforces the 250 ms busy-worker disposal threshold. See [benchm
 
 ## Performance lab
 
-Start with the [measured highlights](BENCHMARK-SUMMARY.md), [target review](BENCHMARKS.md), [competitor results](COMPARISON.md), [optimization evidence](PERFORMANCE.md) and [privacy tests](PRIVACY-REPORT.md). After [benchmark setup](benchmarks/README.md), run `bash benchmarks/run.sh quick` for a smoke test. The full suite includes third-party page loads with no user files.
+See the [latest optimization trials](benchmarks/round2/) for the new builds. The earlier [measured highlights](BENCHMARK-SUMMARY.md), [target review](BENCHMARKS.md), [competitor results](COMPARISON.md), [optimization evidence](PERFORMANCE.md) and [privacy tests](PRIVACY-REPORT.md) document the original suite. After [benchmark setup](benchmarks/README.md), run `bash benchmarks/run.sh quick` for a smoke test. The full suite includes third-party page loads with no user files.
 
 ## License
 

@@ -10,7 +10,7 @@ from pathlib import Path
 from common import B, F, R, digest
 
 seed = 140297
-sizes = [1, 5, 10, 25, 50, 100, 128, 250, 500, 1024, 2048]
+sizes = [1, 5, 10, 16, 17, 25, 50, 100, 128, 250, 500, 1024, 2048]
 counts = [1000, 10000, 100000, 500000, 1000000, 5000000, 10000000]
 names = (
     [f"mib{x}" for x in sizes]

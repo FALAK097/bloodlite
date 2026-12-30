@@ -49,7 +49,7 @@
       <input type="file" id="picker" hidden />
       <button id="demo" disabled>Try sample database</button>
       <p class="hint">or drop a .db, .sqlite or .sqlite3 file</p>
-      <small>Trusted snapshots only · 5 MiB limit</small>
+      <small>Trusted snapshots only · 16 MiB limit</small>
     </section>
   </main>
   <main id="app" hidden>
@@ -62,7 +62,11 @@
         spellcheck="false"
       /><label>Tables <span id="count"></span></label>
       <nav id="objects"></nav>
-      <button id="schema">Other objects</button>
+      <div class="rail">
+        <button id="find">Search all</button><button id="map">Schema map</button
+        ><button id="schema">Other objects</button
+        ><button id="info">Database info</button>
+      </div>
     </aside>
     <article>
       <nav id="tabs">
@@ -73,21 +77,45 @@
         <strong id="title"></strong><button id="filter">Filter</button
         ><button id="clear" hidden>Clear</button
         ><button id="columns">Columns</button
+        ><button id="explore">Explore</button
         ><button id="export">Export</button>
       </div>
       <section id="editor" hidden>
-        <pre>DEMO_SQL</pre>
-        <button class="primary" id="run">Run sample join</button>
-        <p>
-          SQL is unavailable in this build. Only the fixed Bookshop query has
-          been authorized.
-        </p>
+        <div class="row">
+          <select id="drafts" aria-label="Query tabs"></select
+          ><button id="addQuery">+ Query</button
+          ><button id="closeQuery">Close query</button
+          ><button id="history">History</button
+          ><button id="builder">Build query</button
+          ><button id="insert">Insert</button>
+        </div>
+        <div class="code">
+          <pre aria-hidden="true" id="highlight"></pre>
+          <textarea
+            wrap="off"
+            id="query"
+            rows="5"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="8192"
+            aria-label="Read-only SQL"
+          ></textarea>
+        </div>
+        <div class="row">
+          <button class="primary" id="run">Run SELECT</button
+          ><button id="syntax">Supported SQL</button
+          ><small>Ctrl / ⌘ Enter · selection or full query</small>
+        </div>
+        <template id="demoQuery">DEMO_SQL</template>
       </section>
       <pre id="ddl" hidden></pre>
       <div id="grid"></div>
       <footer>
-        <span id="status" role="status"></span
-        ><button id="prev">Previous</button><button id="next">Next</button>
+        <span id="status" role="status"></span><button id="jump">Jump</button
+        ><button id="copy">Copy</button><button id="prev">Previous</button
+        ><button id="next">Next</button>
       </footer>
     </article>
   </main>

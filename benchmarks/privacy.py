@@ -96,6 +96,12 @@ def check(offline):
             assert (
                 json.loads(dl.value.path().read_text())["rows"][0][1]["text"] == marker
             )
+            phase = "sql"
+            p.click("#sql")
+            p.fill("#query", "SELECT name FROM " + marker + " WHERE id = 1")
+            p.click("#run")
+            p.wait_for_selector("tbody tr:only-child")
+            assert marker in p.inner_text("#grid")
             phase = "close"
             p.click("#file")
             p.click("text=Close database")

@@ -37,8 +37,20 @@
     const api = engine
     engine = (...args) => {
       const obj = api(...args)
-      for (const key of ['header', 'query', 'open']) {
+      for (const key of ['header', 'query', 'open', 'openFile']) {
         const fn = obj[key]
+        if (!fn) continue
+        if (key === 'openFile') {
+          obj[key] = async (...params) => {
+            const t = now()
+            try {
+              return await fn(...params)
+            } finally {
+              phases.open = now() - t
+            }
+          }
+          continue
+        }
         obj[key] = (...params) => {
           const part =
             key !== 'query'

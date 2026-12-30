@@ -1,0 +1,114 @@
+"""Offline end-to-end tests. Only synthetic, disposable inputs."""
+
+from pathlib import Path
+import sqlite3
+import tempfile
+from threading import Thread
+from playwright.sync_api import sync_playwright
+from serve import Handler, ThreadingHTTPServer
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+Thread(target=server.serve_forever, daemon=True).start()
+with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+    p = browser.new_page()
+    errors = []
+    p.set_default_timeout(4000)
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.goto(f"http://127.0.0.1:{server.server_port}/")
+    p.wait_for_selector("#open:enabled")
+    p.context.set_offline(True)
+    requests = []
+    p.context.on(
+        "request",
+        lambda req: requests.append(req.url)
+        if not req.url.startswith("blob:")
+        else None,
+    )
+    click = p.click
+    wait = p.wait_for_selector
+
+    def escape():
+        p.keyboard.press("Escape")
+
+    click("#demo")
+    wait("tbody tr")
+    click("#sql")
+    p.fill("#query", "DELETE FROM orders")
+    click("#run")
+    wait("#modal[open]")
+    escape()
+    p.fill(
+        "#query", "WITH items AS (SELECT * FROM orders) SELECT count(*) AS n FROM items"
+    )
+    p.press("#query", "Control+Enter")
+    wait('td:text-is("3")')
+    click("#history")
+    assert "DELETE" not in p.inner_text("#content")
+    escape()
+    click("#builder")
+    click('button:text-is("+ Condition")')
+    p.fill("#content input", "17")
+    click('button:text-is("Open in SQL")')
+    click("#run")
+    wait('td:text-is("Mira Shah")')
+    click("#explore")
+    wait("meter", state="attached")
+    escape()
+    click("#map")
+    wait(".entity")
+    assert "customer_id" in p.inner_text(".board")
+    escape()
+    click("#find")
+    p.fill("#content input", "Gift wrap")
+    p.press("#content input", "Enter")
+    click(".matches button")
+    wait('td:text-is("Gift wrap")')
+    click("#info")
+    click('button:text-is("Compare snapshot…")')
+    p.set_input_files("#content input", Path("bookshop.db").absolute())
+    wait("text=0 differences")
+    click('button:text-is("Compare rows")')
+    wait("text=0 record changes")
+    escape()
+    click("#file")
+    click('button:text-is("Close database")')
+    assert not p.input_value("#query")
+    db = Path(tmp) / "synthetic.db"
+    con = sqlite3.connect(db)
+    con.execute("create table data(id integer primary key, payload text, image blob)")
+    con.executemany(
+        "insert into data values(?,?,?)",
+        ((i, '{"key":true}', bytes([255, 0])) for i in range(1, 256)),
+    )
+    con.commit()
+    con.close()
+    p.set_input_files("#picker", db)
+    wait("tbody tr:nth-child(100)")
+    click("#columns")
+    click('button:text-is("Use virtual rows")')
+    assert p.locator("tbody tr").count() < 100
+    p.evaluate("document.querySelector('#grid').scrollTop=5000")
+    wait('tbody tr[data-index="99"]')
+    click("#next")
+    wait('tbody tr[data-index="0"] td:nth-child(2):text-is("101")')
+    p.dblclick('tbody td:nth-child(2):text-is("101")')
+    wait("text=JSON preview")
+    wait("text=Download bytes")
+    escape()
+    click("#sql")
+    p.fill("#query", "SELECT id FROM data ORDER BY id LIMIT 155")
+    click("#run")
+    wait('td:text-is("100")')
+    click("#next")
+    wait('td:text-is("155")')
+    assert p.locator("tbody tr").count() == 55
+    click("#export")
+    with p.expect_download() as event:
+        click('button:text-is("CSV")')
+    assert len(event.value.path().read_text().splitlines()) == 156
+    assert not requests, requests
+    assert not errors, errors
+    browser.close()
+server.shutdown()
+print("Offline workspace checks passed")

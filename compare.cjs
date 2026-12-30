@@ -7,7 +7,7 @@ const data = Buffer.from(image, 'base64')
 for (const n of [0, 50, 99, 512, 1000, data.length - 1])
   assert.equal(e.header(data.subarray(0, Math.min(n, 100)), n), -1)
 const head = data.subarray(0, 100)
-assert.equal(e.header(head, 5242881), -2)
+assert.equal(e.header(head, 16777217), -2)
 for (const offset of [0, 16, 18, 19]) {
   const bad = Buffer.from(head)
   bad[offset] = offset < 18 ? 3 : 2
@@ -35,8 +35,8 @@ assert.deepEqual(
 )
 assert(decode(2).includes('"\'\t=1"'))
 assert.deepEqual(e.query({ table: 'payload' }).rows, [
-  [1n, { blob: 0 }, 3.5],
-  [2n, { blob: 4 }, -0.25],
+  [1n, { blob: 0, data: new Uint8Array() }, 3.5],
+  [2n, { blob: 4, data: new Uint8Array([202, 254, 186, 190]) }, -0.25],
 ])
 assert.deepEqual(e.query({ table: 'pair' }).rows, [
   [1n, 'one'],

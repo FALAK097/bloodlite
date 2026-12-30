@@ -45,7 +45,7 @@ with browser() as (_, p, url):
                 dict(
                     name="oversize.db",
                     mimeType="application/octet-stream",
-                    buffer=bytes(5242881),
+                    buffer=bytes(16777217),
                 ),
             )
             p.wait_for_selector("#modal[open]")

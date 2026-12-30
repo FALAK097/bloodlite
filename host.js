@@ -7,7 +7,8 @@ const make = (tag, text, cls = '') =>
 const button = (text, onclick) =>
   Object.assign(make('button', text), { onclick })
 function bytes(str) {
-  if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(str)
+  if (typeof Uint8Array.fromBase64 === 'function')
+    return Uint8Array.fromBase64(str)
   const decoded = atob(str)
   const data = new Uint8Array(decoded.length)
   for (let i = 0; i < data.length; ++i) data[i] = decoded.charCodeAt(i)
@@ -53,6 +54,7 @@ let catalog = [],
   source,
   tab
 function reset() {
+  clearWorkspace()
   pristine = false
   serial++
   clearTimeout(timer)
@@ -127,10 +129,14 @@ function send(payload, done) {
       return fail(
         {
           '-1': 'This file is not a readable SQLite 3 snapshot. Encrypted files are unsupported.',
-          '-2': 'This file exceeds the 5 MiB local limit.',
+          '-2': 'This file exceeds the 16 MiB local limit.',
           '-3': 'Open a standalone database backup. Recent changes may be in a separate journal.',
         }[m.error] || 'This snapshot is unsupported or damaged.',
       )
+    }
+    if (m.result?.problem) {
+      el('status').textContent = m.result.problem
+      return sheet('Query unavailable', make('p', m.result.problem))
     }
     done(m.result)
   }
@@ -160,8 +166,9 @@ function load(file, demo = false) {
   pristine = false
   isDemo = demo
   const openFile = () =>
-    send({ file, demo }, ({ rows }) => {
+    send({ file, demo }, ({ rows, ...meta }) => {
       catalog = rows
+      fileInfo = { ...meta, size: file.size }
       active = true
       show('start', false)
       show('app')
@@ -176,6 +183,7 @@ function load(file, demo = false) {
       })
       if (rows.length) select(0)
       else {
+        for (const id of ['jump', 'copy', 'explore']) show(id, false)
         show('tools', false)
         show('editor', false)
         show('tabs', false)
@@ -293,6 +301,8 @@ function switchTab(name) {
   clearTimeout(timer)
   show('activity', false)
   tab = name
+  selection = null
+  for (const id of ['jump', 'copy', 'explore']) show(id, name !== 'structure')
   result = source = null
   for (const t of ['data', 'structure', 'sql'])
     el(t).classList.toggle('active', tab === t)
@@ -304,15 +314,14 @@ function switchTab(name) {
   show('clear', false)
   show('ddl', tab === 'structure')
   show('editor', tab === 'sql')
-  show('run', isDemo)
+  if (tab === 'sql') setupEditor()
   show('prev', false)
   show('next', false)
   el('ddl').textContent = ddl
   el('grid').onscroll = null
   el('grid').replaceChildren()
   el('status').textContent = ''
-  el('title').textContent =
-    tab === 'sql' ? (isDemo ? 'Bookshop join' : 'SQL') : table
+  el('title').textContent = tab === 'sql' ? 'Query results' : table
   el('columns').disabled = el('export').disabled = el('filter').disabled = true
   if (!supported && tab !== 'sql') {
     el('status').textContent = 'Preview supports simple tables only.'
@@ -329,12 +338,12 @@ function switchTab(name) {
 }
 for (const name of ['data', 'structure', 'sql'])
   click(name, () => switchTab(name))
-click('run', () => {
-  if (isDemo) refresh()
-})
-function refresh() {
-  const { layout, ...q } =
-    tab === 'data' ? states.get(current) : { action: 4, skip: 0 }
+click('run', runEditor)
+function refresh(request) {
+  const { layout, ...q } = request || states.get(current)
+  selection = null
+  result = source = null
+  el('status').textContent = 'Working…'
   const start = performance.now()
   el('grid').onscroll = null
   el('grid').replaceChildren()
@@ -344,6 +353,11 @@ function refresh() {
   send({ request: q }, (r) => {
     result = r
     source = q
+    if (q.sql)
+      historyList = [q.sql, ...historyList.filter((s) => s !== q.sql)].slice(
+        0,
+        20,
+      )
     render()
     el('export').disabled = !r.rows.length
     el('columns').disabled = el('filter').disabled = false
@@ -356,6 +370,9 @@ function refresh() {
         ? 'Rows ' + (q.skip + 1) + '–' + (q.skip + r.rows.length)
         : '0 rows') +
       (r.more ? ' · More available' : '') +
+      (q.sql && q.skip + r.rows.length >= 10000
+        ? ' · 10,000 row limit reached'
+        : '') +
       ' · ' +
       Math.round(performance.now() - start) +
       ' ms'
@@ -364,11 +381,12 @@ function refresh() {
   })
 }
 function change(options) {
+  if (states.get(current).layout) states.get(current).layout.y = 0
   Object.assign(states.get(current), { skip: 0 }, options)
   refresh()
 }
-click('next', () => change({ skip: result.next }))
-click('prev', () => change({ skip: result.previous }))
+click('next', () => goPage(result.next))
+click('prev', () => goPage(result.previous))
 click('clear', () => change({ op: 0, field: '', value: '' }))
 click('filter', () => {
   el('field').replaceChildren(...result.cols.map((c) => new Option(c, c)))
@@ -409,10 +427,12 @@ function metaTable({ cols, rows }) {
   return table
 }
 function render() {
+  selection = null
   const { cols, rows } = result
   const state = tab === 'data' ? states.get(current) : {}
   const layout = (state.layout ??= { hidden: new Set(), pin: -1, x: 0, y: 0 })
-  const visible = cols.map((_, i) => i).filter((i) => !layout.hidden.has(i))
+  const order = (layout.order ??= cols.map((_, i) => i))
+  const visible = order.filter((i) => !layout.hidden.has(i))
   const ordered = visible.sort(
     (a, b) => Number(b === layout.pin) - Number(a === layout.pin),
   )
@@ -435,25 +455,76 @@ function render() {
     head.append(th)
   })
   const body = table.createTBody()
-  rows.forEach((row, i) => {
-    const tr = body.insertRow()
-    tr.insertCell().textContent = source.skip + i + 1
-    ordered.forEach((index, j) => {
-      const v = row[index]
-      const cell = tr.insertCell()
-      const shown = display(v)
-      cell.textContent = shown.length > 256 ? shown.slice(0, 256) + '…' : shown
-      cell.tabIndex = i + j === 0 ? 0 : -1
-      cell.dir = 'auto'
-      cell.className =
-        v === null
-          ? 'null'
-          : ['number', 'bigint'].includes(typeof v)
-            ? 'num'
-            : ''
-      if (index === layout.pin) cell.classList.add('pinned')
-    })
-  })
+  const windowed = layout.windowed ?? cols.length > 32
+  const pane = el('grid')
+  let first = -1,
+    last = -1
+  const rowHeight = matchMedia('(pointer: coarse)').matches ? 44 : 32
+  if (windowed) {
+    table.classList.add('windowed')
+    table.setAttribute('aria-rowcount', rows.length + 1)
+    table.style.width = 48 + ordered.length * 164 + 'px'
+  }
+  function paint(y) {
+    const begin = windowed
+      ? Math.max(0, Math.min(rows.length - 1, Math.floor(y / rowHeight) - 6))
+      : 0
+    const end = windowed
+      ? Math.min(
+          rows.length,
+          begin + Math.ceil(pane.clientHeight / rowHeight) + 14,
+        )
+      : rows.length
+    if (begin === first && end === last) return
+    const focused = body.contains(document.activeElement)
+      ? document.activeElement
+      : null
+    first = begin
+    last = end
+    body.replaceChildren()
+    if (windowed) {
+      table.tHead.rows[0].style.height = '34px'
+      table.style.paddingBottom = (rows.length - end) * rowHeight + 'px'
+      table.querySelector('.spacer')?.remove()
+      if (begin) {
+        const spacer = make('tbody', '', 'spacer')
+        spacer.setAttribute('aria-hidden', 'true')
+        spacer.insertRow().style.height = begin * rowHeight + 'px'
+        table.insertBefore(spacer, body)
+      }
+    }
+    for (let i = begin; i < end; i++) {
+      const row = rows[i]
+      const tr = body.insertRow()
+      tr.dataset.index = i
+      tr.setAttribute('aria-rowindex', i + 2)
+      tr.insertCell().textContent = source.skip + i + 1
+      ordered.forEach((index, j) => {
+        const v = row[index]
+        const cell = tr.insertCell()
+        const shown = display(v)
+        cell.textContent =
+          shown.length > 256 ? shown.slice(0, 256) + '…' : shown
+        cell.tabIndex = i === begin && j === 0 ? 0 : -1
+        cell.dir = 'auto'
+        cell.className =
+          v === null
+            ? 'null'
+            : ['number', 'bigint'].includes(typeof v)
+              ? 'num'
+              : ''
+        if (index === layout.pin) cell.classList.add('pinned')
+      })
+    }
+    if (focused) {
+      const tr = body.querySelector(
+        'tr[data-index="' + focused.parentNode.dataset.index + '"]',
+      )
+      tr?.cells[focused.cellIndex]?.focus({ preventScroll: true })
+    }
+    markRange(table)
+  }
+  paint(layout.y)
   table.onfocusin = (e) => {
     if (!e.target.matches('td[tabindex]')) return
     table.querySelector('td[tabindex="0"]').tabIndex = -1
@@ -462,7 +533,7 @@ function render() {
   table.onkeydown = (e) => {
     const c = e.target
     if (!c.matches('td')) return
-    const i = c.parentNode.sectionRowIndex,
+    const i = Number(c.parentNode.dataset.index),
       j = c.cellIndex
     const pos = {
       ArrowUp: [i - 1, j],
@@ -476,21 +547,29 @@ function render() {
     }[e.key]
     if (pos) {
       e.preventDefault()
-      body.rows[Math.max(0, Math.min(rows.length - 1, pos[0]))].cells[
+      const target = Math.max(0, Math.min(rows.length - 1, pos[0]))
+      if (target < first || target >= last) {
+        pane.scrollTop = target * rowHeight
+        paint(pane.scrollTop)
+      }
+      body.rows[target - first].cells[
         Math.max(1, Math.min(ordered.length, pos[1]))
       ].focus()
     }
     if (e.key === 'Enter') inspect(i)
   }
   table.ondblclick = (e) => {
-    if (e.target.matches('td')) inspect(e.target.parentNode.sectionRowIndex)
+    if (e.target.matches('td'))
+      inspect(Number(e.target.parentNode.dataset.index))
   }
+  enhanceGrid(table, ordered, layout)
   el('grid').replaceChildren(table)
   el('grid').scrollTo(layout.x, layout.y)
   el('grid').onscroll = () => {
     if (table.isConnected) {
       layout.x = el('grid').scrollLeft
       layout.y = el('grid').scrollTop
+      if (windowed) paint(layout.y)
     }
   }
   if (!rows.length)
@@ -530,6 +609,17 @@ click('columns', () => {
   })
   sheet(
     'Visible columns',
+    button(
+      (layout.windowed ?? result.cols.length > 32)
+        ? 'Render full page'
+        : 'Use virtual rows',
+      () => {
+        layout.windowed = !(layout.windowed ?? result.cols.length > 32)
+        layout.y = 0
+        closeDialogs()
+        render()
+      },
+    ),
     ...controls,
     button('Reset layout', () => {
       delete state.layout
@@ -549,6 +639,7 @@ function fields(dialog, cols, row) {
             typeof v
           ]
     pane.append(make('label', cols[j] + ' · ' + type), make('pre', display(v)))
+    enrichValue(pane, v)
     if (type === 'TEXT' || type === 'INTEGER')
       pane.append(
         button('Copy exact value', async (e) => {
@@ -636,6 +727,7 @@ click('export', () => {
     ),
     button('Typed JSON', () => download(1)),
     button('CSV', () => download(2)),
+    button('Page formats…', pageFormats),
   )
 })
 window.onkeydown = (e) => {
@@ -650,7 +742,7 @@ window.onkeydown = (e) => {
     return
   }
   if (e.ctrlKey || e.metaKey) {
-    if (key === 'enter' && tab === 'sql' && isDemo) {
+    if (key === 'enter' && tab === 'sql') {
       e.preventDefault()
       el('run').click()
     }
@@ -660,26 +752,15 @@ window.onkeydown = (e) => {
     }
     if (key === 'k') {
       e.preventDefault()
-      sheet(
-        'Commands',
-        button('Open database', () => {
-          closeDialogs()
-          pick()
-        }),
-        ...catalog.map(([name], i) =>
-          button(name, () => {
-            closeDialogs()
-            select(i)
-          }),
-        ),
-      )
+      commandMenu()
     }
   } else if (key === '?' && !e.target.matches('input,select,textarea')) help()
 }
 window.onpagehide = reset
 async function compileEngine() {
   // Only the build-generated engine is compressed. Never pass input files here.
-  const stream = new Blob([bytes(binary)]).stream()
+  const stream = new Blob([bytes(binary)])
+    .stream()
     .pipeThrough(new DecompressionStream('gzip'))
   return WebAssembly.compile(await new Response(stream).arrayBuffer())
 }
@@ -688,10 +769,7 @@ async function boot() {
     const pending = setTimeout(() => {
       el('open').textContent = 'Starting the local viewer…'
     }, 300)
-    const [compiled] = await Promise.all([
-      compileEngine(),
-      mountChrome(),
-    ])
+    const [compiled] = await Promise.all([compileEngine(), mountChrome()])
     module = compiled
     if (WebAssembly.Module.imports(module).length) throw Error()
     startWorker(() => {

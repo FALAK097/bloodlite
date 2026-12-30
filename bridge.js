@@ -29,7 +29,26 @@ function engine(module) {
     db = handle()
     w.blood_free(p, image.length)
   }
+  async function openFile(file) {
+    // A single WASM image, fed by short-lived 1 MiB slices.
+    const size = file.size,
+      p = w.blood_alloc(size, 16)
+    if (!p) throw Error('allocation')
+    try {
+      for (let start = 0; start < size; start += 1048576) {
+        const data = await file.slice(start, start + 1048576).arrayBuffer()
+        if (data.byteLength !== Math.min(size - start, 1048576))
+          throw Error('short read')
+        bytes(p + start, data.byteLength).set(new Uint8Array(data))
+      }
+      check(w.bsqlite_open_image(p, size, 1, ptr))
+      db = handle()
+    } finally {
+      w.blood_free(p, size)
+    }
+  }
   function query({
+    compiled,
     action = 0,
     key = 0n,
     table = '',
@@ -50,7 +69,12 @@ function engine(module) {
       cursor += data.length
       return [p, data.length]
     }
-    if (action) check(w.bsqlite_view(db, action, key, ptr))
+    if (compiled) {
+      const data = encoder.encode(compiled)
+      if (data.length > 32768) throw Error('length')
+      bytes(ptr + 16, data.length).set(data)
+      check(w.bsqlite_read_query(db, ptr + 16, data.length, ptr))
+    } else if (action) check(w.bsqlite_view(db, action, key, ptr))
     else
       check(
         w.bsqlite_browse(
@@ -79,7 +103,7 @@ function engine(module) {
       }
       check(w.bsqlite_column_count(s, ptr))
       const count = mem().getUint32(ptr, true)
-      if (count > 64) throw Error('width')
+      if (count > 128) throw Error('width')
       const cols = Array.from({ length: count }, (_, i) =>
         text(w.bsqlite_column_name, i),
       )
@@ -89,7 +113,7 @@ function engine(module) {
         const code = w.bsqlite_step(s)
         if (code === 101) return { cols, rows, more: false }
         if (code !== 100) throw Error('step ' + code)
-        if (rows.length === 100) {
+        if (rows.length === (op === 11 ? 128 : 100)) {
           if (action === 3) throw Error('catalog limit')
           return { cols, rows, more: true }
         }
@@ -111,7 +135,10 @@ function engine(module) {
             case 4: {
               const rc = w.bsqlite_column_blob(s, i, ptr + 16, 4096, ptr)
               check(rc)
-              return { blob: Number(handle()) }
+              const blob = Number(handle())
+              if (blob > 4096) throw Error('blob')
+              budget -= blob
+              return { blob, data: bytes(ptr + 16, blob).slice() }
             }
             case 5:
               return null
@@ -130,5 +157,12 @@ function engine(module) {
       check(w.bsqlite_finalize(s))
     }
   }
-  return { open, header, query, page: w.bsqlite_page, link: w.bsqlite_link }
+  return {
+    open,
+    openFile,
+    header,
+    query,
+    page: w.bsqlite_page,
+    link: w.bsqlite_link,
+  }
 }

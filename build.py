@@ -58,7 +58,7 @@ def emit(data, ext):
     return "assets/" + name
 
 
-worker = Path("bridge.js").read_text() + Path("worker.js").read_text()
+worker = Path("bridge.js").read_text() + Path("select.js").read_text() + Path("worker.js").read_text()
 ui = (
     Path("patcher.js").read_text()
     + "\nconst chromeBytes="
@@ -75,6 +75,7 @@ js = (
     + json.dumps(worker)
     + ";\n"
     + Path("host.js").read_text()
+    + Path("workspace.js").read_text()
 )
 html = (
     Path("index.html")

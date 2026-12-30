@@ -105,6 +105,7 @@ with sync_playwright() as pw:
     click("#demo")
     page.wait_for_selector("tbody tr")
     assert len(page.workers) == 1
+    click("#browse")
     live = page.workers[0]
     # Test-only CPU load in the live worker blocks its event loop for five seconds.
     live.evaluate(

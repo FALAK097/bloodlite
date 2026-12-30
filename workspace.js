@@ -796,7 +796,7 @@ async function copyRange() {
       'Select cells first',
       make(
         'p',
-        'Click a cell, then Shift-click another to select a rectangle. Click a row number to copy a record.',
+        'Click a cell, then Shift-click or use Shift and the arrow keys to select a rectangle. Click a row number to copy a record.',
       ),
     )
   const { y, x, endY, endX, ordered } = selection
@@ -821,7 +821,7 @@ click('copy', copyRange)
 function enhanceGrid(table, ordered, layout, resize) {
   table.onclick = (e) => {
     const cell = e.target.closest('td')
-    if (!cell) return
+    if (!cell || cell.matches('.gap')) return
     const y = Number(cell.parentNode.dataset.index),
       x = Number(cell.dataset.col || 0)
     if (!e.shiftKey || selection?.table !== table)
@@ -844,7 +844,7 @@ function enhanceGrid(table, ordered, layout, resize) {
       }
       markRange(table)
     }
-    if (e.key.toLowerCase() === 'c') {
+    if (e.key.toLowerCase() === 'c' && e.target.matches('td[data-col]')) {
       e.preventDefault()
       if (!selection) e.target.click()
       copyRange()
@@ -1060,4 +1060,86 @@ function diffRows(note, left, right) {
     b.size +
     ' selected rows'
   note.after(...changes)
+}
+
+// Move the same navigation into a native modal on compact displays so search,
+// active table and keyboard focus stay synchronized with the desktop view.
+const narrowScreen = matchMedia('(max-width:850px)')
+function closeDrawer() {
+  const drawer = el('drawer')
+  if (drawer.open) drawer.close()
+  if (drawer.contains(el('sidebar'))) el('app').prepend(el('sidebar'))
+}
+click('browse', () => {
+  el('drawer').append(el('sidebar'))
+  el('drawer').showModal()
+  el('search').focus()
+})
+el('drawer').addEventListener('close', () => {
+  if (!el('drawer').open) closeDrawer()
+})
+el('sidebar').addEventListener(
+  'click',
+  (e) => {
+    if (e.target.closest('button') && el('drawer').open) closeDrawer()
+  },
+  true,
+)
+narrowScreen.addEventListener('change', closeDrawer)
+click('mobileFind', () => el('find').click())
+click('commands', commandMenu)
+el('search').onkeydown = (e) => {
+  const first = el('objects').querySelector('button:not([hidden])')
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    first?.click()
+  }
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    first?.focus()
+  }
+  if (e.key === 'Escape' && el('search').value) {
+    e.preventDefault()
+    el('search').value = ''
+    el('search').oninput()
+  }
+}
+function foldEditor(collapsed) {
+  el('editor').classList.toggle('folded', collapsed)
+  el('fold').textContent = collapsed ? 'Show editor' : 'Hide editor'
+  el('fold').setAttribute('aria-expanded', String(!collapsed))
+}
+click('fold', () => foldEditor(!el('editor').classList.contains('folded')))
+function setResultActions(available) {
+  el('copy').disabled = el('explore').disabled =
+    !available || !result.rows.length
+  el('jump').disabled = !available
+}
+const icons = {
+  commands:
+    'M8 8H5a3 3 0 1 1 3-3v14a3 3 0 1 1-3-3h14a3 3 0 1 1-3 3V5a3 3 0 1 1 3 3H8',
+  browse: 'M3 5h18v14H3z M3 10h18 M9 10v9',
+  find: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+  map: 'M3 3h7v6H3z M14 15h7v6h-7z M6 9v9h8',
+  schema: 'M8 4H4v16h4 M16 4h4v16h-4 M10 15l4-6',
+  info: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 11v5m0-9v.5',
+  readonly: 'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3',
+  columns: 'M3 4h18v16H3z M9 4v16 M15 4v16',
+  explore: 'M4 19v-5 M11 19V4 M18 19V9',
+  export: 'M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4',
+  run: 'M6 4v16l13-8z',
+  copy: 'M9 9h11v12H9z M5 15H3V3h11v2',
+  demo: 'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4z M12 6v15',
+}
+icons.mobileFind = icons.find
+for (const [id, d] of Object.entries(icons)) {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('class', 'tool-icon')
+  const path = document.createElementNS(ns, 'path')
+  path.setAttribute('d', d)
+  svg.append(path)
+  el(id).prepend(svg)
 }

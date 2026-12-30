@@ -680,6 +680,346 @@ summary {
     color: CanvasText;
   }
 }
-.windowed {overflow-anchor:none}
-.windowed .gap {pointer-events:none;padding:0;border:0}
-.windowed td {scroll-margin-top:44px}
+.windowed {
+  overflow-anchor: none;
+}
+.windowed .gap {
+  pointer-events: none;
+  padding: 0;
+  border: 0;
+}
+.windowed td {
+  scroll-margin-top: 44px;
+}
+/* Workspace navigation and command hierarchy */
+#mobileNav {
+  display: none;
+}
+.tool-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: inherit;
+  margin-right: 7px;
+  pointer-events: none;
+}
+#commands {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  color: var(--sub);
+  background: var(--bg);
+}
+#commands:not([hidden]) + #chrome {
+  margin-left: 6px;
+}
+kbd {
+  font: 11px system-ui;
+  background: var(--side);
+  border: 1px solid var(--line);
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-left: 6px;
+}
+#sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#sidebar #search {
+  display: block;
+  border: 1px solid var(--line);
+  margin: 0;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+#sidebar > label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-size: 11px;
+  padding: 10px 9px 0;
+}
+#count {
+  font-size: 12px;
+  background: var(--hover);
+  padding: 0 7px;
+  border-radius: 10px;
+}
+#objects {
+  display: grid;
+  overflow: auto;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 2px 0;
+  min-height: 44px;
+}
+#objects button {
+  min-height: 36px;
+}
+#objects button::before {
+  content: '';
+  display: inline-block;
+  vertical-align: -2px;
+  width: 13px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 30%/100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) 38% 100%/1px 70% no-repeat;
+}
+#noTables {
+  padding: 8px;
+}
+.rail {
+  margin-top: auto;
+  gap: 2px;
+  padding-top: 10px;
+}
+.rail button {
+  color: var(--sub);
+}
+.rail button:hover {
+  color: var(--fg);
+}
+#tabs button {
+  padding-inline: 14px;
+}
+#tabs .active {
+  font-weight: 600;
+}
+#readonly {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 550;
+}
+#readonly svg {
+  width: 14px;
+}
+#export:not(:disabled) {
+  background: var(--sel);
+  color: var(--accent);
+  font-weight: 600;
+}
+#tools {
+  padding-block: 7px;
+  border-bottom: 1px solid var(--line);
+}
+#title {
+  margin-right: 8px;
+}
+#editor {
+  padding: 8px 14px 10px;
+  background: var(--side);
+  max-height: min(55vh, 430px);
+}
+#editor .row {
+  margin: 4px 0;
+}
+#editor .row:first-child {
+  margin-top: 0;
+}
+#editor .row:last-of-type {
+  margin: 8px 0 0;
+}
+#editor.folded {
+  height: auto !important;
+  resize: none;
+}
+#editor.folded .code,
+#editor.folded .row:first-child {
+  display: none;
+}
+#editor.folded .row:last-of-type {
+  margin: 0;
+}
+#editor .code,
+#drafts {
+  background: var(--bg);
+}
+#highlight,
+#query,
+#drafts {
+  border-color: var(--line);
+}
+#drafts {
+  max-width: 145px;
+}
+#grid tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--side) 50%, transparent);
+}
+#grid tbody tr:hover {
+  background: var(--hover);
+}
+#status {
+  font-variant-numeric: tabular-nums;
+}
+#start {
+  background: radial-gradient(ellipse at 50% 35%, var(--sel), transparent 60%);
+  min-height: calc(100dvh - 48px);
+  height: auto;
+}
+#start section {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 36px 18px;
+  border-radius: 20px;
+  box-shadow: 0 16px 48px #172f2910;
+}
+#start h1 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+#start button {
+  width: min(280px, 100%);
+  height: 42px;
+}
+#demo {
+  border: 1px solid var(--line);
+}
+.drag #start section {
+  outline: 2px dashed var(--accent);
+  outline-offset: 5px;
+}
+#drawer {
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  width: min(340px, 94vw);
+  padding: 16px;
+}
+#drawer h2 {
+  line-height: 36px;
+}
+#drawer #sidebar {
+  padding: 0;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  background: none;
+  height: calc(100dvh - 94px);
+}
+@media (max-width: 850px) {
+  #app > #sidebar,
+  #commands,
+  #mobileFind svg {
+    display: none;
+  }
+  #commands:not([hidden]) + #chrome {
+    margin-left: auto;
+  }
+  #mobileNav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 8px;
+    background: var(--side);
+    border-bottom: 1px solid var(--line);
+  }
+  #mobileNav button {
+    flex-shrink: 0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  #mobileTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    text-align: center;
+  }
+  #sidebar {
+    align-items: stretch;
+  }
+  .rail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    white-space: normal;
+  }
+  .rail button {
+    white-space: normal;
+    text-align: left;
+    padding-inline: 6px;
+  }
+  #tabs {
+    padding: 0 8px;
+    gap: 2px;
+  }
+  #tabs button {
+    padding: 6px 10px;
+    min-height: 40px;
+  }
+  #tools {
+    flex-wrap: nowrap;
+    padding: 3px 6px;
+    gap: 0;
+  }
+  #tools button,
+  footer button {
+    padding-inline: 8px;
+  }
+  #tools button .tool-icon,
+  footer button .tool-icon {
+    display: none;
+  }
+  #editor {
+    padding: 4px 8px;
+    max-height: 45dvh;
+  }
+  #editor .row {
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  #editor .row:first-child button,
+  #drafts {
+    flex: none;
+  }
+  #drafts {
+    width: 104px;
+  }
+  #query {
+    height: 106px;
+  }
+  #editor .row:last-of-type {
+    margin-top: 2px;
+  }
+  #editor button {
+    white-space: nowrap;
+    padding: 4px 8px;
+  }
+  #editor .row:last-of-type button {
+    flex: 1;
+  }
+  #status {
+    font-size: 11px;
+    min-width: 65px;
+  }
+  footer {
+    overflow: auto;
+  }
+}
+@media (max-width: 400px) {
+  #readonly svg {
+    display: none;
+  }
+  #tabs button {
+    padding-inline: 7px;
+  }
+  #start h1 {
+    font-size: 21px;
+  }
+  #start section {
+    padding: 24px 12px;
+  }
+}

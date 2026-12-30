@@ -54,6 +54,7 @@ let catalog = [],
   source,
   tab
 function reset() {
+  closeDrawer()
   clearWorkspace()
   pristine = false
   serial++
@@ -88,6 +89,9 @@ function reset() {
   show('activity', false)
   show('app', false)
   show('file', false)
+  show('commands', false)
+  show('noTables', false)
+  el('mobileTitle').textContent = ''
   show('start')
 }
 function fail(message) {
@@ -135,6 +139,7 @@ function send(payload, done) {
       )
     }
     if (m.result?.problem) {
+      if (tab === 'sql') foldEditor(false)
       el('status').textContent = m.result.problem
       return sheet('Query unavailable', make('p', m.result.problem))
     }
@@ -173,6 +178,7 @@ function load(file, demo = false) {
       show('start', false)
       show('app')
       show('file')
+      show('commands')
       el('file').textContent = file.name + ' ▾'
       el('count').title = file.size.toLocaleString() + ' bytes'
       el('count').textContent = rows.length
@@ -271,6 +277,7 @@ el('search').oninput = () => {
     b.hidden = !b.textContent
       .toLowerCase()
       .includes(el('search').value.toLowerCase())
+  show('noTables', !el('objects').querySelector('button:not([hidden])'))
 }
 click('schema', () =>
   send({ request: { action: 8 } }, ({ rows, more }) => {
@@ -289,10 +296,14 @@ click('schema', () =>
 )
 function select(index) {
   current = index
+  el('mobileTitle').textContent = catalog[index][0]
   if (!states.has(index))
     states.set(index, { table: catalog[index][0], skip: 0 })
   Array.from(el('objects').children).forEach((b, i) =>
-    b.classList.toggle('active', i === index),
+    b.setAttribute(
+      'aria-current',
+      String(b.classList.toggle('active', i === index)),
+    ),
   )
   switchTab(catalog[index][2] ? 'data' : 'structure')
 }
@@ -305,7 +316,10 @@ function switchTab(name) {
   for (const id of ['jump', 'copy', 'explore']) show(id, name !== 'structure')
   result = source = null
   for (const t of ['data', 'structure', 'sql'])
-    el(t).classList.toggle('active', tab === t)
+    el(t).setAttribute(
+      'aria-pressed',
+      String(el(t).classList.toggle('active', tab === t)),
+    )
   const [table, ddl, supported] = catalog[current]
   show('tabs')
   show('tools', tab !== 'structure')
@@ -314,9 +328,13 @@ function switchTab(name) {
   show('clear', false)
   show('ddl', tab === 'structure')
   show('editor', tab === 'sql')
-  if (tab === 'sql') setupEditor()
+  if (tab === 'sql') {
+    foldEditor(false)
+    setupEditor()
+  }
   show('prev', false)
   show('next', false)
+  setResultActions(false)
   el('ddl').textContent = ddl
   detachGrid()
   el('grid').replaceChildren()
@@ -343,6 +361,7 @@ function refresh(request) {
   const { layout, ...q } = request || states.get(current)
   selection = null
   result = source = null
+  setResultActions(false)
   el('status').textContent = 'Working…'
   const start = performance.now()
   detachGrid()
@@ -359,6 +378,7 @@ function refresh(request) {
         20,
       )
     render()
+    setResultActions(true)
     el('export').disabled = !r.rows.length
     el('columns').disabled = el('filter').disabled = false
     show('clear', !!q.op)
@@ -378,6 +398,8 @@ function refresh(request) {
       ' ms'
     show('prev', q.skip > 0)
     show('next', r.more)
+    if (q.sql && narrowScreen.matches && r.rows.length && innerHeight < 650)
+      foldEditor(true)
   })
 }
 function change(options) {
@@ -611,6 +633,16 @@ function render() {
           pane.scrollLeft = Math.max(0, edges[col - 1] - edges[pinned])
         paint(pane.scrollTop, pane.scrollLeft)
       }
+      if (!e.shiftKey || selection?.table !== table)
+        selection = {
+          table,
+          ordered,
+          x: e.shiftKey ? j : col,
+          y: e.shiftKey ? i : target,
+        }
+      selection.endX = col
+      selection.endY = target
+      markRange(table)
       body.rows[target - first]
         ?.querySelector('td[data-col="' + col + '"]')
         ?.focus()
@@ -618,7 +650,7 @@ function render() {
     if (e.key === 'Enter') inspect(i)
   }
   table.ondblclick = (e) => {
-    if (e.target.matches('td'))
+    if (e.target.matches('td:not(.gap)'))
       inspect(Number(e.target.parentNode.dataset.index))
   }
   const repaint = () => {

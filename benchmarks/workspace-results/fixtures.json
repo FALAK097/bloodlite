@@ -1,0 +1,37 @@
+{
+ "mib1": {
+  "bytes": 1048576,
+  "rows": {
+   "customers": 1000,
+   "logs": 249
+  },
+  "seed": 140297,
+  "sha256": "57225ca40120aadbcd3ef46ac2ad08858e1ebe37b879cdd6c9a8341d75c22d18",
+  "sqlite": "3.53.1"
+ },
+ "mib5": {
+  "bytes": 5242880,
+  "rows": {
+   "customers": 1000,
+   "users": 100,
+   "products": 100,
+   "orders": 10000,
+   "transactions": 10000,
+   "events": 1000,
+   "logs": 850,
+   "analytics": 1000
+  },
+  "seed": 140297,
+  "sha256": "8e487ae05d6729b02287d21b34dd19d8b8708d73c25fb2b9c909660d3e0ebd1b",
+  "sqlite": "3.53.1"
+ },
+ "rows1000000": {
+  "bytes": 10031104,
+  "rows": {
+   "records": 1000000
+  },
+  "seed": 140297,
+  "sha256": "3c9239daead035b6593225e365a0b32605770a13642aea51e53e5ea3c128924a",
+  "sqlite": "3.53.1"
+ }
+}

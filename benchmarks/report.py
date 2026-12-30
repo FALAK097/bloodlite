@@ -78,7 +78,9 @@ bars(
         (name, [med(t + "." + k + ".ready") for t in ["before", "after"]])
         for k, name in [("cold", "Empty cache"), ("warm", "Populated cache")]
     ],
-    ["Original decoder", "Native decoder"],
+    ["Original decoder", "Native decoder"]
+    if R == Path("benchmarks/results")
+    else ["Reference run", "Current run"],
 )
 line(
     C / "memory.svg",
@@ -381,11 +383,11 @@ gate(
     target("fixture.mib5.paint", 250),
     describe("fixture.mib5.paint"),
 )
-gate("100 MiB to rows ≤ 1.5 s", "UNSUPPORTED", "5 MiB cap enforced")
+gate("100 MiB to rows ≤ 1.5 s", "UNSUPPORTED", "Input exceeds file limit")
 gate(
     "Million-row indexed lookup ≤ 100 ms",
-    "UNSUPPORTED",
-    "Generated million-row file exceeded the cap",
+    "NOT MEASURED",
+    "See the separate workspace suite for end-to-end SQL lookups",
 )
 gate(
     "Previously opened table switch ≤ 120 ms",

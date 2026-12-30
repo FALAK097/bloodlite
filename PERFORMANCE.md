@@ -1,5 +1,7 @@
 # What changed and what still costs time
 
+> The [workspace results](benchmarks/workspace-results/) and [privacy checks](benchmarks/workspace-results/privacy.json) cover the new 16 MiB SQL preview. Figures below are historical.
+
 ## Cloudflare candidate
 
 [Three-build browser measurements](benchmarks/round2/) · [Optimized SQL measurements](benchmarks/round2/ENGINE.md) · [Online and offline checks](benchmarks/round2/packed/privacy.json)

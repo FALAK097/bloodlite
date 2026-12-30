@@ -13,6 +13,14 @@ if [[ -d benchmarks/tools/webkit ]]; then export WEBKIT_LIBS="$PWD/benchmarks/to
 bench() { python "benchmarks/$1.py" "${@:2}"; }
 fixtures() { bench generate; python fixture.py; }
 case "${1:-quick}" in
+ workspace)
+   export N=30
+   bench generate mib1 mib5 rows1000000
+   bench matrix mib5 mib10 mib16 mib17 wide100 rows1000000
+   bench privacy
+   bench lookup
+   bench startup startup
+   bench workspace_report ;;
  fixtures) fixtures ;;
  quick) export N=2; fixtures; bench startup after; bench matrix mib1 mib5 mib10; bench privacy; bench engines wasm ;;
  engine) fixtures; bench engines "${@:2}" ;;
@@ -46,7 +54,7 @@ case "${1:-quick}" in
    bench webapps
    bench idle
    bench decode
-   bench compare "${2:-486bb57}" HEAD
+   bench compare "${2:-HEAD}" HEAD
    cp "$RESULTS/variant0.json" "$RESULTS/before.json"
    bench report ;;
  *) echo "Unknown suite: $1" >&2; exit 2 ;;

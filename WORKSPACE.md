@@ -1,0 +1,47 @@
+# Bloodlite workspace preview
+
+Use trusted synthetic snapshots. This build keeps the Blood engine and Blood Web shell. It has no SQLite fallback or application backend. The editor grammar and several UI features currently live in JavaScript. A worker owns a single read-only database image.
+
+## Try it with Bookshop
+
+1. Open the sample, choose **SQL**, and run the example join. Open another query with **+ Query**.
+2. Paste this statement and press Ctrl/⌘ Enter.
+
+```sql
+WITH spend AS (
+  SELECT customer_id, SUM(total_cents) AS cents
+  FROM orders
+  GROUP BY customer_id
+)
+SELECT c.name, s.cents
+FROM customers AS c
+JOIN spend AS s ON c.id = s.customer_id
+ORDER BY s.cents DESC;
+```
+
+3. Choose **Explore** to see frequencies on the current page. Choose **History** to restore a successful statement without executing it.
+4. Open **Schema map**. Search for customer_id and follow the arrow to customers. **Search all** for Gift wrap to jump to the matching order.
+5. Double-click a cell to inspect the row. Shift-click two endpoints to select a rectangular range. Click a row number for the full visible record. Ctrl/⌘ A in the grid selects the current page. Copy uses spreadsheet-protected tab-separated values and flattens line breaks.
+
+## Scope and safeguards
+
+| Area | Available now | Boundaries |
+|---|---|---|
+| Query editor | 12 session drafts, SQL highlighting, simple Tab completion, identifier insertion, run selection, last 20 successful queries, clear history | One SELECT per run. 8,192 characters, bounded token count and nesting. Closing discards all drafts. |
+| Query language | Explicit AS aliases, up to four INNER or LEFT joins per SELECT, one non-recursive CTE, IN subqueries, grouping, ordering, selected aggregates, window and JSON functions | Only supported ordinary tables and permitted expressions. No arbitrary SQL, comments, PRAGMA, EXPLAIN, writes, user functions or extensions. Engine and grammar errors can still reject valid SQLite syntax. |
+| Visual builder | Choose a table, combine up to six predicates with AND or OR, choose sort order and inspect SQL before running | One condition group. Values are text literals. Manually edit for numeric literals. |
+| Snapshots | Up to 16 MiB, 100 ordinary tables and 128 columns, subject to schema and page budgets. Reads the header then 1 MiB chunks into WASM | Full memory image, not a lazy file pager. 128 MiB linear memory maximum per worker. No journal recovery, encrypted databases or writes. |
+| Grid | 100-row pages, jump to result, drag columns to reorder, resize, hide or pin, virtual rows by default above 32 columns, cell and range copy | Virtualization is vertical within one page. The SQL tab caps results at 10,000. Add a deterministic ORDER BY for stable paging. |
+| Search | Explicit case-insensitive substring search across supported tables. Matches text and numeric cells. One hit per row. Stop between batches | Up to 50,000 rows checked, 100 hits and 10 hits per table. Partial or skipped scans are labeled. No regex or index guarantees. |
+| Inspection | DDL, relationships, table and column search, header information, page frequency meters, JSON preview, potential Unix timestamps, hex and binary downloads | Schema cards are navigable. No automatic full scans, query plan visualizer or database-wide profiling. Large cells over 4 KiB can cause page refusal. JSON preview can round numbers. |
+| Comparison | Database info opens a second isolated worker. Table definitions compared as text. Matched tables support added, removed and changed record details | One comparison at a time. Record comparison requires identical DDL, one unique non-null primary key and at most 100 rows per table. Close the dialog to release the comparison. |
+| Export | Bounded full query CSV and typed JSON, plus current-page TSV, typed JSON Lines and Markdown | Full exports stop at 5,000 rows or 1 MiB and refuse REAL or BLOB. Page exports include hidden columns. Review before sharing. |
+| Privacy | Offline operation after Ready, local workers, clear on close, session-only history, no remote libraries or analytics | No installed cache or service worker under the current specification. First visits need connectivity. No independent security audit. |
+
+## Open work
+
+The existing five-second watchdog still disposes of the session when a query stalls. Under the synthetic busy-worker test Chrome took about two seconds to report worker disposal. Graceful interruption without session loss remains open. Review the parser and generated schema paths before considering untrusted inputs.
+
+Further work includes a Blood-backed page reader for larger files, continuous two-axis virtualization, streamed exports, unrestricted read-only SQL with full semantic authorization, additional visualizations, multi-database tabs, accessibility review, physical mobile tests and live Cloudflare measurements. Offline installation conflicts with the current v1 no-service-worker requirement.
+
+[Measured performance and raw results](benchmarks/workspace-results/) · [Release checklist](STATUS.md) · [Security](SECURITY.md)

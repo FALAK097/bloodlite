@@ -39,12 +39,18 @@ bash benchmarks/native.sh "$WORK/blood"
 
 This produces /tmp/libbsqlite.so and /tmp/bsqlite.h. Alternatively set BSQLITE_LIB and SQLITE_CLI to trusted local paths. Use a dedicated test host because these paths are in a shared temporary directory.
 
+## Current workspace build
+
+After setup, run `RESULTS=benchmarks/runs/workspace bash benchmarks/run.sh workspace`. This covers 30 trials each of local cold and warm startup, six database opening or rejection cases, and distinct indexed SQL lookups, plus functional online and offline privacy checks. See [archived results](workspace-results/). Regenerate only the tables with `RESULTS=benchmarks/workspace-results python benchmarks/workspace_report.py`. The archived trials used individual commands and the same build digests.
+
+The full suite defaults to a same-revision startup repeatability check. Supply a compatible Git revision after full to compare variants. The compiler input changed with the SQL editor. Historical comparisons across the older adapter require rebuilding that version separately. Run round2 from its matching checkout as described below.
+
 ## Commands
 
 | Command after `bash benchmarks/run.sh` | What it runs |
 | --- | --- |
 | `fixtures` | Default 1/5 MiB, 1,000/5,000-row exports, 50-column and Bookshop fixtures |
-| `matrix` | All 33 cases, generated one at a time. KEEP=1 retains new files and requires extra disk space. |
+| `matrix` | All current cases, generated one at a time. KEEP=1 retains new files and requires extra disk space. |
 | `engine wasm` | Official SQLite WASM, sql.js and bsqlite WASM |
 | `engine` | WASM plus native bsqlite and SQLite CLI |
 | `browser` | Startup, diagnostic phases, interactions, exports and browser matrix |
@@ -53,7 +59,7 @@ This produces /tmp/libbsqlite.so and /tmp/bsqlite.h. Alternatively set BSQLITE_L
 | `memory` | Session cycles, stress, CPU and memory profiles, real 30-minute idle |
 | `competitors` | Desktop launch tests and paced public landing-page requests |
 | `round2` | Rebuild the three optimization variants, measure startup, emulated network, opening and repeated searches, then generate comparison tables |
-| `compare 486bb57 HEAD` | Rebuild static shells from two Git revisions and rerun paired startup trials |
+| `compare af66a33 HEAD` | Rebuild static shells from two Git revisions and rerun paired startup trials |
 | `full` | All of the above, including public website visits and cancellation. Provision optional tools first. |
 | `reports` | Regenerate Markdown, CSV, JSON summaries and SVG charts from a complete result directory |
 
@@ -71,7 +77,7 @@ Set N to change the default 30 rounds for individual timing suites. The full com
 
 ## Reproduce the optimization trials
 
-From a Git clone with full history and the current toolchain outputs, use `RESULTS=benchmarks/runs/latest bash benchmarks/run.sh round2`. The runner uses trusted Git archives, shared Blood compiler outputs and independent result directories. It requires b446051, 35b8755 and ad03e25. Use `python benchmarks/round2.py` to render only the archived tables. The archived runs used individual suite commands. The served asset digests identify each build. Raw metadata corrections are documented in the JSON where checkout changes overlapped collection. No timing samples changed.
+From a disposable Git clone at d167432 with full history and its matching bootstrap outputs, use `RESULTS=benchmarks/runs/latest bash benchmarks/run.sh round2`. The runner uses trusted Git archives, shared Blood compiler outputs and independent result directories. It requires b446051, 35b8755 and ad03e25. Use `python benchmarks/round2.py` to render only the archived tables. The archived runs used individual suite commands. The served asset digests identify each build. Raw metadata corrections are documented in the JSON where checkout changes overlapped collection. No timing samples changed.
 
 ## Check a live Cloudflare deployment
 

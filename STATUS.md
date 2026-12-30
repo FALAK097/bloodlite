@@ -19,16 +19,16 @@ This repository is a reduced preview. A passing subset does not certify any comp
 | bridge.js | ABI calls, typed memory access, decimal-safe BigInt transport, bounded batches, no dynamic SQL construction |
 | build.py | Checks the WASM memory section, caps it at 2,048 pages, embeds bytes and static worker source, and fingerprints assets |
 
-The engine can prepare statements and report statement information. That interface alone does not authorize nested functions, schema expressions or every implicit operation. There is no user-controlled SQL path. The preview's conservative DDL guard can refuse ordinary tables. It is not a full schema validator. The worker must be reviewed before handling adversarial snapshots.
+The engine can prepare statements and report statement information. That interface alone does not authorize nested functions, schema expressions or every implicit operation. A restricted SELECT parser in select.js reconstructs statements for a read-only plan check in viewer.blood. workspace.js currently owns editor state, selection and comparison UI. These adapters still require review and migration toward the Blood ownership goal. The preview's conservative DDL guard can refuse ordinary tables. It is not a full schema validator. The worker must be reviewed before handling adversarial snapshots.
 
 ## Release checklist
 
 | Requirements | Evidence and open work |
 | --- | --- |
-| DB-01, SEC-03, T03–04 | External SQLite fixture, read-only image, denied direct mutations, bound lookup, fixed join and signed extrema tested. Parser authorization and free-form SQL remain blocked. |
-| UX-01–06, DB-04, T01–02, T06–07 | Chromium offline demo and second file, inspector return, paging, NULL and literal filters, unusual names, binary lengths, REALs, WITHOUT ROWID and schema tested in part. Deep offsets, ties, composite links, view support, virtual scrolling, long fields and malformed structures need work. |
+| DB-01, SEC-03, T03–04 | External SQLite fixture, read-only image, denied direct mutations, bound lookup, fixed join and signed extrema tested. Closed SELECT grammar tested. Full semantic authorization and independent review pending. |
+| UX-01–06, DB-04, T01–02, T06–07 | Chromium offline demo and second file, inspector return, paging, NULL and literal filters, unusual names, binary lengths, REALs, WITHOUT ROWID and schema tested in part. Deep offsets, ties, composite links, view support, continuous cross-page scrolling, long fields and malformed structures need work. |
 | DB-03, SEC-01–02, T05, T08 | Session IDs, stale response checks, cancellation, storage and HTTP request checks. Busy-loop test misses target. Back/forward cache, worker traffic and full privacy audit pending. |
-| UX-07–08, SEC-04–05, T09–10, T15 | Fixed sample join, typed JSON and protected CSV. Differential suite checks cross-page export and formula prefixes. General SQL editor, history, range selection, multiple predicates, database-wide search and full export types pending. |
+| UX-07–08, SEC-04–05, T09–10, T15 | Fixed sample join, typed JSON and protected CSV. Differential suite checks cross-page export and formula prefixes. Restricted SQL editor, session history, rectangular selection, combined predicates and capped database search implemented. Full SQL coverage and lossless streaming export pending. |
 | UX-09–10, T11 | Keyboard drill-down, Escape, theme, 375 px emulation, bad-file recovery tested. Screen readers, physical touch devices, zoom, forced colors and comprehensive layout review pending. |
 | PERF-01–02, T12 | [Local measurements](BENCHMARKS.md) cover startup, scrolling, process memory, network and SQL comparisons. Busy-worker cancellation misses the target. Long-term retention, production hosting and physical devices remain unresolved. |
 | OPS-01–03, DB-02, T13–14 | Static build, local CSP, pinned tools and adapter inventory. Blood ownership, dependency audit, protected CI and live-origin validation pending. |

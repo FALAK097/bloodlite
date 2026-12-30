@@ -6,7 +6,7 @@ A local, read-only SQLite viewer built with Blood, bsqlite and WebAssembly.
 
 ## Try it
 
-1. Choose **Try sample database** and open **orders**.
+1. Choose **Explore Bookshop sample** and open **orders**. On compact screens, use **Tables** to open the list.
 2. Choose **Filter**, leave **id** and **equals** selected, then enter **1042**.
 3. Double-click customer 17 or focus the cell and press Enter. Choose **View related record** to find Mira Shah. Escape twice returns to the same cell.
 4. Open **SQL** and run the fixed Bookshop join. The first row should show Mira Shah, 2 orders and 3749 cents. Choose **Export** for typed JSON or protected CSV.
@@ -20,7 +20,7 @@ You can disconnect after the buttons become available. A fresh visit requires ac
 - **Search all** finds literal matches across eligible tables. **Explore** profiles a column on the current page.
 - Shift-click to select a rectangle. Drag headers to reorder, use their right edges to resize, or click **Columns** to pin, hide and virtualize rows.
 
-[Feature guide](WORKSPACE.md) · [Latest benchmark results](benchmarks/workspace-results/) · [Current privacy checks](benchmarks/workspace-results/privacy.json)
+[Feature guide](WORKSPACE.md) · [Wide grid trials](benchmarks/grid-results/) · [Current privacy checks](benchmarks/grid-results/final/privacy.json)
 
 ## Build from source
 
@@ -70,7 +70,7 @@ The release flag enforces the 250 ms busy-worker disposal threshold. See [benchm
 
 ## Performance lab
 
-See the [current measurements](benchmarks/workspace-results/) and [previous optimization trials](benchmarks/round2/). The earlier [measured highlights](BENCHMARK-SUMMARY.md), [target review](BENCHMARKS.md), [competitor results](COMPARISON.md), [optimization evidence](PERFORMANCE.md) and [privacy tests](PRIVACY-REPORT.md) document the original suite. After [benchmark setup](benchmarks/README.md), run `bash benchmarks/run.sh quick` for a smoke test. The full suite includes third-party page loads with no user files.
+See the [previous workspace measurements](benchmarks/workspace-results/) and [previous optimization trials](benchmarks/round2/). The earlier [measured highlights](BENCHMARK-SUMMARY.md), [target review](BENCHMARKS.md), [competitor results](COMPARISON.md), [optimization evidence](PERFORMANCE.md) and [privacy tests](PRIVACY-REPORT.md) document the original suite. After [benchmark setup](benchmarks/README.md), run `bash benchmarks/run.sh quick` for a smoke test. The full suite includes third-party page loads with no user files.
 
 ## License
 

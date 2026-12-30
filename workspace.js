@@ -779,7 +779,7 @@ function markRange(table) {
   for (const row of table.tBodies[table.tBodies.length - 1].rows) {
     const i = Number(row.dataset.index)
     for (const cell of row.cells) {
-      const j = cell.cellIndex
+      const j = Number(cell.dataset.col || 0)
       cell.classList.toggle(
         'chosen',
         i >= Math.min(y, endY) &&
@@ -818,12 +818,12 @@ async function copyRange() {
   }
 }
 click('copy', copyRange)
-function enhanceGrid(table, ordered, layout) {
+function enhanceGrid(table, ordered, layout, resize) {
   table.onclick = (e) => {
     const cell = e.target.closest('td')
     if (!cell) return
     const y = Number(cell.parentNode.dataset.index),
-      x = cell.cellIndex
+      x = Number(cell.dataset.col || 0)
     if (!e.shiftKey || selection?.table !== table)
       selection = { table, ordered, x: x || 1, y }
     selection.endX = x || ordered.length
@@ -884,6 +884,7 @@ function enhanceGrid(table, ordered, layout) {
     const apply = (n) => {
       widths[index] = n
       th.style.width = th.style.minWidth = n + 'px'
+      if (table.isConnected) resize()
     }
     if (widths[index]) apply(widths[index])
     grip.onpointerdown = (e) => {
@@ -898,6 +899,7 @@ function enhanceGrid(table, ordered, layout) {
     grip.ondblclick = () => {
       delete widths[index]
       th.style.width = th.style.minWidth = ''
+      resize()
     }
     th.append(grip)
   })

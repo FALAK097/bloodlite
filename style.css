@@ -680,3 +680,6 @@ summary {
     color: CanvasText;
   }
 }
+.windowed {overflow-anchor:none}
+.windowed .gap {pointer-events:none;padding:0;border:0}
+.windowed td {scroll-margin-top:44px}

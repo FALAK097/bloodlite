@@ -61,7 +61,7 @@ function reset() {
   worker?.terminate()
   worker = null
   active = false
-  el('grid').onscroll = null
+  detachGrid()
   catalog = []
   states.clear()
   current = result = source = tab = null
@@ -318,7 +318,7 @@ function switchTab(name) {
   show('prev', false)
   show('next', false)
   el('ddl').textContent = ddl
-  el('grid').onscroll = null
+  detachGrid()
   el('grid').replaceChildren()
   el('status').textContent = ''
   el('title').textContent = tab === 'sql' ? 'Query results' : table
@@ -345,7 +345,7 @@ function refresh(request) {
   result = source = null
   el('status').textContent = 'Working…'
   const start = performance.now()
-  el('grid').onscroll = null
+  detachGrid()
   el('grid').replaceChildren()
   el('columns').disabled = el('export').disabled = el('filter').disabled = true
   show('prev', false)
@@ -426,7 +426,14 @@ function metaTable({ cols, rows }) {
   }
   return table
 }
+let gridObserver
+function detachGrid() {
+  gridObserver?.disconnect()
+  gridObserver = null
+  el('grid').onscroll = null
+}
 function render() {
+  detachGrid()
   selection = null
   const { cols, rows } = result
   const state = tab === 'data' ? states.get(current) : {}
@@ -454,18 +461,35 @@ function render() {
     if (index === layout.pin) th.className = 'pinned'
     head.append(th)
   })
-  const body = table.createTBody()
   const windowed = layout.windowed ?? cols.length > 32
   const pane = el('grid')
-  let first = -1,
-    last = -1
   const rowHeight = matchMedia('(pointer: coarse)').matches ? 44 : 32
+  const pinned = ordered[0] === layout.pin ? 1 : 0
+  let first = -1,
+    last = -1,
+    left = -1,
+    right = -1,
+    edges = []
+  const spacer = windowed ? table.createTBody() : null
+  const body = table.createTBody()
   if (windowed) {
     table.classList.add('windowed')
     table.setAttribute('aria-rowcount', rows.length + 1)
-    table.style.width = 48 + ordered.length * 164 + 'px'
+    table.setAttribute('aria-colcount', ordered.length + 1)
+    spacer.setAttribute('aria-hidden', 'true')
+    spacer.insertRow()
   }
-  function paint(y) {
+  function sizeColumns() {
+    if (!windowed) return
+    edges = [48]
+    ordered.forEach((index, j) => {
+      const width = layout.widths?.[index] || 164
+      head.cells[j + 1].style.width = width + 'px'
+      edges.push(edges[j] + width)
+    })
+    table.style.width = edges.at(-1) + 'px'
+  }
+  function paint(y, x = layout.x) {
     const begin = windowed
       ? Math.max(0, Math.min(rows.length - 1, Math.floor(y / rowHeight) - 6))
       : 0
@@ -475,66 +499,97 @@ function render() {
           begin + Math.ceil(pane.clientHeight / rowHeight) + 14,
         )
       : rows.length
-    if (begin === first && end === last) return
+    let lo = pinned,
+      hi = ordered.length
+    if (windowed && ordered.length > 16) {
+      const width = pane.clientWidth
+      while (lo < hi - 1 && edges[lo + 1] < x - 328) lo++
+      while (hi > lo + 1 && edges[hi - 1] > x + width + 328) hi--
+    }
+    if (first === begin && last === end && left === lo && right === hi) return
     const focused = body.contains(document.activeElement)
       ? document.activeElement
       : null
+    const focusRow = focused?.parentNode.dataset.index,
+      focusCol = focused?.dataset.col
+    const sameColumns = lo === left && hi === right
+    if (!sameColumns) body.replaceChildren()
     first = begin
     last = end
-    body.replaceChildren()
+    left = lo
+    right = hi
     if (windowed) {
-      table.tHead.rows[0].style.height = '34px'
+      spacer.rows[0].style.height = begin * rowHeight + 'px'
       table.style.paddingBottom = (rows.length - end) * rowHeight + 'px'
-      table.querySelector('.spacer')?.remove()
-      if (begin) {
-        const spacer = make('tbody', '', 'spacer')
-        spacer.setAttribute('aria-hidden', 'true')
-        spacer.insertRow().style.height = begin * rowHeight + 'px'
-        table.insertBefore(spacer, body)
-      }
     }
-    for (let i = begin; i < end; i++) {
-      const row = rows[i]
-      const tr = body.insertRow()
+    // Keep overlapping rows in place. Horizontal gaps span the original
+    // header tracks, so indices in the result never depend on mounted cells.
+    while (body.rows.length && Number(body.rows[0].dataset.index) < begin)
+      body.deleteRow(0)
+    while (
+      body.rows.length &&
+      Number(body.rows[body.rows.length - 1].dataset.index) >= end
+    )
+      body.deleteRow(-1)
+    function addRow(i, at) {
+      const tr = body.insertRow(at)
       tr.dataset.index = i
       tr.setAttribute('aria-rowindex', i + 2)
       tr.insertCell().textContent = source.skip + i + 1
-      ordered.forEach((index, j) => {
-        const v = row[index]
-        const cell = tr.insertCell()
-        const shown = display(v)
+      function addCell(j) {
+        const index = ordered[j],
+          v = rows[i][index],
+          cell = tr.insertCell(),
+          shown = display(v)
         cell.textContent =
           shown.length > 256 ? shown.slice(0, 256) + '…' : shown
-        cell.tabIndex = i === begin && j === 0 ? 0 : -1
+        cell.tabIndex = -1
+        cell.dataset.col = j + 1
+        cell.setAttribute('aria-colindex', j + 2)
         cell.dir = 'auto'
-        cell.className =
-          v === null
-            ? 'null'
-            : ['number', 'bigint'].includes(typeof v)
-              ? 'num'
-              : ''
+        if (v === null) cell.className = 'null'
+        else if (typeof v === 'bigint' || typeof v === 'number')
+          cell.className = 'num'
         if (index === layout.pin) cell.classList.add('pinned')
-      })
+      }
+      if (pinned) addCell(0)
+      if (lo > pinned) {
+        const gap = tr.insertCell()
+        gap.colSpan = lo - pinned
+        gap.className = 'gap'
+        gap.setAttribute('aria-hidden', 'true')
+      }
+      for (let j = lo; j < hi; j++) addCell(j)
     }
-    if (focused) {
-      const tr = body.querySelector(
-        'tr[data-index="' + focused.parentNode.dataset.index + '"]',
-      )
-      tr?.cells[focused.cellIndex]?.focus({ preventScroll: true })
+    const kept = body.rows.length ? Number(body.rows[0].dataset.index) : begin
+    for (let i = kept - 1; i >= begin; i--) addRow(i, 0)
+    for (let i = begin + body.rows.length; i < end; i++) addRow(i, -1)
+    if (focused && !focused.isConnected) {
+      body
+        .querySelector(
+          'tr[data-index="' + focusRow + '"] td[data-col="' + focusCol + '"]',
+        )
+        ?.focus({ preventScroll: true })
     }
-    markRange(table)
+    if (!body.querySelector('td[tabindex="0"]')) {
+      const entry = body.querySelector('td[data-col]')
+      if (entry) entry.tabIndex = 0
+    }
+    if (selection) markRange(table)
   }
+  sizeColumns()
   paint(layout.y)
   table.onfocusin = (e) => {
     if (!e.target.matches('td[tabindex]')) return
-    table.querySelector('td[tabindex="0"]').tabIndex = -1
+    const old = body.querySelector('td[tabindex="0"]')
+    if (old) old.tabIndex = -1
     e.target.tabIndex = 0
   }
   table.onkeydown = (e) => {
     const c = e.target
     if (!c.matches('td')) return
     const i = Number(c.parentNode.dataset.index),
-      j = c.cellIndex
+      j = Number(c.dataset.col)
     const pos = {
       ArrowUp: [i - 1, j],
       ArrowDown: [i + 1, j],
@@ -548,13 +603,17 @@ function render() {
     if (pos) {
       e.preventDefault()
       const target = Math.max(0, Math.min(rows.length - 1, pos[0]))
-      if (target < first || target >= last) {
-        pane.scrollTop = target * rowHeight
-        paint(pane.scrollTop)
+      const col = Math.max(1, Math.min(ordered.length, pos[1]))
+      if (windowed) {
+        if (target < first || target >= last)
+          pane.scrollTop = target * rowHeight
+        if (col > pinned && (col <= left || col > right))
+          pane.scrollLeft = Math.max(0, edges[col - 1] - edges[pinned])
+        paint(pane.scrollTop, pane.scrollLeft)
       }
-      body.rows[target - first].cells[
-        Math.max(1, Math.min(ordered.length, pos[1]))
-      ].focus()
+      body.rows[target - first]
+        ?.querySelector('td[data-col="' + col + '"]')
+        ?.focus()
     }
     if (e.key === 'Enter') inspect(i)
   }
@@ -562,7 +621,17 @@ function render() {
     if (e.target.matches('td'))
       inspect(Number(e.target.parentNode.dataset.index))
   }
-  enhanceGrid(table, ordered, layout)
+  const repaint = () => {
+    if (table.isConnected) paint(pane.scrollTop, pane.scrollLeft)
+  }
+  enhanceGrid(table, ordered, layout, () => {
+    sizeColumns()
+    repaint()
+  })
+  if (windowed) {
+    gridObserver = new ResizeObserver(repaint)
+    gridObserver.observe(pane)
+  }
   el('grid').replaceChildren(table)
   el('grid').scrollTo(layout.x, layout.y)
   el('grid').onscroll = () => {

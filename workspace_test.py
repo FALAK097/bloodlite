@@ -5,12 +5,13 @@ import sqlite3
 import tempfile
 from threading import Thread
 from playwright.sync_api import sync_playwright
+import os
 from serve import Handler, ThreadingHTTPServer
 
 server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 Thread(target=server.serve_forever, daemon=True).start()
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+    browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"))
     p = browser.new_page()
     errors = []
     p.set_default_timeout(4000)

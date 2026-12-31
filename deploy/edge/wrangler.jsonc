@@ -1,0 +1,6 @@
+{
+  "name": "bloodlite-edge",
+  "main": "index.js",
+  "compatibility_date": "2026-12-31",
+  "routes": [{ "pattern": "bloodlite.morrowoodstudio.dev", "custom_domain": true }]
+}

@@ -7,6 +7,7 @@ import hashlib
 import gzip
 import subprocess
 import json
+import os
 from serve import Handler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
@@ -74,7 +75,7 @@ if __name__ == "__main__":
     timings = {name: [] for name in ["startup", "open", "lookup", "close"]}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
-            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+            executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"), args=["--no-sandbox"]
         )
         report["chromium"] = browser.version
         page = browser.new_page(viewport={"width": 1440, "height": 900})

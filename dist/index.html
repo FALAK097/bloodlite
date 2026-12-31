@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bloodlite · SQLite viewer</title>
+  <link rel="icon" href="icon.svg" />
+  <link rel="stylesheet" href="assets/23b0f693d38cbe2a4d3b.css" />
+  <script type="module" src="assets/26d3e3d4157f8b1322e3.js"></script>
+  <header>
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <path fill="currentColor" d="M2 6 12 1 22 6 12 11Z" />
+      <path
+        stroke="currentColor"
+        stroke-width="2"
+        fill="none"
+        d="m2 11 10 5 10-5M2 16l10 5 10-5"
+      />
+    </svg>
+    <strong>Bloodlite</strong><small>Preview</small>
+    <button id="file" hidden></button>
+    <button id="commands" hidden>Commands <kbd>Ctrl K</kbd></button
+    ><span id="chrome"></span>
+  </header>
+  <main id="start">
+    <section>
+      <svg
+        viewBox="0 0 112 88"
+        width="112"
+        height="88"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="4" r=".8" fill="currentColor" opacity=".35" />
+          </pattern>
+        </defs>
+        <rect width="112" height="88" fill="url(#dots)" />
+        <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <path fill="var(--sel)" d="M23 49 56 32 89 49V57L56 74 23 57Z" />
+          <path fill="var(--bg)" d="M23 39 56 22 89 39V47L56 64 23 47Z" />
+          <path fill="var(--sel)" d="M23 29 56 12 89 29V37L56 54 23 37Z" />
+          <path
+            d="M23 29 56 46 89 29M56 46V54M39 21 72 38M39 38 72 21M56 64V56M56 74V67"
+          />
+        </g>
+      </svg>
+      <h1>Open a SQLite database</h1>
+      <p>Browse tables and run read-only SQL on your device.</p>
+      <button class="primary" id="open" disabled>Open database</button>
+      <input type="file" id="picker" hidden />
+      <button id="demo" disabled>Explore Bookshop sample</button>
+      <p class="hint">Drop a .db, .sqlite or .sqlite3 file here</p>
+      <small>Trusted snapshots only · 16 MiB limit</small>
+    </section>
+  </main>
+  <main id="app" hidden>
+    <aside id="sidebar" aria-label="Database navigation">
+      <input
+        id="search"
+        placeholder="Search tables"
+        aria-label="Search tables"
+        autocomplete="off"
+        spellcheck="false"
+      /><label>Tables <span id="count"></span></label>
+      <nav id="objects" aria-label="Tables"></nav>
+      <p id="noTables" hidden>No matching tables</p>
+      <div class="rail">
+        <button id="find">Search all</button><button id="map">Schema map</button
+        ><button id="schema">Other objects</button
+        ><button id="info">Database info</button>
+      </div>
+    </aside>
+    <article>
+      <div id="mobileNav">
+        <button id="browse" aria-haspopup="dialog">Tables</button
+        ><strong id="mobileTitle"></strong
+        ><button id="mobileFind" aria-label="Search all tables">Search</button>
+      </div>
+      <nav id="tabs" aria-label="Table views">
+        <button id="data">Data</button><button id="structure">Structure</button
+        ><button id="sql">SQL</button><span id="readonly">Read-only</span>
+      </nav>
+      <div id="tools">
+        <strong id="title"></strong><button id="filter">Filter</button
+        ><button id="clear" hidden>Clear</button
+        ><button id="columns">Columns</button
+        ><button id="explore">Explore</button
+        ><button id="export">Export</button>
+      </div>
+      <section id="editor" hidden>
+        <div class="row">
+          <select id="drafts" aria-label="Query tabs"></select
+          ><button id="addQuery">+ Query</button
+          ><button id="closeQuery">Close query</button
+          ><button id="history">History</button
+          ><button id="builder">Build query</button
+          ><button id="insert">Insert</button>
+        </div>
+        <div class="code">
+          <pre aria-hidden="true" id="highlight"></pre>
+          <textarea
+            wrap="off"
+            id="query"
+            rows="5"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="8192"
+            aria-label="Read-only SQL"
+          ></textarea>
+        </div>
+        <div class="row">
+          <button class="primary" id="run">Run SELECT</button
+          ><button id="syntax">SQL help</button
+          ><button id="fold" aria-expanded="true">Hide editor</button
+          ><small>Ctrl / ⌘ Enter · selection or full query</small>
+        </div>
+        <template id="demoQuery">SELECT c.name, COUNT(*) AS orders, SUM(o.total_cents) AS cents
+FROM customers AS c
+JOIN orders AS o ON c.id = o.customer_id
+GROUP BY c.id, c.name
+ORDER BY cents DESC, c.id;</template>
+      </section>
+      <pre id="ddl" hidden></pre>
+      <div id="grid" role="region" aria-label="Database results"></div>
+      <footer>
+        <span id="status" role="status"></span><button id="jump">Jump</button
+        ><button id="copy">Copy</button><button id="prev">Previous</button
+        ><button id="next">Next</button>
+      </footer>
+    </article>
+  </main>
+  <div id="activity" hidden>
+    <span>Working locally…</span><button id="cancel">Cancel</button>
+  </div>
+  <dialog id="drawer" aria-label="Database navigation">
+    <button class="close" aria-label="Close navigation">×</button>
+    <h2>Database</h2>
+  </dialog>
+  <dialog id="modal" aria-labelledby="sheetTitle">
+    <button class="close" aria-label="Close">×</button>
+    <h2 id="sheetTitle"></h2>
+    <div id="content"></div>
+  </dialog>
+  <dialog id="filters">
+    <button class="close" aria-label="Close">×</button>
+    <h2>Filter rows</h2>
+    <label>Column<select id="field"></select></label>
+    <label
+      >Condition<select id="op">
+        <option>equals</option>
+        <option>does not equal</option>
+        <option>less than</option>
+        <option>greater than</option>
+        <option>is NULL</option>
+        <option>is not NULL</option>
+        <option>contains</option>
+        <option>starts with</option>
+      </select></label
+    >
+    <label id="inputLabel"
+      >Value<input
+        id="value"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="256"
+    /></label>
+    <p>Text matching is literal and case-sensitive.</p>
+    <button id="apply" class="primary">Apply filter</button>
+  </dialog>
+  <dialog id="record">
+    <button class="close" aria-label="Close">×</button>
+    <h2></h2>
+    <div></div>
+  </dialog>
+  <dialog id="related">
+    <button class="close" aria-label="Close">×</button>
+    <h2>orders › customers</h2>
+    <div></div>
+  </dialog>
+</html>

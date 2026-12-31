@@ -1,0 +1,94 @@
+# Features
+
+**Live:** https://bloodlite.morrowoodstudio.dev  
+**Source:** https://github.com/FALAK097/bloodlite  
+**Status:** experimental preview · read-only · [SPEC.md](SPEC.md) is the release contract
+
+Bloodlite is a local, offline-capable SQLite viewer built on [Blood](https://blood-lang.org/), `bsqlite` and WebAssembly. A synthetic Bookshop database is bundled so the complete workflow works without an account, backend, installation or network connection after the app has loaded.
+
+## Privacy and locality
+
+| Capability | What it means |
+|---|---|
+| Local processing | The SQLite engine runs in a browser Web Worker as an import-free Blood WebAssembly module. |
+| No uploads | Database bytes, filenames, searches, queries and results stay in the tab. No application backend, API, analytics, fonts, CDNs or third-party scripts exist. |
+| Strict content policy | The shipped `_headers` sets `default-src 'none'`, `connect-src 'none'`, `script-src 'self' 'wasm-unsafe-eval'`, `worker-src blob:` and `frame-ancestors 'none'`. |
+| No hidden persistence | No cookies, `localStorage`, `sessionStorage`, IndexedDB, Cache API, OPFS or service worker are used. Closing the database clears the session and terminates workers. |
+| Read-only original | Files are opened as a memory copy with reader-only engine flags. The original file is never written. |
+| Offline after Ready | After the local engine initializes, network access can be disconnected and the full sample, second-file, query, inspect, export and close flows continue to work. |
+| Verifiable output | Typed JSON preserves signed 64-bit integers as decimal strings and NULL explicitly. CSV prefixes formula-like text with `'`; spreadsheet behaviour varies. |
+
+See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the archived [privacy checks](benchmarks/grid-results/final/privacy.json).
+
+## Opening and browsing
+
+- **Start screen** with file picker, drag-and-drop and one-click Bookshop sample.
+- **Standalone SQLite snapshots** up to 16 MiB, 100 ordinary tables and 128 columns, subject to schema/page budgets. Invalid headers, WAL mode, oversized files and unsupported snapshots are refused with local guidance.
+- **Explorer** with live table search, object counts, compact mobile drawer and keyboard navigation.
+- **Data grid** with sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number distinction, 100-row pages, Previous/Next/Jump, deterministic sorting and literal `contains` filtering.
+- **Wide-grid virtualization** on both axes for tables above 32 columns; rows and columns recycle while keeping focus and selection stable. Benchmarked 4.5× faster diagonal traversal with ~198 mounted cells instead of ~2,778 on a 100-column fixture.
+- **Column controls** to reorder by drag, resize, hide, pin and reset layout; virtual rows can be disabled for a full 100-row page.
+- **Selection and copy** with click, Shift-click rectangles, keyboard arrows/Home/End/Page Up/Down, Ctrl/⌘ A page selection and spreadsheet-safe TSV copy.
+- **Structure** view with original DDL, column metadata and declared foreign keys.
+- **Other objects** view for inert definitions of indexes, triggers, views and other schema objects.
+
+## Investigation workflow
+
+- **Filter dialog** with type-aware operators: equals, not equals, less/greater, ranges, literal contains, starts with, IS NULL and IS NOT NULL. `/` from a focused cell opens literal contains.
+- **Schema map** searches table and column names and visualises declared foreign-key relationships; single-column arrows open the referenced record.
+- **Record inspector** shows typed fields, bounded JSON preview, potential Unix timestamp hints, hex/binary preview and a download button for binary cells. **View related record** resolves a declared foreign key inside the inspector; Escape returns to the exact original cell.
+- **Search all** scans eligible tables for a literal term with caps, progress, stop control and explicit partial/skipped labels.
+- **Explore** profiles distinct values and frequencies on the current page.
+- **Compare snapshot** opens an isolated second worker and compares schema definitions plus small keyed tables, listing added, removed and changed records.
+- **Database info** shows file size, page size, page count, encoding, engine/browser/locality status and limits.
+- **Command menu** (`Ctrl/⌘ K`) groups actions, tables and views; keyboard shortcuts cover open, run query, filter, help and command search.
+
+## SQL workspace
+
+- **Multiple session drafts** (up to 12) with highlighting, simple Tab completion, identifier insertion, run selection and run current draft (`Ctrl/⌘ Enter`).
+- **History** of the last 20 successful statements in memory; restore inserts text without re-running. Clear history and close discard it.
+- **Visual query builder** combines up to six predicates with AND/OR, sort selection, SQL preview and "Open in SQL".
+- **Restricted read-only SELECT dialect** handled by the Blood validator: explicit aliases, INNER/LEFT joins (up to four), one non-recursive CTE, `IN` subqueries, grouping, ordering, selected aggregates, window functions, JSON functions and a closed function allowlist.
+- **Clear local errors** for unsupported SQL with the draft preserved; one read-only statement per run.
+- **Results grid** with pagination up to 10,000 rows, previous-result distinction and exports.
+
+## Export and copy
+
+- **Typed JSON** and **spreadsheet-protected CSV** for the current query or filtered table result, bounded to 5,000 rows / 1 MiB.
+- **Page formats** for the current page: TSV, typed JSON Lines and Markdown, including hidden columns.
+- **Exact value copy** in the inspector with formula-text warning; clipboard access is write-only on an explicit gesture.
+- **Generic download filenames**; object URLs are revoked after the browser accepts the download.
+
+## Accessibility, responsive design and appearance
+
+- System, dark and light themes using the Blood Web chrome island; local tokens from the design contract.
+- Responsive layout: docked sidebar on desktop, collapsible compact navigation and mobile drawer, mobile table picker with keyboard navigation, SQL editor collapse toggle on short screens.
+- Roving grid tab stop, `aria-sort`, `aria-rowcount`, labelled dialogs, live status region, visible focus rings, forced-colors support and keyboard alternatives for column controls.
+- Touch target sizing on coarse pointers and reduced-motion-safe interactions.
+
+## Architecture and Blood ownership
+
+| Layer | Implementation |
+|---|---|
+| SQLite engine | Pinned `anomalyco/blood` `bsqlite.cabi` built to `wasm32` with Blood, Binaryen `-Oz`, capped at 128 MiB memory. |
+| Viewer engine logic | [viewer.blood](viewer.blood): header validation, identifier quoting, browse SQL construction, bound predicates, pagination helpers, typed CSV/JSON serialization, read-only plan check and **the restricted SELECT grammar/validator** (migrated from JavaScript). |
+| UI chrome | [chrome.blood](chrome.blood) compiled with Blood Web and a patched, trimmed local DOM adapter. |
+| Host adapter | Thin `host.js`, `workspace.js`, `worker.js`, `bridge.js` transport/render code for browser APIs, DOM events, worker messaging and WASM ABI marshalling. |
+| Tests and benchmarks | Python/Node harnesses generate synthetic fixtures and run differential, privacy, layout, grid and performance trials offline. |
+
+See [BLOOD-OWNERSHIP.md](BLOOD-OWNERSHIP.md) for the module-by-module migration manifest.
+
+## Preview limitations
+
+- Read-only by design: cell editing, schema editing, writes, transactions and saving changes are not available in this build.
+- Restricted SELECT grammar rather than arbitrary SQLite SQL; some valid SQLite syntax is rejected and comments/PRAGMA/EXPLAIN are not supported.
+- One standalone database per tab; no multi-tab database sessions, WAL/journal recovery, encrypted databases or remote URLs.
+- 16 MiB snapshot cap, 100-row pages, one sort key and one bound predicate at a time in the data grid; no lazy pager.
+- Large cells over 4 KiB can cause page refusal; JSON preview can round numbers; exports refuse REAL/BLOB values.
+- Busy-worker cancellation still relies on a watchdog/worker termination and misses the 250 ms release target; session recovery is incomplete.
+- No service worker or installable offline cache under the v1 privacy contract; a fresh visit needs network access.
+- Not independently security audited. Use trusted synthetic snapshots.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for the prioritized work plan covering cancellation, continuous scrolling, lossless exports, editor mode, full Blood migration and release gates.

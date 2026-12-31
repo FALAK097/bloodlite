@@ -4,7 +4,7 @@
 
 **Live:** https://bloodlite.morrowoodstudio.dev · **Source:** https://github.com/FALAK097/bloodlite
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-006c59)](LICENSE) [![Blood](https://img.shields.io/badge/engine-Blood%20%E2%86%92%20WASM-006c59)](https://blood-lang.org/) [![Local only](https://img.shields.io/badge/privacy-local%20only-006c59)](#privacy)
+**License:** [MIT](LICENSE) · **Engine:** [Blood](https://blood-lang.org/) → WebAssembly · **Privacy:** [local only](#privacy) · **Tests:** GitHub Actions `Verify`
 
 > Experimental preview · read-only · use trusted synthetic snapshots only. The pre-alpha engine and browser bridge have not passed the full [release contract](SPEC.md). The original database is opened as a memory copy and is never modified.
 

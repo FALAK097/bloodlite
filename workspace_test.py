@@ -74,6 +74,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     escape()
     click("#file")
     click('button:text-is("Close database")')
+    wait('button:text-is("Keep open")')
+    assert p.evaluate("document.activeElement.textContent") == "Keep open"
+    click('#content button:text-is("Close database")')
     assert not p.input_value("#query")
     db = Path(tmp) / "synthetic.db"
     con = sqlite3.connect(db)

@@ -46,7 +46,10 @@ let module,
   pristine = false,
   ready = false,
   active = false,
-  isDemo = false
+  isDemo = false,
+  busy = false,
+  opening = false,
+  operation = 'Request'
 let catalog = [],
   current,
   states = new Map(),
@@ -59,6 +62,9 @@ function reset() {
   pristine = false
   serial++
   clearTimeout(timer)
+  timer = null
+  busy = opening = false
+  operation = 'Request'
   worker?.terminate()
   worker = null
   active = false
@@ -80,10 +86,10 @@ function reset() {
     el(id).replaceChildren()
   for (const id of ['record', 'related'])
     el(id).querySelector('div').replaceChildren()
-  el('record').querySelector('h2').textContent = ''
+  el('recordTitle').textContent = 'Row details'
+  el('relatedTitle').textContent = 'Related record'
   el('count').title = el('count').textContent = ''
   el('search').value = ''
-  el('related').querySelector('h2').textContent = ''
   el('filter').textContent = 'Filter'
   el('picker').value = el('value').value = ''
   show('activity', false)
@@ -110,26 +116,55 @@ function fail(message) {
 function send(payload, done) {
   const id = ++serial
   clearTimeout(timer)
+  busy = true
+  operation = payload.file
+    ? 'Open'
+    : payload.request?.format
+      ? 'Export'
+      : payload.request?.action === 12
+        ? 'Query'
+        : payload.request?.action === 14
+          ? 'Search'
+          : payload.request?.action === 15
+            ? 'Comparison'
+            : 'Request'
   show('activity')
-  timer = setTimeout(() => fail('Query stopped. Your file is unchanged.'), 5000)
+  timer = setTimeout(
+    () => fail(operation + ' stopped. Your file is unchanged.'),
+    5000,
+  )
   worker.onmessage = ({ data: m }) => {
     if (m.id !== serial || m.sid !== sid || m.v !== 1) return
     clearTimeout(timer)
+    timer = null
+    busy = false
     show('activity', false)
     if (m.error) {
-      if (active && m.error === -4) {
-        if (payload.request.format)
-          return sheet(
-            'Export unavailable',
-            make(
-              'p',
-              'Only complete results up to 5,000 rows and 1 MiB with integer, text and NULL cells can be exported.',
-            ),
-          )
+      if (active && m.error === -4 && payload.request?.format)
+        return sheet(
+          'Export unavailable',
+          make(
+            'p',
+            'Only complete results up to 5,000 rows and 1 MiB with integer, text and NULL cells can be exported.',
+          ),
+        )
+      if (active && payload.request?.action === 12) {
+        if (tab === 'sql') foldEditor(false)
+        el('status').textContent = 'Query unavailable'
+        return sheet(
+          'Query unavailable',
+          make(
+            'p',
+            m.error === -4
+              ? 'This query needs a feature unavailable here, or exceeds the preview limits.'
+              : 'This snapshot is unsupported or damaged.',
+          ),
+        )
+      }
+      if (active && m.error === -4)
         return fail(
           'This object needs a feature unavailable here, or exceeds the preview limits.',
         )
-      }
       return fail(
         {
           '-1': 'This file is not a readable SQLite 3 snapshot. Encrypted files are unsupported.',
@@ -161,7 +196,8 @@ function startWorker(done) {
   send({ module }, done)
 }
 function load(file, demo = false) {
-  if (!ready || !file) return
+  if (!ready || !file || opening) return
+  if (document.querySelector('dialog[open]')) return
   if (active && !confirm('Close database and discard this session?')) return
   // Only the boot probe can be handed off. A worker that has received a
   // file is always disposed, including during a pending or failed open.
@@ -169,9 +205,11 @@ function load(file, demo = false) {
   if (reuse) closeDialogs()
   else reset()
   pristine = false
+  opening = true
   isDemo = demo
   const openFile = () =>
     send({ file, demo }, ({ rows, ...meta }) => {
+      opening = false
       catalog = rows
       fileInfo = { ...meta, size: file.size }
       active = true
@@ -206,24 +244,31 @@ function load(file, demo = false) {
   else startWorker(openFile)
 }
 function pick() {
-  if (ready) el('picker').click()
+  if (!ready) return
+  closeDialogs()
+  el('picker').click()
 }
 click('open', pick)
 click('demo', () => load(new File([bytes(sample)], 'Bookshop.db'), true))
-click('cancel', () => fail('Query stopped. Your file is unchanged.'))
+click('cancel', () =>
+  fail(operation + ' stopped. Your file is unchanged.'),
+)
 el('picker').onchange = (e) => {
   const f = e.target.files[0]
   e.target.value = ''
   load(f)
 }
+const canDropFile = () =>
+  ready && !opening && !document.querySelector('dialog[open]')
 window.ondragover = (e) => {
   e.preventDefault()
-  if (ready) document.body.classList.add('drag')
+  if (canDropFile()) document.body.classList.add('drag')
 }
 window.ondragleave = () => document.body.classList.remove('drag')
 window.ondrop = (e) => {
   e.preventDefault()
   window.ondragleave()
+  if (!canDropFile()) return
   const { files, items } = e.dataTransfer
   if (
     files.length !== 1 ||
@@ -236,6 +281,32 @@ window.ondrop = (e) => {
     )
   load(files[0])
 }
+function hasSessionWork() {
+  return (
+    busy ||
+    drafts.some((d) => String(d ?? '').trim()) ||
+    historyList.length > 0
+  )
+}
+function requestClose() {
+  if (!active) return reset()
+  if (!hasSessionWork()) return reset()
+  sheet(
+    'Close database?',
+    make('p', 'Close database and discard this session?'),
+    button('Keep open', () => {
+      closeDialogs()
+      el('file').focus()
+    }),
+    button('Close database', () => {
+      closeDialogs()
+      reset()
+    }),
+  )
+  Array.from(el('content').querySelectorAll('button'))
+    .find((b) => b.textContent === 'Keep open')
+    ?.focus()
+}
 function fileMenu() {
   sheet(
     'Database',
@@ -247,7 +318,7 @@ function fileMenu() {
         ' ordinary tables · bsqlite · Read-only',
     ),
     button('Open another file', pick),
-    button('Close database', reset),
+    button('Close database', requestClose),
   )
 }
 click('file', fileMenu)
@@ -269,7 +340,7 @@ el('chrome').onclick = (e) => {
         'p',
         'This experimental build reads a memory copy in a local worker. Use trusted, standalone backups only. An external journal may contain newer changes. Your browser handles any downloads. The host receives normal page requests.',
       ),
-      ...(active ? [button('Close database', reset)] : []),
+      ...(active ? [button('Close database', requestClose)] : []),
     )
 }
 el('search').oninput = () => {
@@ -417,10 +488,14 @@ click('filter', () => {
   el('value').value = source.value || ''
   el('op').onchange()
   el('filters').showModal()
-  el('value').focus()
+  if (el('inputLabel').hidden) el('field').focus()
+  else el('value').focus()
 })
-el('op').onchange = () =>
+el('op').onchange = () => {
   show('inputLabel', ![4, 5].includes(el('op').selectedIndex))
+  if (el('inputLabel').hidden && document.activeElement === el('value'))
+    el('op').focus()
+}
 click('apply', () => {
   el('filters').close()
   change({
@@ -434,9 +509,21 @@ el('value').onkeydown = (e) => {
 }
 function display(v) {
   if (v === null) return 'NULL'
-  if (typeof v === 'object') return 'BLOB · ' + v.blob + ' B'
+  if (typeof v === 'object') {
+    const size = typeof v.blob === 'number' ? v.blob : (v.data?.length ?? 0)
+    return (
+      'BLOB · ' +
+      (size >= 1024 ? (size / 1024).toFixed(1) + ' KiB' : size + ' B')
+    )
+  }
   if (typeof v === 'string' && !v.trim()) return JSON.stringify(v)
   return String(v)
+}
+function blobBase64(data) {
+  let text = ''
+  for (let i = 0; i < data.length; i += 0x8000)
+    text += String.fromCharCode(...data.subarray(i, i + 0x8000))
+  return btoa(text)
 }
 function metaTable({ cols, rows }) {
   const table = make('table', '')
@@ -466,18 +553,48 @@ function render() {
     (a, b) => Number(b === layout.pin) - Number(a === layout.pin),
   )
   const table = make('table', '')
+  table.setAttribute('aria-rowcount', rows.length + 1)
+  table.setAttribute('aria-colcount', ordered.length + 1)
+  function moveColumn(index, delta) {
+    const pos = ordered.indexOf(index)
+    const other = ordered[pos + delta]
+    if (
+      pos < 0 ||
+      other === undefined ||
+      index === layout.pin ||
+      other === layout.pin
+    )
+      return
+    const a = layout.order.indexOf(index),
+      b = layout.order.indexOf(other)
+    if (a < 0 || b < 0) return
+    layout.order[a] = other
+    layout.order[b] = index
+    render()
+    el('grid')
+      .querySelector('th[data-column="' + index + '"] button')
+      ?.focus()
+  }
   const head = table.createTHead().insertRow()
   head.append(make('th', '#'))
   ordered.forEach((index) => {
     const name = cols[index]
     const th = make('th', '')
+    th.dataset.column = index
     const dir = source.sort === name ? source.dir : 0
     if (tab === 'data') {
-      th.append(
-        button(name + ['', ' ↑', ' ↓'][dir], () =>
-          change({ sort: name, dir: (dir + 1) % 3 }),
-        ),
+      const sortButton = button(name + ['', ' ↑', ' ↓'][dir], () =>
+        change({ sort: name, dir: (dir + 1) % 3 }),
       )
+      sortButton.title = 'Sort · Alt+Arrow keys to move column'
+      sortButton.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight')
+      sortButton.onkeydown = (e) => {
+        if (!e.altKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return
+        e.preventDefault()
+        e.stopPropagation()
+        moveColumn(index, e.key === 'ArrowLeft' ? -1 : 1)
+      }
+      th.append(sortButton)
       th.setAttribute('aria-sort', ['none', 'ascending', 'descending'][dir])
     } else th.textContent = name
     if (index === layout.pin) th.className = 'pinned'
@@ -496,8 +613,6 @@ function render() {
   const body = table.createTBody()
   if (windowed) {
     table.classList.add('windowed')
-    table.setAttribute('aria-rowcount', rows.length + 1)
-    table.setAttribute('aria-colcount', ordered.length + 1)
     spacer.setAttribute('aria-hidden', 'true')
     spacer.insertRow()
   }
@@ -587,15 +702,28 @@ function render() {
     for (let i = kept - 1; i >= begin; i--) addRow(i, 0)
     for (let i = begin + body.rows.length; i < end; i++) addRow(i, -1)
     if (focused && !focused.isConnected) {
-      body
-        .querySelector(
-          'tr[data-index="' + focusRow + '"] td[data-col="' + focusCol + '"]',
-        )
-        ?.focus({ preventScroll: true })
+      let rowEl = body.querySelector('tr[data-index="' + focusRow + '"]')
+      if (!rowEl && body.rows.length)
+        rowEl =
+          Number(focusRow) < first
+            ? body.rows[0]
+            : body.rows[body.rows.length - 1]
+      const target =
+        rowEl?.querySelector('td[data-col="' + focusCol + '"]') ||
+        rowEl?.querySelector('td[data-col]')
+      if (target) {
+        for (const cell of body.querySelectorAll('td[tabindex="0"]'))
+          cell.tabIndex = -1
+        target.tabIndex = 0
+        target.focus({ preventScroll: true })
+      }
     }
-    if (!body.querySelector('td[tabindex="0"]')) {
+    const roving = body.querySelectorAll('td[tabindex="0"]')
+    if (!roving.length) {
       const entry = body.querySelector('td[data-col]')
       if (entry) entry.tabIndex = 0
+    } else {
+      for (let i = 1; i < roving.length; i++) roving[i].tabIndex = -1
     }
     if (selection) markRange(table)
   }
@@ -673,10 +801,28 @@ function render() {
       if (windowed) paint(layout.y)
     }
   }
-  if (!rows.length)
-    el('grid').append(
-      make('p', source.op ? 'No matching rows' : 'This table has no rows'),
+  if (!rows.length) {
+    const empty = make('div', '', 'empty-state')
+    empty.append(
+      make(
+        'p',
+        source.op
+          ? 'No matching rows'
+          : source.sql
+            ? 'Query returned no rows'
+            : 'This table has no rows',
+      ),
     )
+    if (source.op)
+      empty.append(
+        button('Clear filters', () =>
+          change({ op: 0, field: '', value: '' }),
+        ),
+      )
+    else if (!source.sql && tab === 'data' && catalog[current]?.[2])
+      empty.append(button('View structure', () => switchTab('structure')))
+    el('grid').append(empty)
+  }
 }
 click('columns', () => {
   const state = states.get(current)
@@ -741,7 +887,7 @@ function fields(dialog, cols, row) {
           ]
     pane.append(make('label', cols[j] + ' · ' + type), make('pre', display(v)))
     enrichValue(pane, v)
-    if (type === 'TEXT' || type === 'INTEGER')
+    if (type !== 'NULL')
       pane.append(
         button('Copy exact value', async (e) => {
           if (
@@ -751,9 +897,15 @@ function fields(dialog, cols, row) {
             )
           )
             return
+          if (
+            type === 'BLOB' &&
+            !confirm('Binary data copies as base64 text. Copy the exact bytes?')
+          )
+            return
           const b = e.currentTarget
+          const text = type === 'BLOB' ? blobBase64(v.data) : String(v)
           try {
-            await navigator.clipboard.writeText(String(v))
+            await navigator.clipboard.writeText(text)
             b.textContent = 'Copied'
           } catch {
             b.textContent = 'Copy blocked · select the text above'
@@ -786,8 +938,8 @@ function inspect(i) {
           },
           (r) => {
             if (!el('record').open) return
-            el('related').querySelector('h2').textContent =
-              source.table + ' › ' + link.table
+            el('relatedTitle').textContent =
+              (source.table || 'Result') + ' › ' + link.table
             if (r.rows.length === 1) fields('related', r.cols, r.rows[0])
             else sheet('Referenced record unavailable')
           },

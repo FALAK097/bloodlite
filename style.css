@@ -281,10 +281,25 @@ footer {
 }
 #editor,
 #ddl,
-#grid > p {
+#grid > p,
+#grid > .empty-state {
   padding: 16px;
   overflow: auto;
   max-height: 48vh;
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.empty-state p {
+  margin: 0;
+}
+.empty-state button {
+  color: var(--accent);
+  border: 1px solid var(--line);
+  background: var(--bg);
 }
 #editor {
   border-bottom: 1px solid var(--line);
@@ -337,12 +352,14 @@ input {
 }
 #activity {
   position: fixed;
-  bottom: 12px;
+  bottom: 64px;
   left: 50%;
   transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 8px;
+  z-index: 4;
 }
 #record,
 #related {
@@ -401,6 +418,9 @@ input {
     min-height: 44px;
     height: 44px;
   }
+  #activity {
+    bottom: 72px;
+  }
   input,
   select {
     font-size: 16px;
@@ -429,8 +449,9 @@ input {
   overflow-wrap: anywhere;
 }
 @media (max-width: 850px) {
-  #search {
-    display: none;
+  #drawer #search,
+  #sidebar #search {
+    display: block;
   }
   aside {
     display: flex;
@@ -467,6 +488,9 @@ th.pinned {
   z-index: 2;
 }
 @media (max-width: 540px) {
+  #commands kbd {
+    display: none;
+  }
   #tools {
     flex-wrap: wrap;
   }
@@ -571,6 +595,22 @@ footer > button,
   white-space: normal;
   max-width: 100%;
 }
+.matches button[data-shortcut] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.matches button[data-shortcut]::after {
+  content: attr(data-shortcut);
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 5px;
+}
 .matches {
   overflow: auto;
   max-height: 50vh;
@@ -595,9 +635,14 @@ summary {
   right: 0;
   top: 0;
   height: 100%;
-  width: 8px;
+  width: 10px;
   cursor: col-resize;
   touch-action: none;
+  border-radius: 0;
+}
+.grip:hover,
+.grip:focus-visible {
+  background: var(--line);
 }
 .windowed {
   table-layout: fixed;
@@ -912,12 +957,11 @@ kbd {
 }
 @media (max-width: 850px) {
   #app > #sidebar,
-  #commands,
   #mobileFind svg {
     display: none;
   }
   #commands:not([hidden]) + #chrome {
-    margin-left: auto;
+    margin-left: 6px;
   }
   #mobileNav {
     display: flex;

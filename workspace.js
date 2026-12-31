@@ -637,15 +637,18 @@ function saveBytes(name, data) {
 }
 function enrichValue(pane, v) {
   if (typeof v === 'string' && /^\s*[\[{]/.test(v)) {
-    try {
-      const value = JSON.parse(v)
-      const details = make('details', '')
-      details.append(
-        make('summary', 'JSON preview · numbers may round'),
-        make('pre', JSON.stringify(value, null, 2)),
-      )
-      pane.append(details)
-    } catch {}
+    if (v.length > 65536) {
+      pane.append(make('small', 'JSON preview skipped · value exceeds 64 KiB.'))
+    } else
+      try {
+        const value = JSON.parse(v)
+        const details = make('details', '')
+        details.append(
+          make('summary', 'JSON preview · numbers may round'),
+          make('pre', JSON.stringify(value, null, 2)),
+        )
+        pane.append(details)
+      } catch {}
   }
   if (typeof v === 'bigint' && /^\d{10}(\d{3})?$/.test(String(v))) {
     pane.append(
@@ -668,8 +671,7 @@ function enrichValue(pane, v) {
 }
 function safeCell(v) {
   if (v === null) return ''
-  if (typeof v === 'object')
-    return 'base64:' + btoa(String.fromCharCode(...v.data))
+  if (typeof v === 'object') return 'base64:' + blobBase64(v.data)
   if (typeof v === 'string' && /^[\s=+@\-]|^[^\x20-\x7e]/.test(v))
     return "'" + v
   return String(v)
@@ -853,6 +855,7 @@ function enhanceGrid(table, ordered, layout, resize) {
   const widths = (layout.widths ??= {})
   ordered.forEach((index, j) => {
     const th = table.tHead.rows[0].cells[j + 1]
+    const columnName = th.textContent.replace(/[↑↓]/g, '').trim() || 'column'
     if (tab === 'data') {
       th.draggable = true
       let from
@@ -880,10 +883,21 @@ function enhanceGrid(table, ordered, layout, resize) {
       }
     }
     const grip = make('span', '', 'grip')
-    grip.title = 'Drag to resize · double-click to reset'
+    grip.title = 'Drag to resize · Arrow keys resize · double-click to reset'
+    grip.tabIndex = 0
+    grip.setAttribute('role', 'separator')
+    grip.setAttribute('aria-orientation', 'vertical')
+    grip.setAttribute('aria-label', 'Resize column ' + columnName)
+    grip.setAttribute('aria-valuemin', '76')
+    grip.setAttribute('aria-valuemax', '350')
+    grip.setAttribute(
+      'aria-valuenow',
+      String(widths[index] || th.offsetWidth || 164),
+    )
     const apply = (n) => {
       widths[index] = n
       th.style.width = th.style.minWidth = n + 'px'
+      grip.setAttribute('aria-valuenow', String(n))
       if (table.isConnected) resize()
     }
     if (widths[index]) apply(widths[index])
@@ -900,6 +914,18 @@ function enhanceGrid(table, ordered, layout, resize) {
       delete widths[index]
       th.style.width = th.style.minWidth = ''
       resize()
+      grip.setAttribute('aria-valuenow', String(th.offsetWidth || 164))
+    }
+    grip.onkeydown = (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      e.stopPropagation()
+      const current = widths[index] ?? th.offsetWidth ?? 164
+      const next = Math.max(
+        76,
+        Math.min(350, current + (e.key === 'ArrowLeft' ? -8 : 8)),
+      )
+      apply(next)
     }
     th.append(grip)
   })
@@ -944,13 +970,16 @@ function commandMenu() {
   const filter = make('input', ''),
     list = make('div', '', 'matches')
   filter.placeholder = 'Search tables and commands'
+  filter.setAttribute('aria-label', 'Search tables and commands')
   filter.autocomplete = 'off'
-  const actions = [
-    button('Open database', () => {
-      closeDialogs()
-      pick()
-    }),
-  ]
+  const openAction = button('Open database', () => {
+    closeDialogs()
+    pick()
+  })
+  openAction.dataset.shortcut = 'Ctrl O'
+  openAction.setAttribute('aria-keyshortcuts', 'Control+O Meta+O')
+  openAction.title = 'Ctrl / ⌘ O'
+  const actions = [openAction]
   if (active) {
     for (const id of [
       'find',
@@ -1069,14 +1098,19 @@ function closeDrawer() {
   const drawer = el('drawer')
   if (drawer.open) drawer.close()
   if (drawer.contains(el('sidebar'))) el('app').prepend(el('sidebar'))
+  el('browse').setAttribute('aria-expanded', 'false')
 }
 click('browse', () => {
   el('drawer').append(el('sidebar'))
   el('drawer').showModal()
+  el('browse').setAttribute('aria-expanded', 'true')
   el('search').focus()
 })
 el('drawer').addEventListener('close', () => {
   if (!el('drawer').open) closeDrawer()
+})
+el('drawer').addEventListener('cancel', () => {
+  el('browse').setAttribute('aria-expanded', 'false')
 })
 el('sidebar').addEventListener(
   'click',

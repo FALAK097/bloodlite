@@ -59,6 +59,8 @@ with sync_playwright() as pw:
     }
     click("#file")
     click("text=Close database")
+    if page.locator('#content button:text-is("Close database")').count():
+        click('#content button:text-is("Close database")')
     page.set_input_files(
         "#picker",
         dict(name="synthetic.db", mimeType="application/octet-stream", buffer=sample()),

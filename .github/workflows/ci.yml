@@ -1,0 +1,51 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build pinned Blood engine, UI island and static bundle
+        run: bash bootstrap.sh
+
+      - name: Install Playwright Chromium
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+
+      - name: Engine, SQL grammar, worker and differential checks
+        run: |
+          python3 fixture.py
+          cat bridge.js smoke.cjs | node
+          python3 differential.py
+          node cache-test.cjs
+          cat bridge.js select-test.cjs | node
+
+      # test.py's default executable fallback is /usr/bin/chromium on the
+      # reference Linux image; on GitHub runners use Playwright's browser.
+      - name: Browser workflows (offline, layout, accessibility, recovery)
+        run: |
+          BROWSER=$(find "$HOME/.cache/ms-playwright" -maxdepth 3 -type f -name chrome | grep -E '/chrome-linux(64)?/chrome$' | head -1)
+          test -n "$BROWSER"
+          export CHROMIUM="$BROWSER"
+          python3 test.py
+          python3 workspace_test.py

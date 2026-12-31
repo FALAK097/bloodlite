@@ -25,7 +25,7 @@ See [STATUS.md](STATUS.md) for the current release-gate evidence and [SPEC.md](S
    - Expose query plans through a bsqlite plan API rather than `EXPLAIN` user SQL.
    - Never rely on regex, comment stripping or semicolon splitting as a security boundary.
 5. **Lossless, streamed exports**
-   - Typed JSON with REAL, BLOB/base64 and special float representations; exact integer preservation.
+   - Typed JSON now exports REAL, BLOB/base64 and special float text; exact integer preservation. Streaming and the full 16 MiB envelope remain.
    - Stream up to the 16 MiB output envelope with cancellation and a 30 s budget; keep the current fast path for small exports.
    - Selected-rows and filtered-table sources with explicit source labels and partial-result warnings.
 6. **Accessibility and lifecycle**

@@ -4,8 +4,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Bloodlite · SQLite viewer</title>
   <link rel="icon" href="icon.svg" />
-  <link rel="stylesheet" href="assets/23b0f693d38cbe2a4d3b.css" />
-  <script type="module" src="assets/26d3e3d4157f8b1322e3.js"></script>
+  <link rel="stylesheet" href="assets/900d2e618ed1ad7db4b2.css" />
+  <script type="module" src="assets/a154c237798cdc60b11a.js"></script>
   <header>
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
       <path fill="currentColor" d="M2 6 12 1 22 6 12 11Z" />
@@ -73,7 +73,14 @@
     </aside>
     <article>
       <div id="mobileNav">
-        <button id="browse" aria-haspopup="dialog">Tables</button
+        <button
+          id="browse"
+          aria-haspopup="dialog"
+          aria-controls="drawer"
+          aria-expanded="false"
+        >
+          Tables
+        </button
         ><strong id="mobileTitle"></strong
         ><button id="mobileFind" aria-label="Search all tables">Search</button>
       </div>
@@ -132,21 +139,21 @@ ORDER BY cents DESC, c.id;</template>
       </footer>
     </article>
   </main>
-  <div id="activity" hidden>
+  <div id="activity" role="status" aria-live="polite" hidden>
     <span>Working locally…</span><button id="cancel">Cancel</button>
   </div>
-  <dialog id="drawer" aria-label="Database navigation">
+  <dialog id="drawer" aria-labelledby="drawerTitle">
     <button class="close" aria-label="Close navigation">×</button>
-    <h2>Database</h2>
+    <h2 id="drawerTitle">Database</h2>
   </dialog>
   <dialog id="modal" aria-labelledby="sheetTitle">
-    <button class="close" aria-label="Close">×</button>
+    <button class="close" aria-label="Close dialog">×</button>
     <h2 id="sheetTitle"></h2>
     <div id="content"></div>
   </dialog>
-  <dialog id="filters">
-    <button class="close" aria-label="Close">×</button>
-    <h2>Filter rows</h2>
+  <dialog id="filters" aria-labelledby="filtersTitle">
+    <button class="close" aria-label="Close filter dialog">×</button>
+    <h2 id="filtersTitle">Filter rows</h2>
     <label>Column<select id="field"></select></label>
     <label
       >Condition<select id="op">
@@ -170,14 +177,14 @@ ORDER BY cents DESC, c.id;</template>
     <p>Text matching is literal and case-sensitive.</p>
     <button id="apply" class="primary">Apply filter</button>
   </dialog>
-  <dialog id="record">
-    <button class="close" aria-label="Close">×</button>
-    <h2></h2>
+  <dialog id="record" aria-labelledby="recordTitle">
+    <button class="close" aria-label="Close row details">×</button>
+    <h2 id="recordTitle">Row details</h2>
     <div></div>
   </dialog>
-  <dialog id="related">
-    <button class="close" aria-label="Close">×</button>
-    <h2>orders › customers</h2>
+  <dialog id="related" aria-labelledby="relatedTitle">
+    <button class="close" aria-label="Close related record">×</button>
+    <h2 id="relatedTitle">Related record</h2>
     <div></div>
   </dialog>
 </html>

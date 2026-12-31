@@ -54,7 +54,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Export and copy
 
-- **Typed JSON** and **spreadsheet-protected CSV** for the current query or filtered table result, bounded to 5,000 rows / 1 MiB.
+- **Typed JSON** and **spreadsheet-protected CSV** for the current query or filtered table result, bounded to 5,000 rows / 1 MiB, supporting INTEGER, REAL, TEXT, BLOB (base64) and NULL up to 4 KiB per cell.
 - **Page formats** for the current page: TSV, typed JSON Lines and Markdown, including hidden columns.
 - **Exact value copy** in the inspector with formula-text warning; clipboard access is write-only on an explicit gesture.
 - **Generic download filenames**; object URLs are revoked after the browser accepts the download.
@@ -84,7 +84,7 @@ See [BLOOD-OWNERSHIP.md](BLOOD-OWNERSHIP.md) for the module-by-module migration 
 - Restricted SELECT grammar rather than arbitrary SQLite SQL; some valid SQLite syntax is rejected and comments/PRAGMA/EXPLAIN are not supported.
 - One standalone database per tab; no multi-tab database sessions, WAL/journal recovery, encrypted databases or remote URLs.
 - 16 MiB snapshot cap, 100-row pages, one sort key and one bound predicate at a time in the data grid; no lazy pager.
-- Large cells over 4 KiB can cause page refusal; JSON preview can round numbers; exports refuse REAL/BLOB values.
+- Large cells over 4 KiB can cause page refusal; JSON preview can round numbers; typed exports support REAL and BLOB values up to 4 KiB per cell.
 - Busy-worker cancellation still relies on a watchdog/worker termination and misses the 250 ms release target; session recovery is incomplete.
 - No service worker or installable offline cache under the v1 privacy contract; a fresh visit needs network access.
 - Not independently security audited. Use trusted synthetic snapshots.

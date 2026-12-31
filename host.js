@@ -145,7 +145,7 @@ function send(payload, done) {
           'Export unavailable',
           make(
             'p',
-            'Only complete results up to 5,000 rows and 1 MiB with integer, text and NULL cells can be exported.',
+            'Only complete results up to 5,000 rows and 1 MiB with values up to 4 KiB per cell can be exported.',
           ),
         )
       if (active && payload.request?.action === 12) {
@@ -972,7 +972,7 @@ click('export', () => {
     ),
     make(
       'p',
-      'Export includes hidden columns in schema order. Complete results only. Limit of 5,000 rows and 1 MiB. REAL and BLOB exports are unavailable.',
+      'Export includes hidden columns in schema order. Complete results only. Limit of 5,000 rows and 1 MiB. Typed JSON tags integers, REALs, text, BLOBs (base64) and NULL explicitly; CSV shows BLOBs as base64: prefixes.',
     ),
     make(
       'p',

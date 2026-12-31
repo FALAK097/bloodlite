@@ -1,6 +1,7 @@
 """Offline end-to-end tests. Only synthetic, disposable inputs."""
 
 from pathlib import Path
+import json
 import sqlite3
 import tempfile
 from threading import Thread
@@ -80,10 +81,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert not p.input_value("#query")
     db = Path(tmp) / "synthetic.db"
     con = sqlite3.connect(db)
-    con.execute("create table data(id integer primary key, payload text, image blob)")
+    con.execute("create table data(id integer primary key, payload text, image blob, score real)")
     con.executemany(
-        "insert into data values(?,?,?)",
-        ((i, '{"key":true}', bytes([255, 0])) for i in range(1, 256)),
+        "insert into data values(?,?,?,?)",
+        ((i, '{"key":true}', bytes([255, 0]), 1.5) for i in range(1, 256)),
     )
     con.commit()
     con.close()
@@ -111,6 +112,15 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     with p.expect_download() as event:
         click('button:text-is("CSV")')
     assert len(event.value.path().read_text().splitlines()) == 156
+    p.fill("#query", "SELECT id, score, image FROM data WHERE id = 1")
+    click("#run")
+    wait('td:text-is("1.5")')
+    click("#export")
+    with p.expect_download() as event:
+        click('button:text-is("Typed JSON")')
+    exported = json.loads(event.value.path().read_text())
+    assert exported["rows"][0][1] == {"real": "1.5"}, exported
+    assert exported["rows"][0][2] == {"base64": "/wA="}, exported
     assert not requests, requests
     assert not errors, errors
     browser.close()

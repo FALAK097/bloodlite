@@ -150,11 +150,37 @@ pub fn download(st: u64, format: u32, mut dest: [u8]) -> i32 {
                 out.push_i64(value)
                 out.push_byte(34)
                 if json { out.push_byte(125) }
+            } else if t == 2 {
+                let value: f64 = 0.0
+                if c_bs_column_double(st, j, mut value) != 1 { return -1 }
+                let rtmp: [u8; 64] = [0u8; 64]
+                let rn: u64 = 0
+                if c_bs_format_real(std.f64.to_bits(value), mut rtmp, mut rn) != 1 || rn > 64 { return -1 }
+                if json {
+                    out.push_bytes(b"{\"real\":\"")
+                    out.push_bytes(rtmp[0..rn])
+                    out.push_bytes(b"\"}")
+                } else {
+                    out.push_bytes(rtmp[0..rn])
+                }
             } else if t == 3 {
                 if c_bs_column_text(st, j, mut tmp, mut n) != 1 || n > 4096 { return -1 }
                 if json { out.push_bytes(b"{\"text\":") }
                 quoted(mut out, tmp[0..n], json)
                 if json { out.push_byte(125) }
+            } else if t == 4 {
+                let btmp: [u8; 4096] = [0u8; 4096]
+                if c_bs_column_blob(st, j, mut btmp, mut n) != 1 || n > 4096 { return -1 }
+                let encoded = std.enc.base64_str(btmp[0..n], std.enc.Base64.Standard)
+                if json {
+                    out.push_bytes(b"{\"base64\":\"")
+                    out.push_bytes(encoded)
+                    out.push_bytes(b"\"}")
+                } else {
+                    out.push_bytes(b"\"base64:")
+                    out.push_bytes(encoded)
+                    out.push_byte(34)
+                }
             } else if t == 5 {
                 if json { out.push_bytes(b"{\"null\":true}") }
             } else { return -1 }

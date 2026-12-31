@@ -31,7 +31,7 @@ In-memory copy of the SQLite snapshot (never written back to the File)
 
 - **`viewer.blood` → `engine.wasm`** (compiled with pinned Blood `0.0.26` and `bsqlite.cabi` at `3a4ccc4d…`, optimized with Binaryen `-Oz`): header validation, quoted identifier generation, bound browse/filter/sort SQL, catalog checks, typed CSV/JSON serialization, page/link helpers, SELECT grammar/validator and read-only prepared-statement plan check.
 - **`chrome.blood` → `chrome.wasm`** (compiled with pinned Blood Web `49f7dca…`): theme/help/privacy chrome island using the generic `bw_open`/`bw_mount`/`bw_event` island ABI.
-- **`select.js` → migrated to Blood** as part of the everything-in-Blood migration; `BLOOD-OWNERSHIP.md` tracks the module-by-module manifest.
+- The JavaScript `select.js` parser has been **removed**; the closed SELECT tokenizer, validator and reconstructor now live in `viewer.blood` and are exported as `bsqlite_select`. `BLOOD-OWNERSHIP.md` tracks the module-by-module manifest.
 
 Browser capabilities that cannot run inside a freestanding WASM module stay in the audited host adapter: file picking and `File.slice()` reads, `DecompressionStream`, `WebAssembly.compile`, `Worker` creation/termination and watchdog, `postMessage` transport, DOM insertion/events, `<dialog>`, clipboard writes, Blob downloads, and the trimmed Blood Web DOM patcher.
 

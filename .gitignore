@@ -13,3 +13,5 @@ benchmarks/fixtures/*
 benchmarks/tools/
 benchmarks/.venv/
 benchmarks/runs/
+
+.wrangler/

@@ -59,7 +59,7 @@ python3 differential.py
 python3 test.py
 python3 test.py --release
 node cache-test.cjs
-cat bridge.js select.js select-test.cjs | node
+cat bridge.js select-test.cjs | node
 python3 workspace_test.py
 python3 benchmark.py
 npm ci --ignore-scripts --prefix baseline

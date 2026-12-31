@@ -17,10 +17,57 @@ function engine(module) {
   const bytes = (p, n) => new Uint8Array(w.memory.buffer, p, n)
   const decoder = new TextDecoder('utf8', { fatal: true, ignoreBOM: true })
   const encoder = new TextEncoder()
+  const SQL_OFF = ptr + 16,
+    CAT_OFF = ptr + 16 + 8192,
+    CAT_CAP = 32768,
+    OUT_OFF = CAT_OFF + CAT_CAP,
+    OUT_CAP = 32768
   let db
   function header(data, size) {
     bytes(ptr, data.length).set(data)
     return w.bsqlite_header(ptr, data.length, BigInt(size))
+  }
+  function select(sqlText, catalogRows, skip = 0, exporting = false) {
+    if (typeof sqlText !== 'string')
+      throw new SyntaxError('Use up to 8192 characters')
+    const data = encoder.encode(sqlText)
+    let sqlLen = data.length
+    if (sqlLen <= 8192) bytes(SQL_OFF, sqlLen).set(data)
+    else sqlLen = 8193
+    let used = 0
+    for (const row of catalogRows) {
+      if (!row || !row[2]) continue
+      const name = encoder.encode(row[0])
+      if (used + 4 + name.length > CAT_CAP) throw Error('catalog length')
+      const head = bytes(CAT_OFF + used, 4)
+      const n = name.length
+      head[0] = n & 255
+      head[1] = (n >>> 8) & 255
+      head[2] = (n >>> 16) & 255
+      head[3] = (n >>> 24) & 255
+      used += 4
+      bytes(CAT_OFF + used, n).set(name)
+      used += n
+    }
+    const skipValue =
+      Number.isInteger(skip) && skip >= 0 && skip <= 10000 ? BigInt(skip) : -1n
+    const n = w.bsqlite_select(
+      SQL_OFF,
+      sqlLen,
+      CAT_OFF,
+      used,
+      skipValue,
+      exporting ? 1 : 0,
+      OUT_OFF,
+      OUT_CAP,
+    )
+    if (n >= 0) return decoder.decode(bytes(OUT_OFF, n))
+    let m = 0
+    const buf = bytes(OUT_OFF, OUT_CAP)
+    while (m < OUT_CAP && buf[m] !== 0) m++
+    const message = m ? decoder.decode(buf.subarray(0, m)) : ''
+    if (n === -1) throw new SyntaxError(message || 'Unsupported SELECT syntax')
+    throw Error(message || 'Query refused')
   }
   function open(image) {
     const p = w.blood_alloc(image.length, 16)
@@ -162,6 +209,7 @@ function engine(module) {
     openFile,
     header,
     query,
+    select,
     page: w.bsqlite_page,
     link: w.bsqlite_link,
   }

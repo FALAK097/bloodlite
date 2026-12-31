@@ -19,7 +19,7 @@ This repository is a reduced preview. A passing subset does not certify any comp
 | bridge.js | ABI calls, typed memory access, decimal-safe BigInt transport, bounded batches, no dynamic SQL construction |
 | build.py | Checks the WASM memory section, caps it at 2,048 pages, embeds bytes and static worker source, and fingerprints assets |
 
-The engine can prepare statements and report statement information. That interface alone does not authorize nested functions, schema expressions or every implicit operation. A restricted SELECT parser in select.js reconstructs statements for a read-only plan check in viewer.blood. workspace.js currently owns editor state, selection and comparison UI. These adapters still require review and migration toward the Blood ownership goal. The preview's conservative DDL guard can refuse ordinary tables. It is not a full schema validator. The worker must be reviewed before handling adversarial snapshots.
+The engine can prepare statements and report statement information. That interface alone does not authorize nested functions, schema expressions or every implicit operation. The restricted SELECT parser in viewer.blood tokenizes, authorizes and reconstructs statements for a read-only plan check in the same engine module. workspace.js currently owns editor state, selection and comparison UI. These adapters still require review and migration toward the Blood ownership goal. The preview's conservative DDL guard can refuse ordinary tables. It is not a full schema validator. The worker must be reviewed before handling adversarial snapshots.
 
 ## Release checklist
 

@@ -1,6 +1,6 @@
 # Bloodlite workspace preview
 
-Use trusted synthetic snapshots. This build keeps the Blood engine and Blood Web shell. It has no SQLite fallback or application backend. The editor grammar and several UI features currently live in JavaScript. A worker owns a single read-only database image.
+Use trusted synthetic snapshots. This build keeps the Blood engine and Blood Web shell. It has no SQLite fallback or application backend. The engine owns the closed SELECT grammar; several UI features still live in JavaScript. A worker owns a single read-only database image.
 
 ## Navigation and selection
 

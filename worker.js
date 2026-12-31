@@ -56,7 +56,7 @@ onmessage = async ({ data: m }) => {
     if ('compiled' in q) throw Error()
     if (q.action === 12) {
       try {
-        const compiled = readSelect(q.sql, catalog.rows, q.skip, !!q.format)
+        const compiled = api.select(q.sql, catalog.rows, q.skip, !!q.format)
         const out = api.query({ compiled, format: q.format })
         if (!q.format) {
           out.next = q.skip + 100

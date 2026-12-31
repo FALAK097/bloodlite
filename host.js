@@ -1,11 +1,50 @@
+const ICON_NS = 'http://www.w3.org/2000/svg'
 const el = (id) => document.getElementById(id)
 const make = (tag, text, cls = '') =>
   Object.assign(document.createElement(tag), {
     textContent: text,
     className: cls,
   })
-const button = (text, onclick) =>
-  Object.assign(make('button', text), { onclick })
+function icon(name, cls = '') {
+  const svg = document.createElementNS(ICON_NS, 'svg')
+  svg.setAttribute('class', 'icon' + (cls ? ' ' + cls : ''))
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+  const use = document.createElementNS(ICON_NS, 'use')
+  use.setAttribute('href', '#i-' + name)
+  svg.append(use)
+  return svg
+}
+function setLabel(btn, text) {
+  const span = btn.querySelector('.btn-label')
+  if (span) {
+    span.textContent = text
+    return
+  }
+  for (const node of btn.childNodes) {
+    if (node.nodeType === 3 && node.nodeValue.trim()) {
+      node.nodeValue = text
+      return
+    }
+  }
+  const node = document.createTextNode(text)
+  const ic = btn.querySelector('.icon')
+  if (ic) ic.after(node)
+  else btn.prepend(node)
+}
+function setIcon(btn, name) {
+  const use = btn.querySelector('.icon use')
+  if (use) use.setAttribute('href', '#i-' + name)
+}
+const button = (text, onclick, iconName, cls = '') => {
+  const b = make('button', '', cls)
+  b.type = 'button'
+  if (iconName) b.append(icon(iconName))
+  b.append(document.createTextNode(text))
+  b.onclick = onclick
+  return b
+}
 function bytes(str) {
   if (typeof Uint8Array.fromBase64 === 'function')
     return Uint8Array.fromBase64(str)
@@ -16,16 +55,328 @@ function bytes(str) {
 }
 const show = (id, visible = true) => (el(id).hidden = !visible)
 const click = (id, fn) => (el(id).onclick = fn)
-const closeDialogs = () =>
+const closeDialogs = () => {
+  closeSelectMenu()
   document.querySelectorAll('dialog[open]').forEach((d) => d.close())
+}
 function sheet(title, ...nodes) {
   const d = el('modal')
+  d.classList.remove('large', 'palette')
   d.querySelector('h2').textContent = title
   el('content').replaceChildren(...nodes)
+  enhanceSelects(el('content'))
+  syncSelects(el('content'))
   if (!d.open) d.showModal()
 }
 for (const b of document.querySelectorAll('.close'))
   b.onclick = () => b.closest('dialog').close()
+
+// Custom accessible dropdowns. Native selects stay in sync for compatibility.
+let openSelect = null
+const selectRegistry = new Map()
+function syncSelect(select) {
+  const reg = selectRegistry.get(select)
+  if (!reg) return
+  const opt = select.options[select.selectedIndex]
+  const text = opt ? opt.textContent : ''
+  reg.valueEl.textContent = text
+  reg.trigger.title = text
+  reg.trigger.disabled = select.disabled
+  if (openSelect?.select === select) closeSelectMenu()
+}
+function syncSelects(root = document) {
+  if (root.matches?.('select[data-enhanced]')) syncSelect(root)
+  root.querySelectorAll?.('select[data-enhanced]').forEach(syncSelect)
+}
+function enhanceSelect(select) {
+  if (select.dataset.enhanced) return
+  select.dataset.enhanced = '1'
+  const wrap = make('span', '', 'select-wrap')
+  if (select.id) wrap.dataset.for = select.id
+  const trigger = make('button', '', 'select-trigger')
+  trigger.type = 'button'
+  trigger.setAttribute('aria-haspopup', 'listbox')
+  trigger.setAttribute('aria-expanded', 'false')
+  const aria = select.getAttribute('aria-label')
+  if (aria) trigger.setAttribute('aria-label', aria)
+  const valueEl = make('span', '', 'select-value')
+  trigger.append(valueEl, icon('down', 'select-chevron'))
+  select.classList.add('select-native')
+  select.tabIndex = -1
+  select.setAttribute('aria-hidden', 'true')
+  select.parentNode.insertBefore(wrap, select)
+  wrap.append(select, trigger)
+  trigger.addEventListener('click', (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (select.disabled) return
+    if (openSelect?.select === select) closeSelectMenu(true)
+    else openSelectMenu(select)
+  })
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      openSelectMenu(select, e.key === 'ArrowUp' ? -1 : 1)
+    } else if (e.key === 'Escape' && openSelect?.select === select) {
+      e.preventDefault()
+      e.stopPropagation()
+      closeSelectMenu(true)
+    }
+  })
+  const label = wrap.closest('label')
+  if (label)
+    label.addEventListener('click', (e) => {
+      if (e.target.closest('select, .select-wrap')) return
+      e.preventDefault()
+      trigger.focus()
+    })
+  select.addEventListener('change', () => syncSelect(select))
+  select.addEventListener('input', () => syncSelect(select))
+  new MutationObserver(() => syncSelect(select)).observe(select, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['disabled'],
+  })
+  selectRegistry.set(select, { wrap, trigger, valueEl })
+  syncSelect(select)
+}
+function enhanceSelects(root = document) {
+  if (root.matches?.('select:not([data-enhanced])')) enhanceSelect(root)
+  root.querySelectorAll?.('select:not([data-enhanced])').forEach(enhanceSelect)
+}
+function closeSelectMenu(restoreFocus = false) {
+  if (!openSelect) return
+  const { reg, menu } = openSelect
+  openSelect = null
+  menu.remove()
+  reg.trigger.setAttribute('aria-expanded', 'false')
+  reg.trigger.classList.remove('open')
+  if (restoreFocus && reg.trigger.isConnected) reg.trigger.focus()
+}
+function openSelectMenu(select, focusDir = 0) {
+  if (openSelect) closeSelectMenu(false)
+  const reg = selectRegistry.get(select)
+  if (!reg) return
+  syncSelect(select)
+  const menu = make('div', '', 'select-menu')
+  menu.setAttribute('role', 'listbox')
+  if (select.getAttribute('aria-label'))
+    menu.setAttribute('aria-label', select.getAttribute('aria-label'))
+  const options = Array.from(select.options)
+  const selectedIdx = select.selectedIndex
+  let active = selectedIdx >= 0 ? selectedIdx : 0
+  options.forEach((opt, i) => {
+    const item = make('button', '', 'select-option')
+    item.type = 'button'
+    item.setAttribute('role', 'option')
+    item.setAttribute('aria-selected', String(i === selectedIdx))
+    item.dataset.index = i
+    item.tabIndex = -1
+    item.disabled = opt.disabled
+    if (i === selectedIdx) item.classList.add('selected')
+    const check = make('span', '', 'select-check')
+    check.append(icon('tick'))
+    item.append(check, make('span', opt.textContent, 'select-option-label'))
+    item.addEventListener('mouseenter', () => setActive(i, false))
+    item.addEventListener('mousemove', () => setActive(i, false))
+    item.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      choose(i)
+    })
+    menu.append(item)
+  })
+  function items() {
+    return Array.from(menu.children)
+  }
+  function setActive(i, focus = true) {
+    const els = items()
+    if (!els.length) return
+    let next = Math.max(0, Math.min(els.length - 1, i))
+    let guard = 0
+    while (els[next].disabled && guard++ < els.length)
+      next = (next + (focusDir < 0 ? -1 : 1) + els.length) % els.length
+    active = next
+    els.forEach((el, j) => el.classList.toggle('active', j === active))
+    if (focus) els[active].focus({ preventScroll: true })
+    els[active].scrollIntoView({ block: 'nearest' })
+  }
+  function choose(i) {
+    const opt = select.options[i]
+    if (!opt || opt.disabled) return
+    select.selectedIndex = i
+    closeSelectMenu(true)
+    select.dispatchEvent(new Event('input', { bubbles: true }))
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      e.stopPropagation()
+      focusDir = e.key === 'ArrowDown' ? 1 : -1
+      setActive(active + focusDir)
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault()
+      focusDir = e.key === 'Home' ? 1 : -1
+      setActive(e.key === 'Home' ? 0 : items().length - 1)
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      closeSelectMenu(true)
+    } else if (e.key === 'Tab') {
+      closeSelectMenu(false)
+    }
+  })
+  const ownerDialog = select.closest('dialog')
+  ;(ownerDialog?.open ? ownerDialog : document.body).append(menu)
+  const rect = reg.trigger.getBoundingClientRect()
+  const maxWidth = Math.max(120, innerWidth - 16)
+  const width = Math.min(Math.max(rect.width, 176), maxWidth)
+  menu.style.width = width + 'px'
+  const height = Math.min(menu.scrollHeight, 300)
+  const spaceBelow = innerHeight - rect.bottom - 8
+  const top =
+    spaceBelow >= Math.min(height, 160) || spaceBelow >= rect.top
+      ? rect.bottom + 4
+      : Math.max(8, rect.top - height - 4)
+  const left = Math.max(8, Math.min(rect.left, innerWidth - width - 8))
+  menu.style.top = Math.max(8, Math.min(top, innerHeight - 40)) + 'px'
+  menu.style.left = left + 'px'
+  reg.trigger.setAttribute('aria-expanded', 'true')
+  reg.trigger.classList.add('open')
+  openSelect = { select, reg, menu }
+  const start =
+    selectedIdx >= 0
+      ? selectedIdx
+      : focusDir < 0
+        ? options.length - 1
+        : 0
+  setActive(start)
+  if (!menu.contains(document.activeElement)) reg.trigger.focus()
+}
+document.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (!openSelect) return
+    if (openSelect.menu.contains(e.target) || openSelect.reg.trigger.contains(e.target))
+      return
+    closeSelectMenu(false)
+  },
+  true,
+)
+window.addEventListener('resize', () => closeSelectMenu(false))
+window.addEventListener(
+  'scroll',
+  (e) => {
+    if (openSelect && !openSelect.menu.contains(e.target)) closeSelectMenu(false)
+  },
+  true,
+)
+new MutationObserver((records) => {
+  let scan = false
+  const sync = new Set()
+  for (const r of records) {
+    if (r.type === 'attributes') {
+      if (r.target.matches?.('select[data-enhanced]')) sync.add(r.target)
+      continue
+    }
+    if (r.target.matches?.('select')) sync.add(r.target)
+    for (const n of r.addedNodes) {
+      if (n.nodeType !== 1) continue
+      if (n.matches?.('select') || n.querySelector?.('select')) scan = true
+    }
+  }
+  if (scan) enhanceSelects(document)
+  for (const s of sync) syncSelect(s)
+}).observe(document.documentElement, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ['disabled'],
+})
+
+// Full-page workspace views replace the content area while preserving the grid.
+let page = null
+let pendingResultAction = null
+function openPage(view) {
+  if (page?.onClose) page.onClose()
+  closeSelectMenu()
+  closeDialogs()
+  if (view.returnFocus === undefined)
+    view.returnFocus = active ? el('commands') : el('open')
+  page = view
+  el('app').classList.add('page-open')
+  el('pageView').hidden = false
+  el('pageTitle').textContent = view.title
+  el('pageIcon').replaceChildren(icon(view.icon || 'grid', 'icon-lg'))
+  el('pageActions').replaceChildren(...(view.actions || []))
+  const content = el('pageContent')
+  content.className = 'page-content' + (view.cls ? ' ' + view.cls : '')
+  content.replaceChildren()
+  view.build?.(content)
+  enhanceSelects(content)
+  syncSelects(content)
+  if (typeof view.focus === 'function') view.focus()
+  else if (view.focus) view.focus.focus()
+  else if (!el('pageView').contains(document.activeElement)) el('pageBack').focus()
+}
+function closePage(restoreFocus = true) {
+  if (!page) return
+  const view = page
+  page = null
+  closeSelectMenu()
+  view.onClose?.()
+  el('pageView').hidden = true
+  el('app').classList.remove('page-open')
+  el('pageContent').replaceChildren()
+  el('pageActions').replaceChildren()
+  el('pageIcon').replaceChildren()
+  if (restoreFocus && view.returnFocus?.isConnected) view.returnFocus.focus()
+}
+function backPage() {
+  if (!page) return
+  if (page.back) page.back()
+  else closePage()
+}
+click('pageBack', () => backPage())
+
+let decoratingChrome = false
+function decorateChrome() {
+  if (decoratingChrome) return
+  const root = el('chrome')
+  if (!root?.firstElementChild) return
+  decoratingChrome = true
+  try {
+    for (const btn of root.querySelectorAll('button')) {
+      if (btn.classList.contains('help')) {
+        if (!btn.querySelector('.icon')) btn.prepend(icon('help'))
+        if (!btn.classList.contains('chrome-icon-btn'))
+          btn.classList.add('chrome-icon-btn', 'icon-only')
+        continue
+      }
+      const label = btn.textContent.trim().toLowerCase()
+      const kind = label.includes('dark')
+        ? 'moon'
+        : label.includes('light')
+          ? 'sun'
+          : 'monitor'
+      let svg = btn.querySelector('.icon')
+      if (!svg) {
+        btn.prepend(icon(kind))
+        if (!btn.classList.contains('chrome-icon-btn'))
+          btn.classList.add('chrome-icon-btn')
+      } else {
+        const use = svg.querySelector('use')
+        if (use && use.getAttribute('href') !== '#i-' + kind)
+          use.setAttribute('href', '#i-' + kind)
+      }
+    }
+  } finally {
+    decoratingChrome = false
+  }
+}
 async function mountChrome() {
   const { instance } = await WebAssembly.instantiate(bytes(chromeBytes), {})
   const w = instance.exports
@@ -37,6 +388,10 @@ async function mountChrome() {
     apply(w.bw_event(h, slot, p, 0, p, 8192)),
   )
   apply(w.bw_mount(h, p, 8192))
+  decorateChrome()
+  new MutationObserver(() => {
+    if (!decoratingChrome) decorateChrome()
+  }).observe(el('chrome'), { childList: true, subtree: true, attributes: true })
 }
 let module,
   worker,
@@ -51,6 +406,7 @@ let module,
   opening = false,
   operation = 'Request'
 let catalog = [],
+  columnCache = new Map(),
   current,
   states = new Map(),
   result,
@@ -58,6 +414,7 @@ let catalog = [],
   tab
 function reset() {
   closeDrawer()
+  closePage(false)
   clearWorkspace()
   pristine = false
   serial++
@@ -70,9 +427,12 @@ function reset() {
   active = false
   detachGrid()
   catalog = []
+  columnCache.clear()
   states.clear()
   current = result = source = tab = null
+  pendingResultAction = null
   closeDialogs()
+  el('modal').classList.remove('large', 'palette')
   for (const id of [
     'file',
     'grid',
@@ -82,20 +442,24 @@ function reset() {
     'status',
     'title',
     'field',
+    'pageContent',
+    'pageActions',
+    'pageIcon',
   ])
     el(id).replaceChildren()
   for (const id of ['record', 'related'])
-    el(id).querySelector('div').replaceChildren()
+    el(id).querySelector('.pane-body').replaceChildren()
   el('recordTitle').textContent = 'Row details'
   el('relatedTitle').textContent = 'Related record'
   el('count').title = el('count').textContent = ''
-  el('search').value = ''
-  el('filter').textContent = 'Filter'
+  setLabel(el('filter'), 'Filter')
+  el('filter').classList.remove('active')
+  el('filter').title = ''
   el('picker').value = el('value').value = ''
   show('activity', false)
   show('app', false)
   show('file', false)
-  show('commands', false)
+  show('commands')
   show('noTables', false)
   el('mobileTitle').textContent = ''
   show('start')
@@ -105,12 +469,12 @@ function fail(message) {
   if (!ready)
     return sheet(
       'This browser could not start the local engine.',
-      button('Retry loading app', () => location.reload()),
+      button('Retry loading app', () => location.reload(), 'refresh'),
     )
   sheet(
     'Viewer stopped',
     make('p', message),
-    button('Choose another file', pick),
+    button('Choose another file', pick, 'folder'),
   )
 }
 function send(payload, done) {
@@ -168,7 +532,7 @@ function send(payload, done) {
       return fail(
         {
           '-1': 'This file is not a readable SQLite 3 snapshot. Encrypted files are unsupported.',
-          '-2': 'This file exceeds the 16 MiB local limit.',
+          '-2': 'This file is larger than the supported local snapshot limit.',
           '-3': 'Open a standalone database backup. Recent changes may be in a separate journal.',
         }[m.error] || 'This snapshot is unsupported or damaged.',
       )
@@ -217,15 +581,18 @@ function load(file, demo = false) {
       show('app')
       show('file')
       show('commands')
-      el('file').textContent = file.name + ' ▾'
+      setLabel(el('file'), file.name)
       el('count').title = file.size.toLocaleString() + ' bytes'
       el('count').textContent = rows.length
       rows.forEach(([name], index) => {
-        const b = button(name, () => select(index))
+        const b = button(name, () => select(index), 'grid', 'object-btn')
         b.dir = 'auto'
         el('objects').append(b)
       })
-      if (rows.length) select(0)
+      if (rows.length)
+        withGraph(() => {
+          if (active && catalog === rows) select(0)
+        })
       else {
         for (const id of ['jump', 'copy', 'explore']) show(id, false)
         show('tools', false)
@@ -234,10 +601,16 @@ function load(file, demo = false) {
         show('ddl', false)
         show('prev', false)
         show('next', false)
-        el('grid').append(
+        const empty = make('div', '', 'empty-state')
+        const art = make('div', '', 'empty-art')
+        art.append(icon('grid', 'icon-xl'))
+        empty.append(
+          art,
+          make('h3', 'No supported tables'),
           make('p', 'No supported tables in this database'),
-          button('Open another file', pick),
+          button('Open another file', pick, 'folder', 'secondary'),
         )
+        el('grid').append(empty)
       }
     })
   if (reuse) openFile()
@@ -291,81 +664,96 @@ function hasSessionWork() {
 function requestClose() {
   if (!active) return reset()
   if (!hasSessionWork()) return reset()
+  const actions = make('div', '', 'sheet-actions')
+  const keep = button(
+    'Keep open',
+    () => {
+      closeDialogs()
+      el('file').focus()
+    },
+    'left',
+    'primary',
+  )
+  actions.append(
+    keep,
+    button(
+      'Close database',
+      () => {
+        closeDialogs()
+        reset()
+      },
+      'trash',
+      'danger-ghost',
+    ),
+  )
   sheet(
     'Close database?',
     make('p', 'Close database and discard this session?'),
-    button('Keep open', () => {
-      closeDialogs()
-      el('file').focus()
-    }),
-    button('Close database', () => {
-      closeDialogs()
-      reset()
-    }),
+    actions,
   )
-  Array.from(el('content').querySelectorAll('button'))
-    .find((b) => b.textContent === 'Keep open')
-    ?.focus()
+  keep.focus()
 }
 function fileMenu() {
-  sheet(
-    'Database',
+  const summary = make('div', '', 'sheet-summary')
+  const iconWrap = make('span', '', 'summary-icon')
+  iconWrap.append(icon('database', 'icon-lg'))
+  summary.append(
+    iconWrap,
     make(
-      'p',
+      'div',
+      '',
+    ),
+  )
+  const text = summary.lastChild
+  text.append(
+    make('strong', el('file').textContent.trim() || 'Database'),
+    make(
+      'span',
       el('count').title +
         ' · ' +
         catalog.length +
-        ' ordinary tables · bsqlite · Read-only',
+        ' ordinary tables · read-only',
     ),
-    button('Open another file', pick),
-    button('Close database', requestClose),
   )
+  const actions = make('div', '', 'sheet-actions')
+  actions.append(
+    button('Open another file', pick, 'folder', 'secondary'),
+    button('Close database', requestClose, 'close', 'danger-ghost'),
+  )
+  sheet('Database', summary, actions)
 }
 click('file', fileMenu)
 function help() {
-  sheet(
-    'Keyboard help',
-    make(
-      'pre',
-      'Ctrl / ⌘ O     Open database\nCtrl / ⌘ K     Commands\nArrow keys     Move between cells\nEnter          Inspect row\nEscape         Go back\n?              Keyboard help',
-    ),
+  const rows = [
+    ['Open database', 'folder', 'Ctrl / ⌘ O'],
+    ['Command palette', 'command', 'Ctrl / ⌘ K'],
+    ['Run query', 'play', 'Ctrl / ⌘ Enter'],
+    ['Filter from a cell', 'filter', '/'],
+    ['Move between cells', 'grid', 'Arrow keys'],
+    ['Inspect row', 'row', 'Enter'],
+    ['Close panel or page', 'left', 'Esc'],
+    ['Keyboard help', 'help', '?'],
+  ]
+  const list = make('div', '', 'help-list')
+  for (const [label, ic, key] of rows) {
+    const row = make('div', '', 'help-row')
+    const icWrap = make('span', '', 'help-icon')
+    icWrap.append(icon(ic))
+    row.append(icWrap, make('span', label, 'help-label'), make('kbd', key))
+    list.append(row)
+  }
+  const note = make('p', '', 'form-note')
+  note.append(
+    icon('database'),
+    document.createTextNode('Everything runs locally in a worker. Files stay read-only and nothing is uploaded.'),
   )
+  sheet('Keyboard help', list, note)
 }
 el('chrome').onclick = (e) => {
   if (e.target.closest('.help')) help()
-  if (e.target.closest('.privacy'))
-    sheet(
-      'Privacy',
-      make(
-        'p',
-        'This experimental build reads a memory copy in a local worker. Use trusted, standalone backups only. An external journal may contain newer changes. Your browser handles any downloads. The host receives normal page requests.',
-      ),
-      ...(active ? [button('Close database', requestClose)] : []),
-    )
 }
-el('search').oninput = () => {
-  for (const b of el('objects').children)
-    b.hidden = !b.textContent
-      .toLowerCase()
-      .includes(el('search').value.toLowerCase())
-  show('noTables', !el('objects').querySelector('button:not([hidden])'))
-}
-click('schema', () =>
-  send({ request: { action: 8 } }, ({ rows, more }) => {
-    const nodes = []
-    for (const [kind, name, owner, sql] of rows)
-      nodes.push(
-        make('label', kind + ' · ' + name),
-        make('pre', sql || 'Unknown'),
-      )
-    sheet(
-      'Indexes, views and triggers',
-      ...(nodes.length ? nodes : [make('p', 'No other objects')]),
-      ...(more ? [make('p', 'Only the first 100 objects are shown.')] : []),
-    )
-  }),
-)
 function select(index) {
+  if (page) closePage(false)
   current = index
   el('mobileTitle').textContent = catalog[index][0]
   if (!states.has(index))
@@ -413,14 +801,25 @@ function switchTab(name) {
   el('title').textContent = tab === 'sql' ? 'Query results' : table
   el('columns').disabled = el('export').disabled = el('filter').disabled = true
   if (!supported && tab !== 'sql') {
-    el('status').textContent = 'Preview supports simple tables only.'
+    el('status').textContent = 'This viewer supports simple tables only.'
     return
   }
   if (tab === 'structure') {
     send({ request: { table, structure: true } }, ({ info, refs }) => {
-      el('grid').append(make('h3', 'Columns'), metaTable(info))
-      if (refs.rows.length)
-        el('grid').append(make('h3', 'Foreign keys'), metaTable(refs))
+      columnCache.set(
+        table,
+        info.rows.map((r) => r[1]).filter((x) => typeof x === 'string'),
+      )
+      const wrap = make('div', '', 'structure-view')
+      const head = make('div', '', 'section-heading')
+      head.append(icon('layout'), make('h3', 'Columns'))
+      wrap.append(head, metaTable(info))
+      if (refs.rows.length) {
+        const fk = make('div', '', 'section-heading')
+        fk.append(icon('link'), make('h3', 'Foreign keys'))
+        wrap.append(fk, metaTable(refs))
+      }
+      el('grid').append(wrap)
     })
   }
   if (tab === 'data') refresh()
@@ -443,6 +842,7 @@ function refresh(request) {
   send({ request: q }, (r) => {
     result = r
     source = q
+    if (q.table && r.cols?.length) columnCache.set(q.table, r.cols.slice())
     if (q.sql)
       historyList = [q.sql, ...historyList.filter((s) => s !== q.sql)].slice(
         0,
@@ -453,9 +853,16 @@ function refresh(request) {
     el('export').disabled = !r.rows.length
     el('columns').disabled = el('filter').disabled = false
     show('clear', !!q.op)
-    el('filter').textContent = q.op
+    setLabel(
+      el('filter'),
+      q.op
+        ? q.field + ' ' + el('op').options[q.op - 1].text + ' ' + q.value
+        : 'Filter',
+    )
+    el('filter').classList.toggle('active', !!q.op)
+    el('filter').title = q.op
       ? q.field + ' ' + el('op').options[q.op - 1].text + ' ' + q.value
-      : 'Filter'
+      : 'Filter rows'
     el('status').textContent =
       (r.rows.length
         ? 'Rows ' + (q.skip + 1) + '–' + (q.skip + r.rows.length)
@@ -471,6 +878,9 @@ function refresh(request) {
     show('next', r.more)
     if (q.sql && narrowScreen.matches && r.rows.length && innerHeight < 650)
       foldEditor(true)
+    const pending = pendingResultAction
+    pendingResultAction = null
+    pending?.()
   })
 }
 function change(options) {
@@ -482,19 +892,23 @@ click('next', () => goPage(result.next))
 click('prev', () => goPage(result.previous))
 click('clear', () => change({ op: 0, field: '', value: '' }))
 click('filter', () => {
+  if (!result) return
   el('field').replaceChildren(...result.cols.map((c) => new Option(c, c)))
   el('field').value = source.field || result.cols[0]
   el('op').selectedIndex = (source.op || 1) - 1
   el('value').value = source.value || ''
   el('op').onchange()
+  enhanceSelects(el('filters'))
+  syncSelects(el('filters'))
   el('filters').showModal()
-  if (el('inputLabel').hidden) el('field').focus()
+  if (el('inputLabel').hidden)
+    selectRegistry.get(el('field'))?.trigger.focus()
   else el('value').focus()
 })
 el('op').onchange = () => {
   show('inputLabel', ![4, 5].includes(el('op').selectedIndex))
   if (el('inputLabel').hidden && document.activeElement === el('value'))
-    el('op').focus()
+    selectRegistry.get(el('op'))?.trigger.focus()
 }
 click('apply', () => {
   el('filters').close()
@@ -581,11 +995,13 @@ function render() {
     const name = cols[index]
     const th = make('th', '')
     th.dataset.column = index
+    th.dataset.name = name
     const dir = source.sort === name ? source.dir : 0
     if (tab === 'data') {
-      const sortButton = button(name + ['', ' ↑', ' ↓'][dir], () =>
-        change({ sort: name, dir: (dir + 1) % 3 }),
-      )
+      const sortButton = make('button', '', 'sort-btn')
+      sortButton.append(make('span', name, 'col-name'))
+      if (dir) sortButton.append(icon(dir === 1 ? 'arrow-up' : 'arrow-down', 'sort-ind'))
+      sortButton.onclick = () => change({ sort: name, dir: (dir + 1) % 3 })
       sortButton.title = 'Sort · Alt+Arrow keys to move column'
       sortButton.setAttribute('aria-keyshortcuts', 'Alt+ArrowLeft Alt+ArrowRight')
       sortButton.onkeydown = (e) => {
@@ -803,34 +1219,58 @@ function render() {
   }
   if (!rows.length) {
     const empty = make('div', '', 'empty-state')
+    const art = make('div', '', 'empty-art')
+    art.append(
+      icon(
+        source.op ? 'search' : source.sql ? 'terminal' : 'grid',
+        'icon-xl',
+      ),
+    )
     empty.append(
+      art,
       make(
-        'p',
+        'h3',
         source.op
           ? 'No matching rows'
           : source.sql
             ? 'Query returned no rows'
             : 'This table has no rows',
       ),
+      make(
+        'p',
+        source.op
+          ? 'Try clearing or adjusting the current filter.'
+          : source.sql
+            ? 'The query ran successfully and returned an empty result.'
+            : 'No records are stored in this table.',
+      ),
     )
     if (source.op)
       empty.append(
-        button('Clear filters', () =>
-          change({ op: 0, field: '', value: '' }),
+        button(
+          'Clear filters',
+          () => change({ op: 0, field: '', value: '' }),
+          'filter-off',
+          'secondary',
         ),
       )
     else if (!source.sql && tab === 'data' && catalog[current]?.[2])
-      empty.append(button('View structure', () => switchTab('structure')))
+      empty.append(
+        button('View structure', () => switchTab('structure'), 'layout', 'secondary'),
+      )
     el('grid').append(empty)
   }
 }
 click('columns', () => {
   const state = states.get(current)
   const layout = state.layout
-  const controls = result.cols.map((name, i) => {
+  const list = make('div', '', 'choice-list')
+  for (const [i, name] of result.cols.entries()) {
     const line = make('div', '', 'choice')
+    const control = make('span', '', 'check-control')
     const box = make('input', '')
     box.type = 'checkbox'
+    box.className = 'choice-input'
     box.checked = !layout.hidden.has(i)
     box.setAttribute('aria-label', 'Show ' + name)
     box.onchange = () => {
@@ -842,20 +1282,28 @@ click('columns', () => {
       else layout.hidden.add(i)
       render()
     }
+    const visual = make('span', '', 'check-box')
+    visual.append(icon('tick'))
+    control.append(box, visual)
     line.append(
-      box,
-      make('span', name),
-      button(layout.pin === i ? 'Unpin' : 'Pin', () => {
-        layout.pin = layout.pin === i ? -1 : i
-        layout.hidden.delete(i)
-        closeDialogs()
-        render()
-      }),
+      control,
+      make('span', name, 'choice-label'),
+      button(
+        layout.pin === i ? 'Unpin' : 'Pin',
+        () => {
+          layout.pin = layout.pin === i ? -1 : i
+          layout.hidden.delete(i)
+          closeDialogs()
+          render()
+        },
+        'pointer',
+        'ghost pin-btn',
+      ),
     )
-    return line
-  })
-  sheet(
-    'Visible columns',
+    list.append(line)
+  }
+  const toolbar = make('div', '', 'sheet-toolbar')
+  toolbar.append(
     button(
       (layout.windowed ?? result.cols.length > 32)
         ? 'Render full page'
@@ -866,17 +1314,24 @@ click('columns', () => {
         closeDialogs()
         render()
       },
+      'layout',
+      'secondary',
     ),
-    ...controls,
-    button('Reset layout', () => {
-      delete state.layout
-      closeDialogs()
-      render()
-    }),
+    button(
+      'Reset layout',
+      () => {
+        delete state.layout
+        closeDialogs()
+        render()
+      },
+      'refresh',
+      'ghost',
+    ),
   )
+  sheet('Visible columns', toolbar, list)
 })
 function fields(dialog, cols, row) {
-  const pane = el(dialog).querySelector('div')
+  const pane = el(dialog).querySelector('.pane-body')
   pane.replaceChildren()
   row.forEach((v, j) => {
     const type =
@@ -885,33 +1340,43 @@ function fields(dialog, cols, row) {
         : { bigint: 'INTEGER', string: 'TEXT', number: 'REAL', object: 'BLOB' }[
             typeof v
           ]
-    pane.append(make('label', cols[j] + ' · ' + type), make('pre', display(v)))
-    enrichValue(pane, v)
+    const field = make('div', '', 'record-field')
+    field.append(
+      make('label', cols[j] + ' · ' + type),
+      make('pre', display(v)),
+    )
+    enrichValue(field, v)
     if (type !== 'NULL')
-      pane.append(
-        button('Copy exact value', async (e) => {
-          if (
-            type === 'TEXT' &&
-            !confirm(
-              'Raw text may contain spreadsheet formulas. Copy the exact text?',
+      field.append(
+        button(
+          'Copy exact value',
+          async (e) => {
+            if (
+              type === 'TEXT' &&
+              !confirm(
+                'Raw text may contain spreadsheet formulas. Copy the exact text?',
+              )
             )
-          )
-            return
-          if (
-            type === 'BLOB' &&
-            !confirm('Binary data copies as base64 text. Copy the exact bytes?')
-          )
-            return
-          const b = e.currentTarget
-          const text = type === 'BLOB' ? blobBase64(v.data) : String(v)
-          try {
-            await navigator.clipboard.writeText(text)
-            b.textContent = 'Copied'
-          } catch {
-            b.textContent = 'Copy blocked · select the text above'
-          }
-        }),
+              return
+            if (
+              type === 'BLOB' &&
+              !confirm('Binary data copies as base64 text. Copy the exact bytes?')
+            )
+              return
+            const b = e.currentTarget
+            const text = type === 'BLOB' ? blobBase64(v.data) : String(v)
+            try {
+              await navigator.clipboard.writeText(text)
+              setLabel(b, 'Copied')
+            } catch {
+              setLabel(b, 'Copy blocked · select the text above')
+            }
+          },
+          'copy',
+          'secondary copy-value',
+        ),
       )
+    pane.append(field)
   })
   el(dialog).showModal()
   return pane
@@ -925,26 +1390,30 @@ function inspect(i) {
     const value = row[result.cols.indexOf(link.field)]
     if (!['bigint', 'string'].includes(typeof value)) continue
     pane.append(
-      button('View related record · ' + link.field + ' → ' + link.table, () => {
-        send(
-          {
-            request: {
-              table: link.table,
-              field: link.target,
-              op: 1,
-              value: String(value),
-              skip: 0,
+      button(
+        'View related record · ' + link.field + ' to ' + link.table,
+        () => {
+          send(
+            {
+              request: {
+                table: link.table,
+                field: link.target,
+                op: 1,
+                value: String(value),
+                skip: 0,
+              },
             },
-          },
-          (r) => {
-            if (!el('record').open) return
-            el('relatedTitle').textContent =
-              (source.table || 'Result') + ' › ' + link.table
-            if (r.rows.length === 1) fields('related', r.cols, r.rows[0])
-            else sheet('Referenced record unavailable')
-          },
-        )
-      }),
+            (r) => {
+              if (!el('record').open) return
+              el('relatedTitle').textContent =
+                (source.table || 'Result') + ' · ' + link.table
+              if (r.rows.length === 1) fields('related', r.cols, r.rows[0])
+              else sheet('Referenced record unavailable')
+            },
+          )
+        },
+        'link',
+      ),
     )
   }
 }
@@ -960,36 +1429,56 @@ click('export', () => {
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     })
   }
-  sheet(
-    'Export ' + (source.table || 'Bookshop join'),
+  const summary = make('div', '', 'sheet-summary')
+  const iconWrap = make('span', '', 'summary-icon')
+  iconWrap.append(icon('export', 'icon-lg'))
+  const text = make('div', '')
+  text.append(
     make(
-      'p',
+      'strong',
       (result.more || source.skip
         ? 'All matching rows'
         : result.rows.length + ' rows') +
-        ' · Current order · ' +
-        result.cols.join(', '),
+        ' · current order',
     ),
+    make('span', result.cols.join(', ')),
+  )
+  summary.append(iconWrap, text)
+  const actions = make('div', '', 'sheet-actions column')
+  actions.append(
+    button('Typed JSON', () => download(1), 'doccode', 'primary'),
+    button('CSV', () => download(2), 'file', 'secondary'),
+    button('Page formats…', pageFormats, 'grid', 'ghost'),
+  )
+  sheet(
+    'Export ' + (source.table || 'Bookshop join'),
+    summary,
     make(
       'p',
       'Export includes hidden columns in schema order. Complete results only. Limit of 5,000 rows and 1 MiB. Typed JSON tags integers, REALs, text, BLOBs (base64) and NULL explicitly; CSV shows BLOBs as base64: prefixes.',
+      'form-note',
     ),
     make(
       'p',
       'CSV uses blank fields for NULL and quoted empty strings. Protective prefixes change some text, including non-ASCII starts. Spreadsheet behavior varies. Use typed JSON for exact values.',
+      'form-note',
     ),
-    button('Typed JSON', () => download(1)),
-    button('CSV', () => download(2)),
-    button('Page formats…', pageFormats),
+    actions,
   )
 })
 window.onkeydown = (e) => {
   if (document.querySelector('dialog[open]')) return
   const key = e.key.toLowerCase()
+  if (page && e.key === 'Escape') {
+    e.preventDefault()
+    backPage()
+    return
+  }
   if (e.key === '/' && e.target.matches('td') && tab === 'data') {
     e.preventDefault()
     el('filter').click()
     el('op').selectedIndex = 6
+    syncSelects(el('filters'))
     el('op').onchange()
     el('value').focus()
     return
@@ -1020,7 +1509,7 @@ async function compileEngine() {
 async function boot() {
   try {
     const pending = setTimeout(() => {
-      el('open').textContent = 'Starting the local viewer…'
+      setLabel(el('open'), 'Starting the local viewer…')
     }, 300)
     const [compiled] = await Promise.all([compileEngine(), mountChrome()])
     module = compiled
@@ -1029,14 +1518,16 @@ async function boot() {
       clearTimeout(pending)
       pristine = true
       ready = true
-      el('open').textContent = 'Open database'
+      setLabel(el('open'), 'Open database')
       el('open').disabled = el('demo').disabled = false
     })
   } catch {
     sheet(
       'This browser could not start the local engine.',
-      button('Retry loading app', () => location.reload()),
+      button('Retry loading app', () => location.reload(), 'refresh'),
     )
   }
 }
+enhanceSelects(document)
+syncSelects(document)
 boot()

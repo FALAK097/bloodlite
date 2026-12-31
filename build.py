@@ -90,3 +90,4 @@ for file in assets.iterdir():
     if file.name not in html:
         file.unlink()
 shutil.copy("icon.svg", out)
+shutil.copy("icons.svg", out)

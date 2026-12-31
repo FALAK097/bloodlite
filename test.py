@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(
         executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"), args=["--no-sandbox"]
     )
-    page = browser.new_page()
+    page = browser.new_page(viewport={"width": 1440, "height": 900})
     page.set_default_timeout(3500)
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -29,18 +29,38 @@ with sync_playwright() as pw:
     page.goto(url)
     page.wait_for_selector("#demo:enabled")
     assert len(page.workers) == 1
+    # New layout: no preview badge, sidebar search, rail or mobile search button.
+    assert "Preview" not in page.inner_text("header")
+    assert "local only" in page.inner_text("#start")
+    assert "16 MiB" not in page.inner_text("body")
+    assert page.locator("#search").count() == 0
+    assert page.locator("#mobileFind").count() == 0
+    assert page.locator(".rail").count() == 0
+    assert page.locator("header .brand .icon, header .brand svg").count() >= 1
     probe = page.workers[0]
     requests.clear()
     page.context.set_offline(True)
     click = page.click
     click("#demo")
     assert page.workers == [probe]
+    page.wait_for_selector('#file:has-text("Bookshop.db")')
     click("#objects >> text=orders")
     click("#filter")
+    # Custom dropdowns replace native OS controls while keeping native selects synced.
+    assert page.locator("#filters .select-trigger").count() == 2
+    click('.select-wrap[data-for="op"] .select-trigger')
+    page.wait_for_selector(".select-menu")
+    assert page.locator(".select-option").count() == 8
+    assert page.locator("#filters .select-option.selected").count() == 1
+    page.keyboard.press("Escape")
+    assert page.locator(".select-menu").count() == 0
+    assert page.locator("#filters").evaluate("d => d.open")
     page.fill("#value", "1042")
     click("#apply")
     page.wait_for_selector("tbody tr:only-child")
     page.dblclick('td:text-is("17")')
+    assert page.locator("#record .close use").count() == 1
+    assert page.locator("#record .close").inner_text() == ""
     click("text=View related record")
     page.wait_for_selector("#related >> text=Mira Shah")
     for _ in range(2):
@@ -57,6 +77,7 @@ with sync_playwright() as pw:
     assert json.loads(download.value.path().read_bytes())["rows"][0][2] == {
         "integer": "3749"
     }
+    # Close confirmation: session work requires an explicit second click.
     click("#file")
     click("text=Close database")
     if page.locator('#content button:text-is("Close database")').count():
@@ -73,11 +94,39 @@ with sync_playwright() as pw:
     print(browser.version, "offline flow passed")
     click("#columns")
     page.locator(".choice input").last.uncheck()
+    assert page.locator(".check-box .icon").count() >= 2
     page.keyboard.press("Escape")
     assert page.locator("thead th").count() == 2
-    click("#schema")
-    page.wait_for_selector("#content >> text=orders_by_customer")
+    # Command palette reaches every action; full-page views preserve grid state.
+    page.keyboard.press("Control+k")
+    page.wait_for_selector(".palette-input")
+    assert "Search tables, commands and actions" in page.get_attribute(
+        ".palette-input", "placeholder"
+    )
+    groups_text = page.inner_text(".palette-groups").lower()
+    for group in ("actions", "tables", "tools", "queries"):
+        assert group in groups_text
+    page.fill(".palette-input", "other objects")
+    assert page.locator(".palette-item.active").count() == 1
+    assert "Other objects" in page.inner_text(".palette-item.active")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#pageView .object-card")
+    assert "orders_by_customer" in page.inner_text("#pageView")
+    assert page.locator("#pageView .badge").first.inner_text().lower() == "index"
+    assert page.locator("#pageView").is_visible()
     page.keyboard.press("Escape")
+    assert page.locator("#pageView").is_hidden()
+    assert page.locator("#grid tbody tr").count() > 0
+    assert page.locator("thead th").count() == 2
+    # Schema map opens as a full page through the palette search.
+    click("#commands")
+    page.wait_for_selector(".palette-input")
+    page.fill(".palette-input", "schema map")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#pageView .entity")
+    assert "customer_id" in page.inner_text("#pageView .board")
+    page.keyboard.press("Escape")
+    assert page.locator("#pageView").is_hidden()
     click("#file")
     click("text=Close database")
     assert "Mira Shah" not in page.content()
@@ -86,9 +135,20 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width": 375, "height": 812})
     click("#chrome button:first-child")
     assert page.locator("#chrome .dark").count() == 1
+    assert page.locator("#chrome .help .icon").count() == 1
     click("#demo")
     page.wait_for_selector("tbody tr")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    # Compact command trigger, drawer navigation and no native search input.
+    assert page.locator("#commands").is_visible()
+    click("#browse")
+    assert page.locator("#drawer").is_visible()
+    assert page.locator("#drawer #search").count() == 0
+    page.keyboard.press("Escape")
+    click("#commands")
+    page.wait_for_selector(".palette-input")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.keyboard.press("Escape")
     click("#file")
     click("text=Close database")
     page.set_input_files(

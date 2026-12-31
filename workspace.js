@@ -10,6 +10,11 @@ let fileInfo,
 const quoteId = (s) => '"' + s.replaceAll('"', '""') + '"'
 const literal = (s) => "'" + s.replaceAll("'", "''") + "'"
 const selectedTable = () => catalog[current]?.[0]
+function field(labelText, control) {
+  const label = make('label', '', 'field')
+  label.append(make('span', labelText, 'field-label'), control)
+  return label
+}
 function clearWorkspace() {
   task++
   comparison?.terminate()
@@ -21,7 +26,8 @@ function clearWorkspace() {
   el('query').value = ''
   highlight()
   el('drafts').replaceChildren()
-  el('modal').classList.remove('large')
+  syncSelects(el('drafts'))
+  el('modal').classList.remove('large', 'palette')
   el('modal').onclose = null
 }
 function goPage(skip) {
@@ -36,15 +42,23 @@ click('jump', () => {
   n.min = '1'
   n.max = tab === 'sql' ? '10000' : '5000001'
   n.value = source.skip + 1
+  n.inputMode = 'numeric'
+  const field = make('label', '', 'field')
+  field.append(make('span', 'Row number', 'field-label'), n)
   sheet(
-    'Jump to result',
-    make('p', 'Enter the first row number to display.'),
-    n,
-    button('Go', () => {
-      if (!n.value || !n.reportValidity()) return
-      closeDialogs()
-      goPage(Number(n.value) - 1)
-    }),
+    'Jump to row',
+    make('p', 'Enter the first row number to display.', 'form-note'),
+    field,
+    button(
+      'Go',
+      (e) => {
+        if (!n.value || !n.reportValidity()) return
+        closeDialogs()
+        goPage(Number(n.value) - 1)
+      },
+      'pointer',
+      'primary',
+    ),
   )
   n.focus()
   n.select()
@@ -60,6 +74,7 @@ function setupEditor() {
     ...drafts.map((_, i) => new Option('Query ' + (i + 1), i)),
   )
   el('drafts').value = String(draft)
+  syncSelects(el('editor'))
   el('query').value = drafts[draft]
   highlight()
 }
@@ -135,36 +150,65 @@ function runEditor() {
 
   refresh({ action: 12, sql, skip: 0 })
 }
-click('history', () =>
+click('history', () => {
+  const list = make('div', '', 'query-list')
+  if (!historyList.length) {
+    const empty = make('div', '', 'inline-empty')
+    empty.append(icon('history', 'icon-lg'), make('p', 'No successful queries yet.'))
+    list.append(empty)
+  } else {
+    for (const sql of historyList)
+      list.append(
+        button(
+          sql,
+          () => {
+            drafts[draft] = sql
+            closeDialogs()
+            switchTab('sql')
+          },
+          'history',
+          'query-item',
+        ),
+      )
+  }
+  const toolbar = make('div', '', 'sheet-toolbar')
+  toolbar.append(
+    button(
+      'Clear history',
+      () => {
+        historyList = []
+        closeDialogs()
+      },
+      'trash',
+      'ghost',
+    ),
+  )
+  toolbar.firstChild.disabled = !historyList.length
   sheet(
     'Recent queries',
-    make('p', 'Last 20 successful queries. Choose to restore in this tab.'),
-    button('Clear history', () => {
-      historyList = []
-      closeDialogs()
-    }),
-    ...historyList.map((sql) =>
-      button(sql, () => {
-        drafts[draft] = sql
-        closeDialogs()
-        switchTab('sql')
-      }),
-    ),
-  ),
-)
-click('syntax', () =>
-  sheet(
-    'Supported SQL',
     make(
       'p',
-      'One SELECT from simple tables. Use AS for aliases. INNER and LEFT JOIN with ON, WHERE, IN, LIKE, GROUP BY, HAVING, ORDER BY, LIMIT and OFFSET are supported. Up to 10,000 results, 100 per page.',
+      'Last 20 successful queries. Choose one to restore in this tab.',
+      'form-note',
     ),
-    make(
-      'p',
-      'Functions include count, avg, sum, min, max, lower, upper, length, coalesce, json_extract and row_number() over (order by …). One non-recursive WITH clause and IN (SELECT …) are supported. No comments, writes or PRAGMA. Cancellation closes the snapshot.',
-    ),
-  ),
-)
+    toolbar,
+    list,
+  )
+})
+click('syntax', () => {
+  const list = make('div', '', 'help-list')
+  for (const [ic, text] of [
+    ['database', 'One SELECT from simple tables. Use AS for aliases. INNER and LEFT JOIN with ON, WHERE, IN, LIKE, GROUP BY, HAVING, ORDER BY, LIMIT and OFFSET are supported. Up to 10,000 results, 100 per page.'],
+    ['code', 'Functions include count, avg, sum, min, max, lower, upper, length, coalesce, json_extract and row_number() over (order by …). One non-recursive WITH clause and IN (SELECT …) are supported. No comments, writes or PRAGMA. Cancellation closes the snapshot.'],
+  ]) {
+    const row = make('div', '', 'help-row wrap')
+    const icWrap = make('span', '', 'help-icon')
+    icWrap.append(icon(ic))
+    row.append(icWrap, make('span', text, 'help-label'))
+    list.append(row)
+  }
+  sheet('Supported SQL', list)
+})
 function withGraph(fn) {
   if (!active) return
   if (graph) return fn(graph)
@@ -185,21 +229,29 @@ click('insert', () =>
       t.skipped ? [] : [t.name, ...t.cols.map((c) => c[0])],
     )
     const list = menu([...new Set(entries)], 'Identifier')
+    const field = make('label', '', 'field')
+    field.append(make('span', 'Name', 'field-label'), list)
     sheet(
       'Insert identifier',
-      list,
-      button('Insert', () => {
-        const e = el('query')
-        closeDialogs()
-        e.setRangeText(
-          quoteId(list.value),
-          e.selectionStart,
-          e.selectionEnd,
-          'end',
-        )
-        e.oninput()
-        e.focus()
-      }),
+      make('p', 'Insert a quoted table or column name at the cursor.', 'form-note'),
+      field,
+      button(
+        'Insert',
+        () => {
+          const e = el('query')
+          closeDialogs()
+          e.setRangeText(
+            quoteId(list.value),
+            e.selectionStart,
+            e.selectionEnd,
+            'end',
+          )
+          e.oninput()
+          e.focus()
+        },
+        'insert',
+        'primary',
+      ),
     )
   }),
 )
@@ -211,7 +263,7 @@ click('builder', () =>
         available.map((t) => t.name),
         'Table',
       ),
-      rows = make('div', ''),
+      rows = make('div', '', 'condition-rows'),
       join = menu(['AND', 'OR'], 'Combine conditions')
     const sort = menu([], 'Sort column'),
       dir = menu(['ASC', 'DESC'], 'Direction')
@@ -221,7 +273,7 @@ click('builder', () =>
       const cols = available
         .find((t) => t.name === table.value)
         .cols.map((c) => c[0])
-      const field = menu(cols, 'Column'),
+      const colSelect = menu(cols, 'Column'),
         op = menu(
           [
             '=',
@@ -239,19 +291,28 @@ click('builder', () =>
         value = make('input', '')
       value.placeholder = 'Value'
       value.maxLength = 256
-      const line = make('div', '', 'row')
-      const item = { field, op, value }
+      value.setAttribute('aria-label', 'Condition value')
+      const line = make('div', '', 'row condition-row')
+      const item = { field: colSelect, op, value }
       filters.push(item)
       line.append(
-        field,
+        colSelect,
         op,
         value,
-        button('Remove', () => {
-          line.remove()
-          filters = filters.filter((x) => x !== item)
-        }),
+        button(
+          'Remove',
+          () => {
+            line.remove()
+            filters = filters.filter((x) => x !== item)
+          },
+          'trash',
+          'ghost remove-cond',
+        ),
       )
       rows.append(line)
+      enhanceSelects(line)
+      syncSelects(line)
+      value.focus()
     }
     function resetForm() {
       filters = []
@@ -262,368 +323,686 @@ click('builder', () =>
           .find((t) => t.name === table.value)
           .cols.map((c) => new Option(c[0], c[0])),
       )
+      syncSelects(sort)
     }
     if (available.some((t) => t.name === selectedTable()))
       table.value = selectedTable()
     table.onchange = resetForm
     resetForm()
-    sheet(
-      'Build SELECT',
-      table,
-      make('label', 'Combine filters'),
-      join,
-      rows,
-      button('+ Condition', add),
-      make('label', 'Order results'),
-      sort,
-      dir,
-      button('Open in SQL', () => {
-        let sql = 'SELECT * FROM ' + quoteId(table.value)
-        if (filters.length)
-          sql +=
-            '\nWHERE ' +
-            filters
-              .map(({ field, op, value }) => {
-                const f = quoteId(field.value),
-                  v = literal(value.value)
-                if (op.value === 'contains')
-                  return 'INSTR(' + f + ', ' + v + ') > 0'
-                return (
-                  f +
-                  ' ' +
-                  op.value +
-                  (op.value.startsWith('IS') ? '' : ' ' + v)
-                )
-              })
-              .join(' ' + join.value + ' ')
-        if (sort.value)
-          sql += '\nORDER BY ' + quoteId(sort.value) + ' ' + dir.value
-        newDraft(sql + ';')
-      }),
+    const top = make('div', '', 'form-grid')
+    top.append(field('Table', table), field('Combine conditions', join))
+    const conditionsHead = make('div', '', 'section-row')
+    conditionsHead.append(
+      make('span', 'Conditions', 'field-label'),
+      button('Add condition', add, 'plus', 'secondary'),
     )
+    const order = make('div', '', 'form-grid')
+    order.append(field('Sort by', sort), field('Direction', dir))
+    const actions = make('div', '', 'sheet-actions')
+    actions.append(
+      button(
+        'Open in SQL',
+        () => {
+          let sql = 'SELECT * FROM ' + quoteId(table.value)
+          if (filters.length)
+            sql +=
+              '\nWHERE ' +
+              filters
+                .map(({ field: f, op, value }) => {
+                  const name = quoteId(f.value),
+                    v = literal(value.value)
+                  if (op.value === 'contains')
+                    return 'INSTR(' + name + ', ' + v + ') > 0'
+                  return (
+                    name +
+                    ' ' +
+                    op.value +
+                    (op.value.startsWith('IS') ? '' : ' ' + v)
+                  )
+                })
+                .join(' ' + join.value + ' ')
+          if (sort.value)
+            sql += '\nORDER BY ' + quoteId(sort.value) + ' ' + dir.value
+          newDraft(sql + ';')
+        },
+        'run',
+        'primary',
+      ),
+    )
+    sheet('Build query', top, conditionsHead, rows, order, actions)
     el('modal').classList.add('large')
   }),
 )
 el('modal').addEventListener('close', () => {
   if (!el('modal').open) {
     task++
-    el('modal').classList.remove('large')
+    closeSelectMenu()
+    el('modal').classList.remove('large', 'palette')
   }
 })
-click('info', () => {
+
+function openInfoPage() {
   if (!fileInfo) return
   const { size, pages, pageSize, encoding } = fileInfo
-  sheet(
-    'Database info',
-    make('p', size.toLocaleString() + ' bytes · ' + catalog.length + ' tables'),
-    make(
-      'p',
-      pages.toLocaleString() +
-        ' header pages · ' +
-        pageSize +
-        ' bytes per page · ' +
-        (encoding === 1 ? 'UTF-8' : 'Encoding ' + encoding),
-    ),
-    make(
-      'p',
-      'Blood bsqlite · read-only memory image · 16 MiB file limit · 128 MiB WASM ceiling',
-    ),
-    make(
-      'p',
-      'Local worker · four cached pages · no saved query history after close.',
-    ),
-    button('Schema map', () => el('map').click()),
-    button('Compare snapshot…', compareFile),
-  )
-})
-click('map', () =>
-  withGraph((tables) => {
-    const board = make('div', '', 'board')
-    const search = make('input', '')
-    search.placeholder = 'Find a table or column'
-    const cards = new Map()
-    function focus(name) {
-      search.value = ''
-      search.oninput()
-      const card = cards.get(name)
-      if (card) {
-        card.scrollIntoView({ block: 'nearest' })
-        card.querySelector('button').focus()
-      }
-    }
-    tables.forEach(({ name, cols = [], refs = [], partial, skipped }, i) => {
-      const card = make('section', '', 'entity')
-      cards.set(name, card)
-      card.append(
-        button(name, () => {
-          closeDialogs()
-          select(i)
-        }),
-      )
-      if (skipped || partial)
-        card.append(
-          make('p', skipped ? 'Metadata unavailable' : 'Partial metadata'),
-        )
-      for (const [column, type, pk] of cols)
-        card.append(
-          make('div', (pk ? '◆ ' : '') + column + '  ' + (type || '')),
-        )
-      for (const [to, from, target] of refs)
-        card.append(
-          button(from + ' → ' + to + '.' + (target || 'PK'), () => focus(to)),
-        )
-      board.append(card)
-    })
-    search.oninput = () => {
-      for (const card of cards.values())
-        card.hidden = !card.textContent
-          .toLowerCase()
-          .includes(search.value.toLowerCase())
-    }
-    sheet(
-      'Schema map',
-      make(
-        'p',
-        '◆ Primary key · Follow an arrow to its referenced table, or choose a table to browse.',
+  const view = {
+    kind: 'info',
+    title: 'Database info',
+    icon: 'dbsettings',
+    actions: [
+      button(
+        'Compare snapshot…',
+        () => openCompare(() => openInfoPage()),
+        'sync',
+        'secondary',
       ),
-      search,
-      board,
-    )
-    el('modal').classList.add('large')
-  }),
-)
-click('find', () => {
-  if (!active) return
-  const input = make('input', ''),
-    results = make('div', '', 'matches'),
-    status = make('p', 'Search text and numbers in ordinary tables.')
-  input.placeholder = 'Search across tables'
-  input.maxLength = 100
-  input.autocomplete = 'off'
-  const stop = button('Stop', () => {
-    task++
-    status.textContent = 'Stopped · partial results'
-    stop.hidden = true
-  })
-  stop.hidden = true
-  function run() {
-    const text = input.value.toLowerCase(),
-      ticket = ++task
-    results.replaceChildren()
-    if (!text) {
-      status.textContent = 'Enter a search term'
-      return
-    }
-    let index = 0,
-      skip = 0,
-      checked = 0,
-      omitted = 0,
-      found = 0,
-      perTable = 0
-    stop.hidden = false
-    function step() {
-      if (ticket !== task || !el('modal').open) return
-      while (index < catalog.length && !catalog[index][2]) {
-        index++
-        omitted++
+      button(
+        'Schema map',
+        () => openMap(() => openInfoPage()),
+        'map',
+        'ghost page-extra',
+      ),
+    ],
+    build(content) {
+      const stats = make('div', '', 'stat-grid')
+      for (const [label, value, ic] of [
+        ['File size', size.toLocaleString() + ' bytes', 'file'],
+        ['Tables', catalog.length.toLocaleString(), 'grid'],
+        ['Header pages', pages.toLocaleString(), 'database'],
+        ['Page size', pageSize + ' bytes', 'layout'],
+        [
+          'Encoding',
+          encoding === 1 ? 'UTF-8' : 'Encoding ' + encoding,
+          'code',
+        ],
+      ]) {
+        const card = make('div', '', 'stat-card')
+        const icWrap = make('span', '', 'stat-icon')
+        icWrap.append(icon(ic))
+        const text = make('div', '')
+        text.append(make('span', label, 'stat-label'), make('strong', value))
+        card.append(icWrap, text)
+        stats.append(card)
       }
-      if (index === catalog.length || found >= 100 || checked >= 50000) {
-        status.textContent =
-          (index < catalog.length || omitted || found >= 100
-            ? 'Partial'
-            : 'Complete') +
-          ' · ' +
-          found +
-          ' matches · ' +
-          checked +
-          ' rows checked · ' +
-          omitted +
-          ' tables skipped or capped'
-        stop.hidden = true
-        return
-      }
-      const name = catalog[index][0]
-      status.textContent =
-        'Searching ' +
-        name +
-        ' · ' +
-        checked +
-        ' rows checked · ' +
-        found +
-        ' matches'
-      send({ request: { action: 14, table: name, skip, text } }, (r) => {
-        if (ticket !== task || !el('modal').open) return
-        if (r.skipped) omitted++
-        checked += r.count || 0
-        for (const [offset, col, value] of r.hits || []) {
-          if (found >= 100 || perTable >= 10) break
-          perTable++
-          found++
-          const table = index
-          results.append(
-            button(
-              name + ' · ' + col + ' · row ' + (offset + 1) + ' — ' + value,
-              () => {
-                task++
-                closeDialogs()
-                states.set(table, { table: name, skip: offset })
-                select(table)
-              },
-            ),
-          )
-        }
-        if (r.more && perTable < 10) skip += 100
-        else {
-          if (perTable >= 10) omitted++
-          index++
-          skip = perTable = 0
-        }
-        step()
-      })
-    }
-    step()
-  }
-  input.onkeydown = (e) => {
-    if (e.key === 'Enter') run()
-  }
-  input.oninput = () => {
-    task++
-    stop.hidden = true
-    results.replaceChildren()
-    status.textContent = 'Press Enter to search'
-  }
-  sheet(
-    'Search all tables',
-    input,
-    button('Search', run),
-    stop,
-    status,
-    results,
-  )
-  input.focus()
-})
-function compareFile() {
-  const picker = make('input', '')
-  picker.type = 'file'
-  picker.onchange = () => {
-    const file = picker.files[0]
-    picker.value = ''
-    if (!file) return
-    const url = URL.createObjectURL(
-      new Blob([workerSource], { type: 'text/javascript' }),
-    )
-    const other = (comparison = new Worker(url))
-    URL.revokeObjectURL(url)
-    const token = crypto.randomUUID()
-    let finished = false
-    const dispose = () => {
-      other.terminate()
-      if (comparison === other) comparison = null
-      finished = true
-      clearTimeout(timeout)
-    }
-    const failCompare = () => {
-      if (finished) return
-      dispose()
-      if (el('modal').open)
-        sheet(
-          'Comparison unavailable',
-          make('p', 'Choose another supported standalone file, up to 16 MiB.'),
-        )
-    }
-    let timeout = setTimeout(failCompare, 5000)
-    picker.disabled = true
-    el('modal').addEventListener('close', dispose, { once: true })
-    other.onerror = failCompare
-    other.onmessage = ({ data: m }) => {
-      if (finished || other !== comparison || m.sid !== token) return
-      if (m.error) return failCompare()
-      if (m.id === 1)
-        return other.postMessage({ id: 2, sid: token, v: 1, file })
-      clearTimeout(timeout)
-      const left = new Map(catalog.map(([k, v]) => [k, v])),
-        right = new Map(m.result.rows.map(([k, v]) => [k, v]))
-      const entries = []
-      for (const name of new Set([...left.keys(), ...right.keys()])) {
-        if (left.get(name) === right.get(name)) continue
-        const diff = make('details', '')
-        diff.append(
-          make(
-            'summary',
-            (!left.has(name)
-              ? 'Added'
-              : !right.has(name)
-                ? 'Removed'
-                : 'Changed') +
-              ' · ' +
-              name,
-          ),
-          make('pre', left.get(name) || '—'),
-          make('pre', right.get(name) || '—'),
-        )
-        entries.push(diff)
-      }
-      const eligible = catalog
-        .filter(([k, v, ok]) => ok && right.get(k) === v)
-        .map((r) => r[0])
-      const fields = []
-      if (eligible.length) {
-        const table = menu(eligible, 'Compare table records')
-        fields.push(
-          table,
-          button('Compare rows', () => {
-            const name = table.value
-            const note = make('p', 'Comparing…')
-            sheet('Compare rows', note)
-            timeout = setTimeout(failCompare, 5000)
-            other.onmessage = ({ data: m }) => {
-              if (finished || m.sid !== token || m.id !== 3) return
-              if (m.error) return failCompare()
-              dispose()
-              if (m.result.unavailable) {
-                note.textContent = m.result.unavailable
-                return
-              }
-              send({ request: { action: 15, table: name } }, (currentPage) => {
-                if (!note.isConnected) return
-                if (currentPage.unavailable) {
-                  note.textContent = currentPage.unavailable
-                  return
-                }
-                diffRows(note, currentPage, m.result)
-              })
-            }
-            other.postMessage({
-              id: 3,
-              sid: token,
-              v: 1,
-              request: { action: 15, table: name },
-            })
-          }),
-        )
-      }
-      sheet(
-        'Compare table definitions',
+      const note = make('div', '', 'info-note')
+      const noteHead = make('div', '', 'section-heading')
+      noteHead.append(icon('database'), make('h3', 'Local snapshot'))
+      note.append(
+        noteHead,
         make(
           'p',
-          entries.length +
-            ' differences · current snapshot first, selected snapshot second. Record comparison requires identical DDL, one primary key and at most 100 rows per table.',
+          'Blood bsqlite · read-only memory image · 128 MiB WASM ceiling',
         ),
-        ...fields,
-        ...entries,
+        make(
+          'p',
+          'Local worker · four cached pages · no saved query history after close.',
+        ),
+        make(
+          'p',
+          'Files stay on this device. Nothing is uploaded and no data is stored in the browser.',
+        ),
       )
-      el('modal').classList.add('large')
-    }
-    other.postMessage({ id: 1, v: 1, sid: token, module })
+      content.append(stats, note)
+    },
   }
-  sheet(
-    'Compare snapshot',
-    make(
-      'p',
-      'Compare ordinary table definitions without closing this database.',
+  openPage(view)
+}
+click('info', openInfoPage)
+
+function openMap(back) {
+  const view = {
+    kind: 'map',
+    title: 'Schema map',
+    icon: 'map',
+    back,
+    actions: [
+      button(
+        'Other objects',
+        () => openOther(() => openMap(back)),
+        'doccode',
+        'secondary',
+      ),
+    ],
+    build(content) {
+      const loading = make('div', '', 'page-loading')
+      loading.append(icon('refresh', 'icon-lg spin'), make('p', 'Loading schema…'))
+      content.append(loading)
+    },
+  }
+  openPage(view)
+  withGraph((tables) => {
+    if (page !== view) return
+    renderMap(view, tables, back)
+  })
+}
+function renderMap(view, tables, back) {
+  const content = el('pageContent')
+  const header = make('div', '', 'page-tools')
+  const searchWrap = make('div', '', 'search-field')
+  searchWrap.append(icon('search'))
+  const search = make('input', '', 'search-input')
+  search.placeholder = 'Find a table or column'
+  search.autocomplete = 'off'
+  search.spellcheck = false
+  search.setAttribute('aria-label', 'Find a table or column')
+  searchWrap.append(search)
+  const legend = make('span', '', 'page-note')
+  legend.append(
+    icon('info'),
+    document.createTextNode(
+      'PK marks a primary key · Select a foreign key to jump to its table',
     ),
-    picker,
   )
+  header.append(searchWrap, legend)
+  const board = make('div', '', 'board')
+  const cards = new Map()
+  function focus(name) {
+    search.value = ''
+    search.oninput()
+    const card = cards.get(name)
+    if (card) {
+      card.scrollIntoView({ block: 'nearest' })
+      card.querySelector('.entity-name')?.focus()
+    }
+  }
+  tables.forEach(({ name, cols = [], refs = [], partial, skipped }) => {
+    const card = make('section', '', 'entity')
+    cards.set(name, card)
+    const head = make('button', '', 'entity-name')
+    head.type = 'button'
+    head.append(icon('grid'), make('span', name))
+    head.onclick = () => {
+      closePage(false)
+      const index = catalog.findIndex(([table]) => table === name)
+      if (index >= 0) select(index)
+    }
+    card.append(head)
+    if (skipped || partial) {
+      const badge = make('span', skipped ? 'Metadata unavailable' : 'Partial metadata', 'badge muted')
+      card.append(badge)
+    }
+    for (const [column, type, pk] of cols) {
+      const row = make('div', '', 'entity-col' + (pk ? ' is-pk' : ''))
+      const badge = make('span', pk ? 'PK' : '', 'pk-badge')
+      row.append(
+        badge,
+        make('span', column, 'col-name'),
+        make('span', type || '', 'col-type'),
+      )
+      card.append(row)
+    }
+    for (const [to, from, target] of refs) {
+      const ref = make('button', '', 'entity-ref')
+      ref.type = 'button'
+      ref.setAttribute(
+        'aria-label',
+        from + ' references ' + to + '.' + (target || 'PK'),
+      )
+      ref.append(
+        icon('link'),
+        make('span', from, 'ref-from'),
+        icon('right', 'ref-arrow'),
+        make('span', to + '.' + (target || 'PK'), 'ref-to'),
+      )
+      ref.onclick = () => focus(to)
+      card.append(ref)
+    }
+    board.append(card)
+  })
+  const empty = make('div', '', 'empty-state')
+  const art = make('div', '', 'empty-art')
+  art.append(icon('search', 'icon-xl'))
+  empty.append(
+    art,
+    make('h3', 'No matching tables'),
+    make('p', 'Try a different table or column name.'),
+  )
+  empty.hidden = true
+  search.oninput = () => {
+    const term = search.value.toLowerCase()
+    let shown = 0
+    for (const card of cards.values()) {
+      card.hidden = !!term && !card.textContent.toLowerCase().includes(term)
+      if (!card.hidden) shown++
+    }
+    empty.hidden = shown > 0
+  }
+  search.onkeydown = (e) => {
+    if (e.key === 'Escape' && search.value) {
+      e.preventDefault()
+      e.stopPropagation()
+      search.value = ''
+      search.oninput()
+    }
+  }
+  content.replaceChildren(header, board, empty)
+  if (!tables.length) {
+    board.hidden = true
+    empty.hidden = false
+    empty.querySelector('h3').textContent = 'No table metadata available'
+    empty.querySelector('p').textContent =
+      'This snapshot has no readable tables to map.'
+  }
+}
+click('map', () => openMap())
+
+function openOther(back) {
+  const view = {
+    kind: 'other',
+    title: 'Other objects',
+    icon: 'doccode',
+    back,
+    actions: [
+      button(
+        'Schema map',
+        () => openMap(() => openOther(back)),
+        'map',
+        'secondary',
+      ),
+    ],
+    build(content) {
+      const loading = make('div', '', 'page-loading')
+      loading.append(icon('refresh', 'icon-lg spin'), make('p', 'Loading objects…'))
+      content.append(loading)
+    },
+  }
+  openPage(view)
+  send({ request: { action: 8 } }, ({ rows, more }) => {
+    if (page !== view) return
+    const content = el('pageContent')
+    if (!rows.length) {
+      const empty = make('div', '', 'empty-state')
+      const art = make('div', '', 'empty-art')
+      art.append(icon('view', 'icon-xl'))
+      empty.append(
+        art,
+        make('h3', 'No other objects'),
+        make('p', 'This database has no indexes, views or triggers.'),
+      )
+      content.replaceChildren(empty)
+      return
+    }
+    const list = make('div', '', 'object-list')
+    for (const [kind, name, owner, sql] of rows) {
+      const card = make('article', '', 'object-card')
+      const head = make('div', '', 'object-head')
+      const kindText = String(kind)
+      const badge = make('span', kindText, 'badge kind-' + kindText.toLowerCase())
+      const title = make('strong', name, 'object-name')
+      const ownerText = make('span', owner ? 'on ' + owner : '', 'object-owner')
+      head.append(badge, title, ownerText)
+      const code = make('pre', '', 'object-sql')
+      code.append(make('code', sql || 'Unknown'))
+      card.append(head, code)
+      list.append(card)
+    }
+    content.replaceChildren(
+      make(
+        'p',
+        rows.length +
+          ' object' +
+          (rows.length === 1 ? '' : 's') +
+          ' · indexes, views and triggers' +
+          (more ? ' · only the first 100 objects are shown' : ''),
+        'page-note',
+      ),
+      list,
+    )
+  })
+}
+click('schema', () => openOther())
+
+function openSearchPage() {
+  if (!active) return
+  const view = {
+    kind: 'search',
+    title: 'Search all tables',
+    icon: 'search-list',
+    onClose() {
+      task++
+    },
+    build(content) {
+      const bar = make('div', '', 'page-tools')
+      const searchWrap = make('div', '', 'search-field')
+      searchWrap.append(icon('search'))
+      const input = make('input', '', 'search-input')
+      input.placeholder = 'Search across tables'
+      input.maxLength = 100
+      input.autocomplete = 'off'
+      input.spellcheck = false
+      input.setAttribute('aria-label', 'Search across tables')
+      searchWrap.append(input)
+      const status = make(
+        'p',
+        'Search text and numbers in ordinary tables.',
+        'status-line',
+      )
+      status.setAttribute('role', 'status')
+      const results = make('div', '', 'matches')
+      const stop = button(
+        'Stop',
+        () => {
+          task++
+          status.textContent = 'Stopped · partial results'
+          stop.hidden = true
+        },
+        'close',
+        'secondary',
+      )
+      stop.hidden = true
+      const searchBtn = button('Search', run, 'search', 'primary')
+      const actions = make('div', '', 'search-actions')
+      actions.append(searchBtn, stop)
+      bar.append(searchWrap, actions)
+      content.append(bar, status, results)
+      function run() {
+        const text = input.value.toLowerCase(),
+          ticket = ++task
+        results.replaceChildren()
+        if (!text) {
+          status.textContent = 'Enter a search term'
+          return
+        }
+        let index = 0,
+          skip = 0,
+          checked = 0,
+          omitted = 0,
+          found = 0,
+          perTable = 0
+        stop.hidden = false
+        function step() {
+          if (ticket !== task || page !== view) return
+          while (index < catalog.length && !catalog[index][2]) {
+            index++
+            omitted++
+          }
+          if (index === catalog.length || found >= 100 || checked >= 50000) {
+            status.textContent =
+              (index < catalog.length || omitted || found >= 100
+                ? 'Partial'
+                : 'Complete') +
+              ' · ' +
+              found +
+              ' matches · ' +
+              checked +
+              ' rows checked · ' +
+              omitted +
+              ' tables skipped or capped'
+            stop.hidden = true
+            return
+          }
+          const name = catalog[index][0]
+          status.textContent =
+            'Searching ' +
+            name +
+            ' · ' +
+            checked +
+            ' rows checked · ' +
+            found +
+            ' matches'
+          send({ request: { action: 14, table: name, skip, text } }, (r) => {
+            if (ticket !== task || page !== view) return
+            if (r.skipped) omitted++
+            checked += r.count || 0
+            for (const [offset, col, value] of r.hits || []) {
+              if (found >= 100 || perTable >= 10) break
+              perTable++
+              found++
+              const table = index
+              results.append(
+                button(
+                  name + ' · ' + col + ' · row ' + (offset + 1) + ' — ' + value,
+                  () => {
+                    task++
+                    closePage(false)
+                    const idx = catalog.findIndex(([t]) => t === name)
+                    states.set(idx >= 0 ? idx : table, {
+                      table: name,
+                      skip: offset,
+                    })
+                    select(idx >= 0 ? idx : table)
+                  },
+                  'grid',
+                  'result-item',
+                ),
+              )
+            }
+            if (r.more && perTable < 10) skip += 100
+            else {
+              if (perTable >= 10) omitted++
+              index++
+              skip = perTable = 0
+            }
+            step()
+          })
+        }
+        step()
+      }
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') run()
+      }
+      input.oninput = () => {
+        task++
+        stop.hidden = true
+        results.replaceChildren()
+        status.textContent = 'Press Enter to search'
+      }
+      input.focus()
+    },
+  }
+  openPage(view)
+}
+click('find', openSearchPage)
+
+let compareRun = 0
+function openCompare(back) {
+  let disposeCompare = () => {}
+  const view = {
+    kind: 'compare',
+    title: 'Compare snapshot',
+    icon: 'sync',
+    back,
+    onClose() {
+      compareRun++
+      disposeCompare()
+      disposeCompare = () => {}
+    },
+    build(content) {
+      const intro = make('div', '', 'sheet-summary compare-intro')
+      const iconWrap = make('span', '', 'summary-icon')
+      iconWrap.append(icon('upload', 'icon-lg'))
+      const introText = make('div', '')
+      introText.append(
+        make('strong', 'Choose a snapshot to compare'),
+        make(
+          'p',
+          'Compare ordinary table definitions without closing this database. Record comparison requires identical DDL, one primary key and at most 100 rows per table.',
+          'form-note',
+        ),
+      )
+      intro.append(iconWrap, introText)
+      const pickerWrap = make('label', '', 'file-picker')
+      const picker = make('input', '', 'file-input')
+      picker.type = 'file'
+      picker.setAttribute('aria-label', 'Choose snapshot file')
+      const buttonText = make('span', '', 'file-picker-btn')
+      buttonText.append(icon('upload'), make('span', 'Choose snapshot file…'))
+      const fileName = make('span', '', 'file-picker-name')
+      pickerWrap.append(picker, buttonText, fileName)
+      const notice = make('div', '', 'page-notice error')
+      notice.hidden = true
+      const result = make('div', '', 'compare-result')
+      content.append(intro, pickerWrap, notice, result)
+      let timeout = null
+      let other = null
+      let finished = true
+      const release = () => {
+        clearTimeout(timeout)
+        timeout = null
+        if (other) {
+          other.terminate()
+          if (comparison === other) comparison = null
+          other = null
+        }
+        finished = true
+      }
+      disposeCompare = release
+      picker.onchange = () => {
+        const file = picker.files[0]
+        picker.value = ''
+        if (!file) return
+        release()
+        const currentRun = ++compareRun
+        notice.hidden = true
+        result.replaceChildren()
+        fileName.textContent = file.name
+        const url = URL.createObjectURL(
+          new Blob([workerSource], { type: 'text/javascript' }),
+        )
+        const worker = (comparison = new Worker(url))
+        URL.revokeObjectURL(url)
+        other = worker
+        finished = false
+        const token = crypto.randomUUID()
+        const failCompare = () => {
+          if (finished) return
+          release()
+          if (page === view && currentRun === compareRun) {
+            picker.disabled = false
+            notice.hidden = false
+            notice.replaceChildren(
+              icon('warning'),
+              make(
+                'span',
+                'Comparison unavailable. Choose another supported standalone file.',
+              ),
+            )
+            result.replaceChildren()
+          }
+        }
+        timeout = setTimeout(failCompare, 5000)
+        picker.disabled = true
+        worker.onerror = failCompare
+        worker.onmessage = ({ data: m }) => {
+          if (
+            finished ||
+            worker !== other ||
+            m.sid !== token ||
+            currentRun !== compareRun ||
+            page !== view
+          )
+            return
+          if (m.error) return failCompare()
+          if (m.id === 1)
+            return worker.postMessage({ id: 2, sid: token, v: 1, file })
+          clearTimeout(timeout)
+          timeout = null
+          const left = new Map(catalog.map(([k, v]) => [k, v])),
+            right = new Map(m.result.rows.map(([k, v]) => [k, v]))
+          const entries = []
+          for (const name of new Set([...left.keys(), ...right.keys()])) {
+            if (left.get(name) === right.get(name)) continue
+            const diff = make('details', '', 'diff-item')
+            const body = make('div', '', 'diff-body')
+            body.append(
+              make('span', 'Current', 'diff-label'),
+              make('pre', left.get(name) || '—'),
+              make('span', 'Selected', 'diff-label'),
+              make('pre', right.get(name) || '—'),
+            )
+            diff.append(
+              make(
+                'summary',
+                (!left.has(name)
+                  ? 'Added'
+                  : !right.has(name)
+                    ? 'Removed'
+                    : 'Changed') +
+                  ' · ' +
+                  name,
+              ),
+              body,
+            )
+            entries.push(diff)
+          }
+          const eligible = catalog
+            .filter(([k, v, ok]) => ok && right.get(k) === v)
+            .map((r) => r[0])
+          const parts = [
+            make(
+              'p',
+              entries.length +
+                ' differences · current snapshot first, selected snapshot second. Record comparison requires identical DDL, one primary key and at most 100 rows per table.',
+              'form-note',
+            ),
+          ]
+          if (eligible.length) {
+            const rowSection = make('div', '', 'compare-section')
+            const table = menu(eligible, 'Compare table records')
+            const rowNote = make('p', '', 'status-line')
+            const rowResults = make('div', '', 'compare-rows')
+            const compareBtn = button(
+              'Compare rows',
+              () => {
+                const name = table.value
+                compareBtn.disabled = true
+                rowNote.textContent = 'Comparing…'
+                rowResults.replaceChildren(rowNote)
+                timeout = setTimeout(failCompare, 5000)
+                const reply = ({ data: r }) => {
+                  if (
+                    finished ||
+                    r.sid !== token ||
+                    r.id !== 3 ||
+                    page !== view ||
+                    currentRun !== compareRun
+                  )
+                    return
+                  if (r.error) return failCompare()
+                  release()
+                  picker.disabled = false
+                  if (r.result.unavailable) {
+                    rowNote.textContent = r.result.unavailable
+                    return
+                  }
+                  send({ request: { action: 15, table: name } }, (currentPage) => {
+                    if (page !== view || !rowNote.isConnected) return
+                    if (currentPage.unavailable) {
+                      rowNote.textContent = currentPage.unavailable
+                      return
+                    }
+                    diffRows(rowNote, currentPage, r.result)
+                  })
+                }
+                worker.onmessage = reply
+                worker.postMessage({
+                  id: 3,
+                  sid: token,
+                  v: 1,
+                  request: { action: 15, table: name },
+                })
+              },
+              'grid',
+              'secondary',
+            )
+            const rowBar = make('div', '', 'compare-row-bar')
+            rowBar.append(table, compareBtn)
+            rowSection.append(rowBar, rowResults)
+            parts.push(rowSection)
+          }
+          parts.push(...entries)
+          result.replaceChildren(...parts)
+          enhanceSelects(result)
+          syncSelects(result)
+          picker.disabled = false
+        }
+        worker.postMessage({ id: 1, v: 1, sid: token, module })
+      }
+    },
+  }
+  openPage(view)
+}
+function compareFile() {
+  openCompare()
 }
 function saveBytes(name, data) {
   const url = URL.createObjectURL(
@@ -664,8 +1043,8 @@ function enrichValue(pane, v) {
       x.toString(16).padStart(2, '0'),
     ).join(' ')
     pane.append(
-      make('pre', code),
-      button('Download bytes', () => saveBytes('cell.bin', v.data)),
+      make('pre', code, 'blob-hex'),
+      button('Download bytes', () => saveBytes('cell.bin', v.data), 'export', 'secondary'),
     )
   }
 }
@@ -717,26 +1096,36 @@ function pageFormats() {
     )
     .join('\n')
   const save = (ext, text) =>
-    button(ext, () => {
-      if (new Blob([text]).size > 1048576) return sheet('Page exceeds 1 MiB')
-      saveBytes('page.' + ext, text)
-    })
+    button(
+      ext,
+      () => {
+        if (new Blob([text]).size > 1048576) return sheet('Page exceeds 1 MiB')
+        saveBytes('page.' + ext, text)
+      },
+      'export',
+      'secondary',
+    )
+  const actions = make('div', '', 'sheet-actions')
+  actions.append(
+    save('tsv', asTSV([cols, ...rows])),
+    save('jsonl', [JSON.stringify(cols), ...lines].join('\n')),
+    save('md', markdown),
+  )
   sheet(
     'Export this page',
     make(
       'p',
       'Current page only, all columns. TSV flattens line breaks. JSON Lines uses a header array then typed rows. Markdown is plain text, review before publishing.',
+      'form-note',
     ),
-    save('tsv', asTSV([cols, ...rows])),
-    save('jsonl', [JSON.stringify(cols), ...lines].join('\n')),
-    save('md', markdown),
+    actions,
   )
 }
 click('explore', () => {
   if (!result) return
   const { cols, rows } = result
   const column = menu(cols, 'Profile column'),
-    panel = make('div', '')
+    panel = make('div', '', 'distribution')
   function update() {
     const values = rows.map((row) => row[column.selectedIndex]),
       counts = new Map()
@@ -755,23 +1144,29 @@ click('explore', () => {
           ' NULL · ' +
           counts.size +
           ' distinct previews',
+        'status-line',
       ),
     )
     for (const { label, count } of [...counts.values()]
       .sort((a, b) => b.count - a.count)
       .slice(0, 12)) {
+      const row = make('div', '', 'dist-row')
       const bar = make('meter', '')
       bar.max = rows.length
       bar.value = count
-      panel.append(make('label', label.slice(0, 90) + ' · ' + count), bar)
+      row.append(
+        make('label', label.slice(0, 90) + ' · ' + count),
+        bar,
+      )
+      panel.append(row)
     }
   }
   column.onchange = update
   update()
   sheet(
     'Page distribution',
-    make('p', 'Top 12 values on this page. BLOBs grouped by length.'),
-    column,
+    make('p', 'Top 12 values on this page. BLOBs grouped by length.', 'form-note'),
+    field('Column', column),
     panel,
   )
 })
@@ -793,14 +1188,19 @@ function markRange(table) {
   }
 }
 async function copyRange() {
-  if (!result || !selection)
-    return sheet(
-      'Select cells first',
+  if (!result || !selection) {
+    const note = make('div', '', 'notice-card')
+    const icWrap = make('span', '', 'summary-icon')
+    icWrap.append(icon('copy', 'icon-lg'))
+    note.append(
+      icWrap,
       make(
         'p',
         'Click a cell, then Shift-click or use Shift and the arrow keys to select a rectangle. Click a row number to copy a record.',
       ),
     )
+    return sheet('Select cells first', note)
+  }
   const { y, x, endY, endX, ordered } = selection
   const indices = ordered.slice(Math.min(x, endX) - 1, Math.max(x, endX))
   const values = result.rows
@@ -855,7 +1255,7 @@ function enhanceGrid(table, ordered, layout, resize) {
   const widths = (layout.widths ??= {})
   ordered.forEach((index, j) => {
     const th = table.tHead.rows[0].cells[j + 1]
-    const columnName = th.textContent.replace(/[↑↓]/g, '').trim() || 'column'
+    const columnName = th.dataset.name || th.textContent.trim() || 'column'
     if (tab === 'data') {
       th.draggable = true
       let from
@@ -966,73 +1366,461 @@ el('query').onscroll = () => {
   el('highlight').scrollTop = el('query').scrollTop
   el('highlight').scrollLeft = el('query').scrollLeft
 }
+function runWithData(fn) {
+  if (!active || !catalog[current]?.[2]) return
+  if (tab === 'data' && result) return fn()
+  pendingResultAction = fn
+  if (tab !== 'data') {
+    closePage(false)
+    switchTab('data')
+  } else if (!busy) refresh()
+}
 function commandMenu() {
-  const filter = make('input', ''),
-    list = make('div', '', 'matches')
-  filter.placeholder = 'Search tables and commands'
-  filter.setAttribute('aria-label', 'Search tables and commands')
-  filter.autocomplete = 'off'
-  const openAction = button('Open database', () => {
-    closeDialogs()
-    pick()
+  const groups = [
+    { name: 'Actions', items: [] },
+    { name: 'Tables', items: [] },
+    { name: 'Tools', items: [] },
+    { name: 'Queries', items: [] },
+  ]
+  const add = (groupName, item) =>
+    groups.find((g) => g.name === groupName).items.push({
+      group: groupName,
+      ...item,
+    })
+  add('Actions', {
+    label: 'Open database…',
+    icon: 'folder',
+    keywords: 'file picker sqlite open snapshot',
+    shortcut: 'Ctrl O',
+    run: () => pick(),
   })
-  openAction.dataset.shortcut = 'Ctrl O'
-  openAction.setAttribute('aria-keyshortcuts', 'Control+O Meta+O')
-  openAction.title = 'Ctrl / ⌘ O'
-  const actions = [openAction]
+  add('Actions', {
+    label: 'Explore Bookshop sample',
+    icon: 'sparkles',
+    keywords: 'demo sample bookshop example database',
+    run: () => el('demo').click(),
+  })
+  if (active)
+    add('Actions', {
+      label: 'Close database',
+      icon: 'trash',
+      keywords: 'close session disconnect stop',
+      run: () => requestClose(),
+    })
+  add('Actions', {
+    label: 'Help',
+    icon: 'help',
+    keywords: 'keyboard shortcuts keys commands',
+    shortcut: '?',
+    run: () => help(),
+  })
+  add('Actions', {
+    label: 'Toggle theme',
+    icon: 'sun',
+    keywords: 'theme dark light system appearance color',
+    run: () => el('chrome').querySelector('button')?.click(),
+  })
   if (active) {
-    for (const id of [
-      'find',
-      'info',
-      'map',
-      'sql',
-      'explore',
-      'schema',
-      'builder',
-      'data',
-      'structure',
-    ]) {
-      if (!catalog.length && !['info', 'schema', 'map'].includes(id)) continue
-      actions.push(
-        button(el(id).textContent, () => {
-          closeDialogs()
-          el(id).click()
+    add('Tools', {
+      label: 'Data tab',
+      icon: 'grid',
+      keywords: 'table rows browse view data',
+      run: () => {
+        closePage(false)
+        switchTab('data')
+      },
+    })
+    add('Tools', {
+      label: 'Structure tab',
+      icon: 'layout',
+      keywords: 'schema ddl columns definition table structure',
+      run: () => {
+        closePage(false)
+        switchTab('structure')
+      },
+    })
+    add('Tools', {
+      label: 'SQL tab',
+      icon: 'terminal',
+      keywords: 'sql editor select',
+      run: () => {
+        closePage(false)
+        switchTab('sql')
+      },
+    })
+    add('Tools', {
+      label: 'Filter',
+      icon: 'filter',
+      keywords: 'filter rows where condition column value',
+      shortcut: '/',
+      run: () =>
+        runWithData(() => {
+          closePage(false)
+          el('filter').click()
         }),
+    })
+    add('Tools', {
+      label: 'Columns',
+      icon: 'columns',
+      keywords: 'hide show pin layout column width visible',
+      run: () =>
+        runWithData(() => {
+          closePage(false)
+          el('columns').click()
+        }),
+    })
+    add('Tools', {
+      label: 'Explore',
+      icon: 'explore',
+      keywords: 'page distribution profile column values chart',
+      disabled: !result || !result.rows.length,
+      run: () => {
+        closePage(false)
+        el('explore').click()
+      },
+    })
+    add('Tools', {
+      label: 'Export',
+      icon: 'export',
+      keywords: 'download csv json jsonl tsv markdown save file',
+      disabled: !result || !result.rows.length,
+      run: () => {
+        closePage(false)
+        el('export').click()
+      },
+    })
+    add('Tools', {
+      label: 'Jump to row',
+      icon: 'pointer',
+      keywords: 'go page row number offset',
+      disabled: !result,
+      run: () => {
+        closePage(false)
+        el('jump').click()
+      },
+    })
+    add('Tools', {
+      label: 'Copy selection',
+      icon: 'copy',
+      keywords: 'copy cells clipboard tsv record',
+      disabled: !result || !result.rows.length,
+      run: () => {
+        closePage(false)
+        el('copy').click()
+      },
+    })
+    add('Tools', {
+      label: 'Previous page',
+      icon: 'left',
+      keywords: 'back previous rows page',
+      disabled: !result || !(source?.skip > 0),
+      run: () => {
+        closePage(false)
+        el('prev').click()
+      },
+    })
+    add('Tools', {
+      label: 'Next page',
+      icon: 'right',
+      keywords: 'forward next rows page more',
+      disabled: !result || !result.more,
+      run: () => {
+        closePage(false)
+        el('next').click()
+      },
+    })
+    add('Tools', {
+      label: 'Schema map',
+      icon: 'map',
+      keywords: 'diagram graph tables relationships foreign keys',
+      run: () => openMap(),
+    })
+    add('Tools', {
+      label: 'Other objects',
+      icon: 'doccode',
+      keywords: 'indexes views triggers definitions schema',
+      run: () => openOther(),
+    })
+    add('Tools', {
+      label: 'Database info',
+      icon: 'info',
+      keywords: 'size pages encoding stats file details',
+      run: () => openInfoPage(),
+    })
+    add('Tools', {
+      label: 'Search all',
+      icon: 'search-list',
+      keywords: 'find text numbers across tables search',
+      run: () => openSearchPage(),
+    })
+    add('Tools', {
+      label: 'Compare snapshot…',
+      icon: 'sync',
+      keywords: 'diff compare file snapshot differences',
+      run: () => openCompare(),
+    })
+    add('Queries', {
+      label: 'History',
+      icon: 'history',
+      keywords: 'recent queries sql previous',
+      run: () => {
+        closePage(false)
+        el('history').click()
+      },
+    })
+    add('Queries', {
+      label: 'Build query',
+      icon: 'workflow',
+      keywords: 'builder select where order conditions',
+      run: () => {
+        closePage(false)
+        el('builder').click()
+      },
+    })
+    add('Queries', {
+      label: 'Insert identifier',
+      icon: 'insert',
+      keywords: 'table column name quote sql',
+      run: () => {
+        closePage(false)
+        el('insert').click()
+      },
+    })
+    add('Queries', {
+      label: 'Run query',
+      icon: 'play',
+      keywords: 'execute select sql ctrl enter',
+      shortcut: 'Ctrl Enter',
+      run: () => {
+        closePage(false)
+        if (tab !== 'sql') switchTab('sql')
+        el('run').click()
+      },
+    })
+    add('Queries', {
+      label: 'New query',
+      icon: 'plus-circle',
+      keywords: 'add tab query sql',
+      run: () => {
+        closePage(false)
+        el('addQuery').click()
+      },
+    })
+    add('Queries', {
+      label: 'Close query',
+      icon: 'close',
+      keywords: 'remove tab query sql',
+      disabled: !drafts.length && tab !== 'sql',
+      run: () => {
+        closePage(false)
+        el('closeQuery').click()
+      },
+    })
+    catalog.forEach(([name, , ok], index) => {
+      const columns = new Set([
+        ...(columnCache.get(name) || []),
+        ...(graph?.find((t) => t.name === name)?.cols?.map((c) => c[0]) || []),
+      ])
+      add('Tables', {
+        label: name,
+        icon: 'grid',
+        keywords: [...columns].join(' ') + ' table',
+        hint: `${columns.size} col${columns.size === 1 ? '' : 's'}${ok ? '' : ' · unsupported'}`,
+        run: () => {
+          closePage(false)
+          select(index)
+        },
+      })
+    })
+  }
+
+  const searchWrap = make('div', '', 'palette-search')
+  searchWrap.append(icon('search', 'icon-lg'))
+  const input = make('input', '', 'palette-input')
+  input.type = 'text'
+  input.placeholder = 'Search tables, commands and actions…'
+  input.setAttribute('aria-label', 'Search tables, commands and actions')
+  input.autocomplete = 'off'
+  input.spellcheck = false
+  input.setAttribute('role', 'combobox')
+  input.setAttribute('aria-controls', 'paletteList')
+  input.setAttribute('aria-expanded', 'true')
+  input.setAttribute('aria-autocomplete', 'list')
+  searchWrap.append(input, make('kbd', 'Esc'))
+  const listEl = make('div', '', 'palette-groups')
+  listEl.id = 'paletteList'
+  listEl.setAttribute('role', 'listbox')
+  listEl.setAttribute('aria-label', 'Commands')
+  let rendered = []
+  let activeIndex = -1
+  function setActive(index, scroll = true) {
+    activeIndex = index
+    rendered.forEach((entry, i) =>
+      entry.el.classList.toggle('active', i === activeIndex),
+    )
+    const entry = rendered[activeIndex]
+    if (entry) {
+      entry.el.setAttribute('aria-selected', 'true')
+      rendered.forEach((e, i) => {
+        if (i !== activeIndex) e.el.setAttribute('aria-selected', 'false')
+      })
+      input.setAttribute('aria-activedescendant', entry.el.id)
+      if (scroll) entry.el.scrollIntoView({ block: 'nearest' })
+    } else {
+      input.removeAttribute('aria-activedescendant')
+    }
+  }
+  function move(delta) {
+    if (!rendered.length) return
+    let i = activeIndex
+    for (let n = 0; n < rendered.length; n++) {
+      i = (i + delta + rendered.length) % rendered.length
+      if (!rendered[i].item.disabled) {
+        setActive(i)
+        return
+      }
+    }
+  }
+  function runEntry(entry) {
+    if (!entry || entry.item.disabled) return
+    closeDialogs()
+    entry.item.run()
+  }
+  function scoreItem(item, raw, terms) {
+    const label = item.label.toLowerCase()
+    const keywords = (item.keywords || '').toLowerCase()
+    const hint = (item.hint || '').toLowerCase()
+    const group = (item.group || '').toLowerCase()
+    const hay = [label, keywords, hint, group].join(' ')
+    if (!terms.every((term) => hay.includes(term))) return -1
+    if (!raw) return 0
+    let score = 0
+    if (label === raw) score += 1000
+    else if (label.startsWith(raw)) score += 260
+    else if (label.includes(raw)) score += 220
+    const words = label.split(/[^a-z0-9_]+/).filter(Boolean)
+    for (const term of terms) {
+      if (words.includes(term)) score += 45
+      else if (words.some((word) => word.startsWith(term))) score += 30
+      else if (label.includes(term)) score += 20
+      else if (keywords.includes(term)) score += 6
+      else if (hint.includes(term)) score += 4
+      else score += 1
+    }
+    return score
+  }
+  function render() {
+    const previousLabel = rendered[activeIndex]?.item.label
+    const raw = input.value.trim().toLowerCase()
+    const terms = raw.split(/\s+/).filter(Boolean)
+    rendered = []
+    listEl.replaceChildren()
+    groups.forEach((group) => {
+      const scored = group.items
+        .map((item, order) => ({
+          item,
+          order,
+          score: scoreItem(item, raw, terms),
+        }))
+        .filter((entry) => entry.score >= 0)
+      if (!scored.length) return
+      if (raw)
+        scored.sort((a, b) => b.score - a.score || a.order - b.order)
+      const section = make('div', '', 'palette-group')
+      section.setAttribute('role', 'group')
+      section.setAttribute('aria-label', group.name)
+      section.append(make('div', group.name, 'palette-group-title'))
+      for (const { item, score } of scored) {
+        const btn = make('button', '', 'palette-item')
+        btn.type = 'button'
+        btn.tabIndex = -1
+        btn.setAttribute('role', 'option')
+        if (item.disabled) {
+          btn.disabled = true
+          btn.setAttribute('aria-disabled', 'true')
+        }
+        if (item.icon) btn.append(icon(item.icon))
+        btn.append(make('span', item.label, 'palette-label'))
+        if (item.hint)
+          btn.append(make('span', item.hint, 'palette-hint'))
+        if (item.shortcut) btn.append(make('kbd', item.shortcut))
+        const index = rendered.length
+        btn.id = 'palette-item-' + index
+        btn.addEventListener('mouseenter', () => {
+          if (!item.disabled) setActive(index, false)
+        })
+        btn.addEventListener('click', () => runEntry(rendered[index]))
+        rendered.push({ item, el: btn, score })
+        section.append(btn)
+      }
+      listEl.append(section)
+    })
+    if (!rendered.length) {
+      const empty = make('div', '', 'palette-empty')
+      empty.append(
+        icon('search-list', 'icon-xl'),
+        make('p', 'No matching commands'),
+        make('span', 'Try a table name, action or keyword.'),
+      )
+      listEl.append(empty)
+      activeIndex = -1
+      input.removeAttribute('aria-activedescendant')
+      return
+    }
+    let next = -1
+    if (raw) {
+      let best = -Infinity
+      rendered.forEach((entry, i) => {
+        if (!entry.item.disabled && entry.score > best) {
+          best = entry.score
+          next = i
+        }
+      })
+    } else {
+      next = rendered.findIndex(
+        (entry) => entry.item.label === previousLabel && !entry.item.disabled,
       )
     }
-    actions.push(
-      ...catalog.map(([name], i) =>
-        button(name, () => {
-          closeDialogs()
-          select(i)
-        }),
-      ),
-    )
+    if (next < 0)
+      next = rendered.findIndex((entry) => !entry.item.disabled)
+    if (next < 0) next = 0
+    setActive(next, !!raw && next > 0)
   }
-  list.append(...actions)
-  filter.oninput = () => {
-    for (const b of actions)
-      b.hidden = !b.textContent
-        .toLowerCase()
-        .includes(filter.value.toLowerCase())
-  }
-  filter.onkeydown = (e) => {
-    const b = actions.find((b) => !b.hidden)
+  input.oninput = render
+  input.onkeydown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      b?.focus()
+      move(1)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      move(-1)
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault()
+      if (e.key === 'Home') {
+        const first = rendered.findIndex((entry) => !entry.item.disabled)
+        if (first >= 0) setActive(first)
+      } else {
+        let last = -1
+        for (let i = rendered.length - 1; i >= 0; i--)
+          if (!rendered[i].item.disabled) {
+            last = i
+            break
+          }
+        if (last >= 0) setActive(last)
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      runEntry(rendered[activeIndex])
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      closeDialogs()
     }
-    if (e.key === 'Enter') b?.click()
   }
-  list.onkeydown = (e) => {
-    if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return
-    e.preventDefault()
-    const visible = actions.filter((b) => !b.hidden)
-    const next = visible.indexOf(e.target) + (e.key === 'ArrowUp' ? -1 : 1)
-    ;(visible[next] || filter).focus()
-  }
-  sheet('Commands', filter, list)
-  filter.focus()
+  sheet('Commands', searchWrap, listEl)
+  el('modal').classList.add('palette')
+  input.focus()
+  render()
 }
 function diffRows(note, left, right) {
   const exact = (v) =>
@@ -1066,7 +1854,7 @@ function diffRows(note, left, right) {
         col +
           '  ' +
           (before ? exact(before[i]) : '—') +
-          ' → ' +
+          ' -> ' +
           (after ? exact(after[i]) : '—'),
       ]
     })
@@ -1104,7 +1892,10 @@ click('browse', () => {
   el('drawer').append(el('sidebar'))
   el('drawer').showModal()
   el('browse').setAttribute('aria-expanded', 'true')
-  el('search').focus()
+  ;(
+    el('objects').querySelector('button') ||
+    el('drawer').querySelector('.close')
+  )?.focus()
 })
 el('drawer').addEventListener('close', () => {
   if (!el('drawer').open) closeDrawer()
@@ -1120,27 +1911,11 @@ el('sidebar').addEventListener(
   true,
 )
 narrowScreen.addEventListener('change', closeDrawer)
-click('mobileFind', () => el('find').click())
 click('commands', commandMenu)
-el('search').onkeydown = (e) => {
-  const first = el('objects').querySelector('button:not([hidden])')
-  if (e.key === 'Enter') {
-    e.preventDefault()
-    first?.click()
-  }
-  if (e.key === 'ArrowDown') {
-    e.preventDefault()
-    first?.focus()
-  }
-  if (e.key === 'Escape' && el('search').value) {
-    e.preventDefault()
-    el('search').value = ''
-    el('search').oninput()
-  }
-}
 function foldEditor(collapsed) {
   el('editor').classList.toggle('folded', collapsed)
-  el('fold').textContent = collapsed ? 'Show editor' : 'Hide editor'
+  setLabel(el('fold'), collapsed ? 'Show editor' : 'Hide editor')
+  setIcon(el('fold'), collapsed ? 'down' : 'up')
   el('fold').setAttribute('aria-expanded', String(!collapsed))
 }
 click('fold', () => foldEditor(!el('editor').classList.contains('folded')))
@@ -1148,32 +1923,4 @@ function setResultActions(available) {
   el('copy').disabled = el('explore').disabled =
     !available || !result.rows.length
   el('jump').disabled = !available
-}
-const icons = {
-  commands:
-    'M8 8H5a3 3 0 1 1 3-3v14a3 3 0 1 1-3-3h14a3 3 0 1 1-3 3V5a3 3 0 1 1 3 3H8',
-  browse: 'M3 5h18v14H3z M3 10h18 M9 10v9',
-  find: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
-  map: 'M3 3h7v6H3z M14 15h7v6h-7z M6 9v9h8',
-  schema: 'M8 4H4v16h4 M16 4h4v16h-4 M10 15l4-6',
-  info: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 11v5m0-9v.5',
-  readonly: 'M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3',
-  columns: 'M3 4h18v16H3z M9 4v16 M15 4v16',
-  explore: 'M4 19v-5 M11 19V4 M18 19V9',
-  export: 'M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4',
-  run: 'M6 4v16l13-8z',
-  copy: 'M9 9h11v12H9z M5 15H3V3h11v2',
-  demo: 'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4z M12 6v15',
-}
-icons.mobileFind = icons.find
-for (const [id, d] of Object.entries(icons)) {
-  const ns = 'http://www.w3.org/2000/svg'
-  const svg = document.createElementNS(ns, 'svg')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('class', 'tool-icon')
-  const path = document.createElementNS(ns, 'path')
-  path.setAttribute('d', d)
-  svg.append(path)
-  el(id).prepend(svg)
 }

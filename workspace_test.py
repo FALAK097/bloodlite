@@ -12,8 +12,10 @@ from serve import Handler, ThreadingHTTPServer
 server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 Thread(target=server.serve_forever, daemon=True).start()
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"))
-    p = browser.new_page()
+    browser = pw.chromium.launch(
+        executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium")
+    )
+    p = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
     p.set_default_timeout(4000)
     p.on("pageerror", lambda e: errors.append(str(e)))
@@ -33,6 +35,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     def escape():
         p.keyboard.press("Escape")
 
+    def palette(query):
+        click("#commands")
+        wait(".palette-input")
+        p.fill(".palette-input", query)
+        assert p.locator(".palette-item.active").count() == 1
+        p.keyboard.press("Enter")
+
     click("#demo")
     wait("tbody tr")
     click("#sql")
@@ -49,7 +58,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     assert "DELETE" not in p.inner_text("#content")
     escape()
     click("#builder")
-    click('button:text-is("+ Condition")')
+    click('button:text-is("Add condition")')
     p.fill("#content input", "17")
     click('button:text-is("Open in SQL")')
     click("#run")
@@ -57,22 +66,40 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     click("#explore")
     wait("meter", state="attached")
     escape()
-    click("#map")
-    wait(".entity")
-    assert "customer_id" in p.inner_text(".board")
-    escape()
-    click("#find")
-    p.fill("#content input", "Gift wrap")
-    p.press("#content input", "Enter")
-    click(".matches button")
+    # Schema map is a full-page view opened through the command palette.
+    palette("schema map")
+    wait("#pageView .board .entity")
+    assert "customer_id" in p.inner_text("#pageView .board")
+    assert "PK marks a primary key" in p.inner_text("#pageView .page-note")
+    p.fill("#pageContent .search-input", "customer_id")
+    assert p.locator("#pageView .entity:visible").count() == 1
+    p.fill("#pageContent .search-input", "")
+    click("#pageView .entity-name >> text=customers")
+    wait("#pageView", state="hidden")
+    assert p.inner_text("#title") == "customers"
+    # Search all is a full-page view with its own input and result actions.
+    palette("search all")
+    wait("#pageContent .search-input")
+    p.fill("#pageContent .search-input", "Gift wrap")
+    p.press("#pageContent .search-input", "Enter")
+    wait("#pageContent .matches button")
+    click("#pageContent .matches button")
     wait('td:text-is("Gift wrap")')
-    click("#info")
+    # Database info, comparison and row comparison all live in full-page views.
+    palette("database info")
+    wait("#pageView .stat-card")
+    assert "16 MiB" not in p.inner_text("#pageView")
     click('button:text-is("Compare snapshot…")')
-    p.set_input_files("#content input", Path("bookshop.db").absolute())
+    wait("#pageContent .file-picker")
+    p.set_input_files("#pageContent input", Path("bookshop.db").absolute())
     wait("text=0 differences")
     click('button:text-is("Compare rows")')
     wait("text=0 record changes")
     escape()
+    assert p.locator("#pageView").is_visible()
+    assert "Database info" in p.inner_text("#pageTitle")
+    escape()
+    assert p.locator("#pageView").is_hidden()
     click("#file")
     click('button:text-is("Close database")')
     wait('button:text-is("Keep open")')
@@ -108,6 +135,11 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     click("#next")
     wait('td:text-is("155")')
     assert p.locator("tbody tr").count() == 55
+    # Custom query-tab dropdown stays synchronized with the native select.
+    click('.select-wrap[data-for="drafts"] .select-trigger')
+    wait(".select-menu")
+    assert p.locator(".select-menu .select-option.selected").count() == 1
+    p.keyboard.press("Escape")
     click("#export")
     with p.expect_download() as event:
         click('button:text-is("CSV")')

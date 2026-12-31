@@ -1,16 +1,20 @@
-# Bloodlite workspace preview
+# Bloodlite workspace
 
 Use trusted synthetic snapshots. This build keeps the Blood engine and Blood Web shell. It has no SQLite fallback or application backend. The engine owns the closed SELECT grammar; several UI features still live in JavaScript. A worker owns a single read-only database image.
 
+## Command palette and navigation
+
+Press **Ctrl/⌘ K** or click the wide header palette to search every table, column, tool and action. The command palette replaces the old sidebar search, mobile Search button and bottom rail; **Schema map**, **Other objects**, **Search all**, **Database info** and **Compare snapshot** open as full-page workspace views with Back/Escape returning to the preserved grid state. Dropdowns and checkboxes are custom accessible components, with Hugeicons throughout.
+
 ## Navigation and selection
 
-On compact screens open **Tables**, type part of a name and press Enter to open the first match. Escape clears a search before dismissing the drawer. Use **Hide editor** to give SQL results more space. The editor collapses automatically after a successful query with rows on short, narrow screens.
+On compact screens open **Tables** and choose a table; use the header command palette (Ctrl/⌘ K) to jump to any table, column or action. Use **Hide editor** to give SQL results more space. The editor collapses automatically after a successful query with rows on short, narrow screens.
 
 Focus a grid cell and use arrows, Home, End or Page Up and Page Down. Hold Shift to extend a rectangle, including cells outside the viewport. Ctrl/⌘ C copies the selection as tab-separated values. Ctrl/⌘ A inside the grid selects the current page.
 
 ## Try it with Bookshop
 
-1. Open the sample, choose **SQL**, and run the example join. Open another query with **+ Query**.
+1. Open the sample (Bookshop tables plus a 1,000,000-row `records` table), choose **SQL**, and run the example join. Open another query with **Query**.
 2. Paste this statement and press Ctrl/⌘ Enter.
 
 ```sql
@@ -34,9 +38,10 @@ ORDER BY s.cents DESC;
 | Area | Available now | Boundaries |
 |---|---|---|
 | Query editor | 12 session drafts, SQL highlighting, simple Tab completion, identifier insertion, run selection, last 20 successful queries, clear history | One SELECT per run. 8,192 characters, bounded token count and nesting. Closing discards all drafts. |
+| Demo | Bundled Bookshop data plus a deterministic 1,000,000-row `records` table, embedded gzip-compressed and unpacked locally | Synthetic data only; generated outside the product. |
 | Query language | Explicit AS aliases, up to four INNER or LEFT joins per SELECT, one non-recursive CTE, IN subqueries, grouping, ordering, selected aggregates, window and JSON functions | Only supported ordinary tables and permitted expressions. No arbitrary SQL, comments, PRAGMA, EXPLAIN, writes, user functions or extensions. Engine and grammar errors can still reject valid SQLite syntax. |
 | Visual builder | Choose a table, combine up to six predicates with AND or OR, choose sort order and inspect SQL before running | One condition group. Values are text literals. Manually edit for numeric literals. |
-| Snapshots | Up to 16 MiB, 100 ordinary tables and 128 columns, subject to schema and page budgets. Reads the header then 1 MiB chunks into WASM | Full memory image, not a lazy file pager. 128 MiB linear memory maximum per worker. No journal recovery, encrypted databases or writes. |
+| Snapshots | Up to 100 MiB, 100 ordinary tables and 128 columns, subject to schema and page budgets. Reads the header then 1 MiB chunks into WASM | Full memory image, not a lazy file pager. 384 MiB linear memory maximum per worker. No journal recovery, encrypted databases or writes. |
 | Grid | 100-row pages, jump to result, drag columns to reorder, resize, hide or pin, virtual rows and columns by default above 32 columns, cell and range copy | Virtualization stays within one page. Choose Columns → Render full page to mount all cells. The SQL tab caps results at 10,000. Add a deterministic ORDER BY for stable paging. |
 | Search | Explicit case-insensitive substring search across supported tables. Matches text and numeric cells. One hit per row. Stop between batches | Up to 50,000 rows checked, 100 hits and 10 hits per table. Partial or skipped scans are labeled. No regex or index guarantees. |
 | Inspection | DDL, relationships, table and column search, header information, page frequency meters, JSON preview, potential Unix timestamps, hex and binary downloads | Schema cards are navigable. No automatic full scans, query plan visualizer or database-wide profiling. Large cells over 4 KiB can cause page refusal. JSON preview can round numbers. |

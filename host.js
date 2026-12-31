@@ -622,7 +622,24 @@ function pick() {
   el('picker').click()
 }
 click('open', pick)
-click('demo', () => load(new File([bytes(sample)], 'Bookshop.db'), true))
+click('demo', async () => {
+  if (!ready || opening) return
+  el('demo').disabled = true
+  try {
+    const stream = new Blob([bytes(sample)])
+      .stream()
+      .pipeThrough(new DecompressionStream('gzip'))
+    const image = await new Response(stream).arrayBuffer()
+    load(new File([image], 'Bookshop.db'), true)
+  } catch {
+    sheet(
+      'Demo unavailable',
+      make('p', 'This browser could not unpack the local demo database.'),
+    )
+  } finally {
+    el('demo').disabled = false
+  }
+})
 click('cancel', () =>
   fail(operation + ' stopped. Your file is unchanged.'),
 )

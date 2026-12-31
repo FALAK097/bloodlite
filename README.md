@@ -10,11 +10,11 @@
 
 | Start · light | Data grid · dark |
 |---|---|
-| ![Start screen](docs/screenshots/01-start-light.png) | ![Data grid dark](docs/screenshots/10-data-dark.png) |
+| ![Start screen](docs/screenshots/01-start-light.png) | ![Data grid dark](docs/screenshots/12-data-dark.png) |
 | **SQL workspace** | **Inspector · related record** |
-| ![SQL workspace](docs/screenshots/07-sql-join.png) | ![Inspector](docs/screenshots/05-inspector.png) |
+| ![SQL workspace](docs/screenshots/08-sql-join.png) | ![Inspector](docs/screenshots/06-inspector.png) |
 
-More in [docs/screenshots](docs/screenshots/README.md) · [FEATURES.md](FEATURES.md) · [ROADMAP.md](ROADMAP.md) · [WORKSPACE.md](WORKSPACE.md)
+More in [docs/screenshots](docs/screenshots/README.md) · [FEATURES.md](FEATURES.md) · [ROADMAP.md](ROADMAP.md) · [WORKSPACE.md](WORKSPACE.md) · [FAQ](docs/FAQ.md)
 
 ## Try it
 
@@ -29,7 +29,7 @@ After the buttons become available you can disconnect the network and repeat the
 
 - **No uploads or backend.** The database runs entirely in a browser Web Worker as an import-free Blood WebAssembly module. There is no application server, API, account, analytics, telemetry, remote font or CDN.
 - **Strict CSP.** `_headers` ships `default-src 'none'`, `connect-src 'none'`, `script-src 'self' 'wasm-unsafe-eval'`, `worker-src blob:` and `frame-ancestors 'none'`.
-- **No hidden persistence.** No cookies, `localStorage`, `sessionStorage`, IndexedDB, Cache API, OPFS, saved file handles or service worker. Closing the database clears the session and terminates workers; history and drafts stay in memory.
+- **No hidden persistence.** No cookies, `localStorage`, `sessionStorage`, IndexedDB, Cache API, OPFS, saved file handles or service worker. Closing the database clears the session and terminates workers; history and drafts stay in memory. The Privacy button/sheet was removed from the UI; the privacy guarantees and tests remain in [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and [docs/FAQ.md](docs/FAQ.md).
 - **Read-only original.** The file is read in 1 MiB slices into a memory snapshot with reader-only engine flags. The original file is never written.
 - **Explicit output.** Typed JSON tags integers (decimal string), REALs (SQLite-formatted string), text, BLOBs (base64) and NULL explicitly. CSV prefixes formula-like text with `'` and renders BLOBs as `base64:`. Spreadsheet interpretation varies.
 
@@ -37,14 +37,15 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md), [docs/AR
 
 ## Features
 
-- **Open and browse:** start screen, picker, drag-and-drop, Bookshop sample; standalone SQLite snapshots up to 16 MiB, 100 tables and 128 columns; invalid, WAL, oversized and unsupported snapshots refused locally.
+- **Open and browse:** start screen, picker, drag-and-drop, local Bookshop demo with a bundled **1,000,000-row** `records` table; standalone SQLite snapshots up to **100 MiB**, 100 tables and 128 columns; invalid, WAL, oversized and unsupported snapshots refused locally.
+- **Command palette first:** a wide `Ctrl/⌘ K` palette searches tables, columns, tools and actions — open files/sample, switch tabs, filter, columns, exports, schema map, database info, search-all, query commands, theme and help. No separate sidebar search box or rail clutter.
 - **Grid:** sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number rendering, explicit 100-row pages with Previous/Next/Jump, one bound predicate with type-aware operators, one sort column, literal `/` contains filter, cell and rectangular selection, spreadsheet-safe TSV copy.
 - **Performance-aware grid:** both-axis virtualization above 32 columns with row/column recycling, focus retention and ~4.5× faster diagonal traversal on the 100-column fixture.
 - **Columns:** drag to reorder, focusable separators with keyboard 8 px resize and double-click reset, `Alt+ArrowLeft/Right` reorder, pin, hide and layout reset.
-- **Investigation:** schema map with declared foreign-key arrows, record inspector with typed fields, bounded JSON preview, Unix-time hints, hex/binary preview and byte download, single-column **View related record** with return to the exact cell, **Search all** with progress/stop/partial labels, **Explore** page profiling and **Compare snapshot** in an isolated worker.
+- **Investigation:** full-page schema map with declared foreign-key arrows, full-page Other objects, Search all and Database info views with Back/Escape state preservation; record inspector with typed fields, bounded JSON preview, Unix-time hints, hex/binary preview and byte download; single-column **View related record** with return to the exact cell; **Explore** page profiling; **Compare snapshot** in an isolated worker.
 - **SQL workspace:** 12 session drafts, syntax highlighting, simple Tab completion, identifier insertion, run selection or draft with `Ctrl/⌘ Enter`, last-20 history, visual query builder, restricted read-only SELECT grammar with joins, one non-recursive CTE, `IN` subqueries, grouping, ordering, selected aggregates, window and JSON functions.
 - **Exports:** typed JSON and spreadsheet-protected CSV up to 5,000 rows / 1 MiB (INTEGER, REAL, TEXT, BLOB/base64 and NULL up to 4 KiB per cell); page TSV, JSON Lines and Markdown.
-- **Accessibility and responsive UI:** system/dark/light themes, labelled dialogs, live status announcements, roving grid tab stop, `aria-sort`/`aria-rowcount`/`aria-colcount`, keyboard alternatives for column controls, mobile drawer/table picker, forced-colors styles and reduced-motion-safe transitions.
+- **Components and accessibility:** locally bundled **Hugeicons** throughout, custom accessible dropdowns replacing native-looking selects, custom Hugeicons checkboxes, icon-only dialog close buttons, polished buttons/inputs/tabs/drawers, system/dark/light themes, labelled dialogs, live status announcements, roving grid tab stop, `aria-sort`/`aria-rowcount`/`aria-colcount`, keyboard alternatives for column controls, mobile drawer/table picker, forced-colors styles and reduced-motion-safe transitions.
 
 Full status and boundaries: [FEATURES.md](FEATURES.md) · [WORKSPACE.md](WORKSPACE.md) · [STATUS.md](STATUS.md).
 
@@ -54,10 +55,10 @@ The application logic target is **Blood owns the product**; only the browser hos
 
 | Layer | Implementation |
 |---|---|
-| Engine | Pinned `anomalyco/blood` `bsqlite.cabi` compiled to WASM by Blood 0.0.26, Binaryen `-Oz`, memory capped at 2,048 pages (128 MiB), no host imports. |
+| Engine | Pinned `anomalyco/blood` `bsqlite.cabi` compiled to WASM by Blood 0.0.26, Binaryen `-Oz`, memory capped at 6,144 pages (384 MiB), no host imports. |
 | `viewer.blood` → `engine.wasm` | Header validation, identifier quoting, browse SQL construction, bound predicates, pagination/link helpers, lossless typed CSV/JSON serialization and the **full closed SELECT tokenizer/validator/reconstructor and read-only plan check**. |
-| `chrome.blood` → `chrome.wasm` | Blood Web theme/help/privacy island using the pinned generic island ABI. |
-| JavaScript host | Thin `bridge.js`, `worker.js`, `host.js`, `workspace.js` and generated `patcher.js` for transport, rendering and browser APIs. |
+| `chrome.blood` → `chrome.wasm` | Blood Web theme/help island using the pinned generic island ABI and inline Hugeicons SVG symbols. |
+| JavaScript host | Thin `bridge.js`, `worker.js`, `host.js`, `workspace.js` and generated `patcher.js` for transport, rendering and browser APIs. See [docs/FAQ.md](docs/FAQ.md) for why zero JavaScript is not technically possible in a browser. |
 
 See [BLOOD-OWNERSHIP.md](BLOOD-OWNERSHIP.md) for the module manifest and migration queue.
 
@@ -111,11 +112,11 @@ Production is Cloudflare Pages project `bloodlite`, connected to GitHub `FALAK09
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for headers, verification, rollback and security notes. After a deployment, verify headers/hashes with `curl` and the [deployed benchmark](benchmarks/README.md#check-a-live-cloudflare-deployment).
 
-## Preview boundaries
+## Current boundaries
 
 - Read-only: cell editing, schema editing, writes, transactions and saving changes are unavailable in this build.
 - Restricted SELECT grammar (no comments, `PRAGMA`, `EXPLAIN`, `UNION`, writes or arbitrary SQL); some valid SQLite syntax is rejected.
-- One standalone UTF-8 snapshot per tab, up to 16 MiB; no WAL/journal recovery, encryption or remote URLs. Full memory image, not a lazy pager; 128 MiB WASM cap.
+- One standalone UTF-8 snapshot per tab, up to 100 MiB; no WAL/journal recovery, encryption or remote URLs. Full memory image, not a lazy pager; 384 MiB WASM cap.
 - 100-row pages, one sort key, one bound predicate in the grid; no continuous cross-page scroll.
 - Cells over 4 KiB can cause page refusal; JSON preview can round numbers; typed exports are capped at 5,000 rows / 1 MiB.
 - Busy-worker cancellation relies on worker termination and misses the 250 ms target; session recovery is incomplete.
@@ -127,4 +128,4 @@ See [benchmarks/workspace-results](benchmarks/workspace-results/), [wide-grid tr
 
 ## License
 
-Original work uses the [MIT license](LICENSE). Blood and Blood Web are MIT licensed. Their notices and Unicode attribution are in [notices](notices/). The benchmark-only SQLite WASM package is pinned in [baseline](baseline/package-lock.json) and distributed separately by its publisher.
+Original work uses the [MIT license](LICENSE). Blood and Blood Web are MIT licensed. UI icons are MIT-licensed Hugeicons (`@hugeicons/core-free-icons` 4.5.2, see [notices/HUGEICONS-NOTICE.md](notices/HUGEICONS-NOTICE.md)). Other notices and Unicode attribution are in [notices](notices/). The benchmark-only SQLite WASM package is pinned in [baseline](baseline/package-lock.json) and distributed separately by its publisher.

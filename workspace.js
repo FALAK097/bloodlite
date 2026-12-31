@@ -430,7 +430,7 @@ function openInfoPage() {
         noteHead,
         make(
           'p',
-          'Blood bsqlite · read-only memory image · 128 MiB WASM ceiling',
+          'Blood bsqlite · read-only memory image · 100 MiB file limit · 384 MiB WASM ceiling',
         ),
         make(
           'p',

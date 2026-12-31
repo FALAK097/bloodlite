@@ -15,7 +15,7 @@ See [STATUS.md](STATUS.md) for the current release-gate evidence and [SPEC.md](S
    - Adaptive 200-row batches, adjacent prefetch, cache up to 8 pages / 16 MiB including SQL page results.
    - Remove deep `OFFSET` scans from ordinary browsing; keep Jump as an explicit action.
 3. **Large-file and memory envelope**
-   - Measure 25 / 50 / 100 MiB snapshots with WASM memory caps raised from 128 MiB toward 384 MiB in lockstep.
+   - Measure 25 / 50 / 100 MiB snapshots against the raised 384 MiB WASM ceiling and publish copy-amplification and OOM results.
    - Count every copy (File, WASM input buffer, bsqlite private image, worker/GPU/DOM) and publish a support matrix.
    - Run 20 open/close/replace cycles and fix retention before raising limits.
    - Investigate a bounded page-provider/lazy pager only if bsqlite adds range access; `open_image` is currently a full copy.
@@ -57,7 +57,7 @@ Browser I/O, workers, DOM transport, clipboard, downloads and dialogs must remai
 
 The v1 spec is intentionally read-only. Editing is a post-v1 scope change with its own security review.
 
-- **Write-engine spike**: expose bsqlite writer/`exec_params`/savepoint/`export_image` under the existing 128 MiB cap; differential round-trip against SQLite CLI; write-admission refusal tests.
+- **Write-engine spike**: expose bsqlite writer/`exec_params`/savepoint/`export_image` under the existing 384 MiB cap; differential round-trip against SQLite CLI; write-admission refusal tests.
 - **Edit a private copy**: inline grid edit (F2/double-click), insert/duplicate/delete, NULL set, generated-column and keyless-table refusal, change-set review with generated bound SQL, transactions, undo/redo, dirty indicators.
 - **Explicit save**: "Save a copy" download everywhere; optional "Save to original" via File System Access API where supported with changed-on-disk/WAL conflict checks.
 - **Schema editing v1**: create/drop table/index, add/rename column using SQLite's rebuild flow with DDL preview and unsupported-schema refusals.

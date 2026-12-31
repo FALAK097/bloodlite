@@ -2,7 +2,7 @@
 
 **Live:** https://bloodlite.morrowoodstudio.dev  
 **Source:** https://github.com/FALAK097/bloodlite  
-**Status:** experimental preview · read-only · [SPEC.md](SPEC.md) is the release contract
+**Status:** experimental read-only build · [SPEC.md](SPEC.md) is the release contract
 
 Bloodlite is a local, offline-capable SQLite viewer built on [Blood](https://blood-lang.org/), `bsqlite` and WebAssembly. A synthetic Bookshop database is bundled so the complete workflow works without an account, backend, installation or network connection after the app has loaded.
 
@@ -23,17 +23,20 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 ## Opening and browsing
 
 - **Start screen** with file picker, drag-and-drop and one-click Bookshop sample.
-- **Standalone SQLite snapshots** up to 16 MiB, 100 ordinary tables and 128 columns, subject to schema/page budgets. Invalid headers, WAL mode, oversized files and unsupported snapshots are refused with local guidance.
-- **Explorer** with live table search, object counts, compact mobile drawer and keyboard navigation.
+- **Bundled million-row seed:** Bookshop tables plus a deterministic `records` table with **1,000,000 rows**, gzip-embedded and unpacked locally.
+- **Standalone SQLite snapshots** up to **100 MiB**, 100 ordinary tables and 128 columns, subject to schema/page budgets. Invalid headers, WAL mode, oversized files and unsupported snapshots are refused with local guidance.
+- **Explorer** with object counts, Hugeicons, compact mobile drawer and keyboard navigation; table/column search and every command live in the Ctrl/⌘ K command palette.
 - **Data grid** with sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number distinction, 100-row pages, Previous/Next/Jump, deterministic sorting and literal `contains` filtering.
 - **Wide-grid virtualization** on both axes for tables above 32 columns; rows and columns recycle while keeping focus and selection stable. Benchmarked 4.5× faster diagonal traversal with ~198 mounted cells instead of ~2,778 on a 100-column fixture.
 - **Column controls** to reorder by drag, resize, hide, pin and reset layout; virtual rows can be disabled for a full 100-row page.
 - **Selection and copy** with click, Shift-click rectangles, keyboard arrows/Home/End/Page Up/Down, Ctrl/⌘ A page selection and spreadsheet-safe TSV copy.
 - **Structure** view with original DDL, column metadata and declared foreign keys.
-- **Other objects** view for inert definitions of indexes, triggers, views and other schema objects.
+- **Other objects** full-page view for inert definitions of indexes, triggers, views and other schema objects.
 
 ## Investigation workflow
 
+- **Full-page tools** for Schema map, Other objects, Search all, Database info and Compare snapshot, with Back/Escape restoring the previous grid/filter/scroll state.
+- **Custom components:** accessible custom dropdown listboxes (synced with hidden native selects for form semantics), custom Hugeicons checkboxes, icon buttons and polished dialogs/tables/tabs; Hugeicons are bundled locally as `icons.svg` and inline symbols.
 - **Filter dialog** with type-aware operators: equals, not equals, less/greater, ranges, literal contains, starts with, IS NULL and IS NOT NULL. `/` from a focused cell opens literal contains.
 - **Schema map** searches table and column names and visualises declared foreign-key relationships; single-column arrows open the referenced record.
 - **Record inspector** shows typed fields, bounded JSON preview, potential Unix timestamp hints, hex/binary preview and a download button for binary cells. **View related record** resolves a declared foreign key inside the inspector; Escape returns to the exact original cell.
@@ -41,7 +44,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 - **Explore** profiles distinct values and frequencies on the current page.
 - **Compare snapshot** opens an isolated second worker and compares schema definitions plus small keyed tables, listing added, removed and changed records.
 - **Database info** shows file size, page size, page count, encoding, engine/browser/locality status and limits.
-- **Command menu** (`Ctrl/⌘ K`) groups actions, tables and views; keyboard shortcuts cover open, run query, filter, help and command search.
+- **Command palette** (`Ctrl/⌘ K`) is the primary navigation: grouped Actions, Tables, Tools and Queries with relevance search over labels, keywords and column names, Hugeicons, shortcut hints and full keyboard navigation.
 
 ## SQL workspace
 
@@ -70,7 +73,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 | Layer | Implementation |
 |---|---|
-| SQLite engine | Pinned `anomalyco/blood` `bsqlite.cabi` built to `wasm32` with Blood, Binaryen `-Oz`, capped at 128 MiB memory. |
+| SQLite engine | Pinned `anomalyco/blood` `bsqlite.cabi` built to `wasm32` with Blood, Binaryen `-Oz`, capped at 384 MiB memory. |
 | Viewer engine logic | [viewer.blood](viewer.blood): header validation, identifier quoting, browse SQL construction, bound predicates, pagination helpers, typed CSV/JSON serialization, read-only plan check and **the restricted SELECT grammar/validator** (migrated from JavaScript). |
 | UI chrome | [chrome.blood](chrome.blood) compiled with Blood Web and a patched, trimmed local DOM adapter. |
 | Host adapter | Thin `host.js`, `workspace.js`, `worker.js`, `bridge.js` transport/render code for browser APIs, DOM events, worker messaging and WASM ABI marshalling. |
@@ -78,12 +81,12 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 See [BLOOD-OWNERSHIP.md](BLOOD-OWNERSHIP.md) for the module-by-module migration manifest.
 
-## Preview limitations
+## Known limitations
 
 - Read-only by design: cell editing, schema editing, writes, transactions and saving changes are not available in this build.
 - Restricted SELECT grammar rather than arbitrary SQLite SQL; some valid SQLite syntax is rejected and comments/PRAGMA/EXPLAIN are not supported.
 - One standalone database per tab; no multi-tab database sessions, WAL/journal recovery, encrypted databases or remote URLs.
-- 16 MiB snapshot cap, 100-row pages, one sort key and one bound predicate at a time in the data grid; no lazy pager.
+- 100 MiB snapshot cap, 100-row pages, one sort key and one bound predicate at a time in the data grid; no lazy pager.
 - Large cells over 4 KiB can cause page refusal; JSON preview can round numbers; typed exports support REAL and BLOB values up to 4 KiB per cell.
 - Busy-worker cancellation still relies on a watchdog/worker termination and misses the 250 ms release target; session recovery is incomplete.
 - No service worker or installable offline cache under the v1 privacy contract; a fresh visit needs network access.

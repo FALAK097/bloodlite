@@ -4,7 +4,7 @@ import gzip
 import json
 import hashlib
 import shutil
-from fixture import sample, query
+from fixture import demo, query
 
 
 def leb(n):
@@ -35,7 +35,7 @@ def bounded(data):
             assert uint() == 1
             flags = uint()
             minimum = uint()
-            maximum = min(uint(), 2048) if flags == 1 else 2048
+            maximum = min(uint(), 6144) if flags == 1 else 6144
             assert flags in (0, 1) and pos == end and minimum <= maximum
             body = bytes([1, 1]) + leb(minimum) + leb(maximum)
             return data[:start] + bytes([5]) + leb(len(body)) + body + data[end:]
@@ -70,7 +70,7 @@ js = (
     + "const binary="
     + encode(gzip.compress(bounded(Path("engine.wasm").read_bytes()), compresslevel=9, mtime=0))
     + ", sample="
-    + encode(sample())
+    + encode(gzip.compress(demo(), compresslevel=9, mtime=0))
     + ", workerSource="
     + json.dumps(worker)
     + ";\n"
@@ -90,4 +90,3 @@ for file in assets.iterdir():
     if file.name not in html:
         file.unlink()
 shutil.copy("icon.svg", out)
-shutil.copy("icons.svg", out)

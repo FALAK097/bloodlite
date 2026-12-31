@@ -14,7 +14,7 @@ pub fn view(db: u64, action: u32, key: i64, mut stmt: u64) -> i32 {
 
 @export("bsqlite_header")
 pub fn header(h: [u8], size: u64) -> i32 {
-    if size > 16777216 { return -2 }
+    if size > 104857600 { return -2 }
     if h.len != 100 { return -1 }
     let magic = b"SQLite format 3\x00"
     for i in 0..16 { if h[i] != magic[i] { return -1 } }

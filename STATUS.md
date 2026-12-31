@@ -1,6 +1,6 @@
 # Engineering status
 
-This repository is a reduced preview. A passing subset does not certify any complete release gate.
+This repository is a reduced read-only build. A passing subset does not certify any complete release gate.
 
 ## Ownership and pins
 
@@ -17,16 +17,16 @@ This repository is a reduced preview. A passing subset does not certify any comp
 | host.js | Browser APIs, event handling, dialogs, grid rendering, session UI and request dispatch. Some screen state and behavior still live here. DB-02 remains incomplete. |
 | worker.js | Versioned message routing, metadata cache, four bounded snapshot pages, catalog checks and relationship transport. Further state and policy migration to Blood is required. |
 | bridge.js | ABI calls, typed memory access, decimal-safe BigInt transport, bounded batches, no dynamic SQL construction |
-| build.py | Checks the WASM memory section, caps it at 2,048 pages, embeds bytes and static worker source, and fingerprints assets |
+| build.py | Checks the WASM memory section, caps it at 6,144 pages (384 MiB), embeds bytes and static worker source, and fingerprints assets |
 
-The engine can prepare statements and report statement information. That interface alone does not authorize nested functions, schema expressions or every implicit operation. The restricted SELECT parser in viewer.blood tokenizes, authorizes and reconstructs statements for a read-only plan check in the same engine module. workspace.js currently owns editor state, selection and comparison UI. These adapters still require review and migration toward the Blood ownership goal. The preview's conservative DDL guard can refuse ordinary tables. It is not a full schema validator. The worker must be reviewed before handling adversarial snapshots.
+The engine can prepare statements and report statement information. That interface alone does not authorize nested functions, schema expressions or every implicit operation. The restricted SELECT parser in viewer.blood tokenizes, authorizes and reconstructs statements for a read-only plan check in the same engine module. workspace.js currently owns editor state, selection and comparison UI. These adapters still require review and migration toward the Blood ownership goal. The conservative DDL guard can refuse ordinary tables. It is not a full schema validator. The worker must be reviewed before handling adversarial snapshots.
 
 ## Release checklist
 
 | Requirements | Evidence and open work |
 | --- | --- |
 | DB-01, SEC-03, T03–04 | External SQLite fixture, read-only image, denied direct mutations, bound lookup, fixed join and signed extrema tested. Closed SELECT grammar tested. Full semantic authorization and independent review pending. |
-| UX-01–06, DB-04, T01–02, T06–07 | Chromium offline demo and second file, inspector return, paging, NULL and literal filters, unusual names, binary lengths, REALs, WITHOUT ROWID and schema tested in part. Deep offsets, ties, composite links, view support, continuous cross-page scrolling, long fields and malformed structures need work. |
+| UX-01–06, DB-04, T01–02, T06–07 | Chromium offline demo with 1,000,000-row seed table and second file, command palette, custom components, full-page tools, inspector return, paging, NULL and literal filters, unusual names, binary lengths, REALs, WITHOUT ROWID and schema tested. Deep offsets, ties, composite links, view support, continuous cross-page scrolling, long fields and malformed structures need work. |
 | DB-03, SEC-01–02, T05, T08 | Session IDs, stale response checks, cancellation, storage and HTTP request checks. Busy-loop test misses target. Back/forward cache, worker traffic and full privacy audit pending. |
 | UX-07–08, SEC-04–05, T09–10, T15 | Fixed sample join, typed JSON and protected CSV. Differential suite checks cross-page export and formula prefixes. Restricted SQL editor, session history, rectangular selection, combined predicates and capped database search implemented. Full SQL coverage and lossless streaming export pending. |
 | UX-09–10, T11 | Keyboard drill-down, Escape, theme, 375 px emulation, bad-file recovery tested. Labelled dialogs, live status, keyboard column resize/reorder, focus retention, close confirmation, modal drop guard and mobile search/commands added. Screen readers, physical touch devices, zoom and comprehensive layout review pending. |
@@ -35,6 +35,6 @@ The engine can prepare statements and report statement information. That interfa
 
 ## Deployment and rollback
 
-**Current preview origin:** https://bloodlite.morrowoodstudio.dev (Cloudflare Pages project `bloodlite` connected to GitHub `FALAK097/bloodlite` branch `main`; custom domain via `deploy/edge` proxy). The published `dist/` is committed so the Pages image does not run the pre-alpha Blood toolchain; every push to `main` triggers a production deployment.
+**Current origin:** https://bloodlite.morrowoodstudio.dev (Cloudflare Pages project `bloodlite` connected to GitHub `FALAK097/bloodlite` branch `main`; custom domain via `deploy/edge` proxy). The published `dist/` is committed so the Pages image does not run the pre-alpha Blood toolchain; every push to `main` triggers a production deployment.
 
-This is still a preview origin, not a certified release. Before any release claim, archive dist with its hashes, disable injected analytics/script rewriting/HTML rewriting/preview builds from untrusted branches, keep credentials outside the build, verify response headers from `_headers`, MIME types, no redirects, no added scripts, offline sample and local-file workflow on a synthetic preview, and promote the identical artifact. On a privacy or correctness regression, roll back to the last verified Pages deployment or publish a maintenance page. Tell users to close affected tabs. Existing tabs cannot be forcibly updated.
+This is still an unreviewed origin, not a certified release. Before any release claim, archive dist with its hashes, disable injected analytics/script rewriting/HTML rewriting/preview builds from untrusted branches, keep credentials outside the build, verify response headers from `_headers`, MIME types, no redirects, no added scripts, offline sample and local-file workflow on a synthetic fixture, and promote the identical artifact. On a privacy or correctness regression, roll back to the last verified Pages deployment or publish a maintenance page. Tell users to close affected tabs. Existing tabs cannot be forcibly updated.

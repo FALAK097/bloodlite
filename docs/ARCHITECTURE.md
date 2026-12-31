@@ -8,7 +8,7 @@ Bloodlite is a static, local-only SQLite viewer built with [Blood](https://blood
 index.html + style.css
         │
         └── one fingerprinted module (dist/assets/*.js)
-              ├── Blood Web UI island (chrome.wasm, theme/help/privacy chrome)
+              ├── Blood Web UI island (chrome.wasm, theme/help chrome with inline Hugeicons)
               ├── compressed Blood engine (engine.wasm embedded as gzip base64)
               ├── Bookshop sample snapshot
               ├── worker source (bridge + worker router)
@@ -21,7 +21,7 @@ Browser main thread
 Dedicated Blob Web Worker (per open database, one pristine boot worker reused once)
         │  bridge.js typed ABI calls into Blood WASM
         ▼
-Blood engine WASM (no host imports, memory capped at 2,048 pages / 128 MiB)
+Blood engine WASM (no host imports, memory capped at 6,144 pages / 384 MiB)
         │  bsqlite.cabi: read-only image open, prepare/step, typed cells
         ▼
 In-memory copy of the SQLite snapshot (never written back to the File)
@@ -29,8 +29,8 @@ In-memory copy of the SQLite snapshot (never written back to the File)
 
 ## Where Blood runs
 
-- **`viewer.blood` → `engine.wasm`** (compiled with pinned Blood `0.0.26` and `bsqlite.cabi` at `3a4ccc4d…`, optimized with Binaryen `-Oz`): header validation, quoted identifier generation, bound browse/filter/sort SQL, catalog checks, typed CSV/JSON serialization, page/link helpers, SELECT grammar/validator and read-only prepared-statement plan check.
-- **`chrome.blood` → `chrome.wasm`** (compiled with pinned Blood Web `49f7dca…`): theme/help/privacy chrome island using the generic `bw_open`/`bw_mount`/`bw_event` island ABI.
+- **`viewer.blood` → `engine.wasm`** (compiled with pinned Blood `0.0.26` and `bsqlite.cabi` at `3a4ccc4d…`, optimized with Binaryen `-Oz`): header validation up to 100 MiB, quoted identifier generation, bound browse/filter/sort SQL, catalog checks, typed CSV/JSON serialization for INTEGER/REAL/TEXT/BLOB/NULL, page/link helpers, the complete SELECT grammar/validator and read-only prepared-statement plan check.
+- **`chrome.blood` → `chrome.wasm`** (compiled with pinned Blood Web `49f7dca…`): theme/help chrome island using the generic `bw_open`/`bw_mount`/`bw_event` island ABI and Hugeicons `<use>` symbols from the inline sprite.
 - The JavaScript `select.js` parser has been **removed**; the closed SELECT tokenizer, validator and reconstructor now live in `viewer.blood` and are exported as `bsqlite_select`. `BLOOD-OWNERSHIP.md` tracks the module-by-module manifest.
 
 Browser capabilities that cannot run inside a freestanding WASM module stay in the audited host adapter: file picking and `File.slice()` reads, `DecompressionStream`, `WebAssembly.compile`, `Worker` creation/termination and watchdog, `postMessage` transport, DOM insertion/events, `<dialog>`, clipboard writes, Blob downloads, and the trimmed Blood Web DOM patcher.
@@ -62,14 +62,14 @@ Cells are typed across the ABI: NULL (`null`), signed 64-bit integers (`BigInt`,
 - The database file is opened read-only with the engine reader flag; no writable filesystem, network, extension loader or host import exists in the WASM module.
 - SQL read policy is a closed reconstructed SELECT grammar; identifiers are derived only from the validated catalog and quoted, values are bound parameters, and the prepared plan must report read-only before stepping.
 - The Content Security Policy disallows all network connections and third-party resources; workers are Blob-constructed from the build-generated source. See [`_headers`](../_headers).
-- Browser input bytes are treated as untrusted only within the documented preview envelope; the parser and schema paths have not received an independent security audit.
+- Browser input bytes are treated as untrusted only within the documented limits; the parser and schema paths have not received an independent security audit.
 
 ## Build pipeline
 
 1. `bootstrap.sh` fetches pinned Blood, Blood Web, LLVM/Binaryen tooling and builds in a disposable directory (Linux x86-64 path; macOS can use the published arm64 Blood compiler with the same `compile.sh`/`web.sh` steps).
 2. `compile.sh` copies `viewer.blood` into the pinned `bsqlite.cabi` checkout and builds `engine.raw.wasm`; `optimize.sh` runs Binaryen `-Oz --all-features` to produce `engine.wasm`.
 3. `web.sh` builds the trimmed theme island into `chrome.wasm` and generates a safe `patcher.js` without dynamic hooks or trusted-HTML insertion.
-4. `build.py` caps WASM memory to 2,048 pages, gzip-compresses the engine, embeds engine/UI WASM/sample/worker source as build-generated constants, fingerprints CSS/JS and writes `dist/` with `_headers`.
+4. `fixture.demo()` generates the deterministic Bookshop + 1,000,000-row `records` database; `build.py` caps WASM memory to 6,144 pages (384 MiB), gzip-compresses the engine and demo, embeds engine/UI WASM/sample/worker source as build-generated constants, fingerprints CSS/JS and writes `dist/` with `_headers`, `icon.svg` and `icons.svg`.
 
 ## Deployment shape
 

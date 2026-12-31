@@ -7,7 +7,7 @@ const data = Buffer.from(image, 'base64')
 for (const n of [0, 50, 99, 512, 1000, data.length - 1])
   assert.equal(e.header(data.subarray(0, Math.min(n, 100)), n), -1)
 const head = data.subarray(0, 100)
-assert.equal(e.header(head, 16777217), -2)
+assert.equal(e.header(head, 104857601), -2)
 for (const offset of [0, 16, 18, 19]) {
   const bad = Buffer.from(head)
   bad[offset] = offset < 18 ? 3 : 2

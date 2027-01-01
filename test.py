@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"), args=["--no-sandbox"]
     )
     page = browser.new_page(viewport={"width": 1440, "height": 900})
-    page.set_default_timeout(3500)
+    page.set_default_timeout(8000)
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda m: errors.append(str(m)))

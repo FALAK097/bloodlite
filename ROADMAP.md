@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: **working read-only preview**. The goal is the smallest, fastest, best local-only SQLite viewer and editor in the browser, with product logic owned by [Blood](https://blood-lang.org/) and no cloud processing or storage of user data.
+Status: **feature-complete read-only preview** (not independently security audited). The goal is the smallest, fastest, best local-only SQLite viewer and editor in the browser, with product logic owned by [Blood](https://blood-lang.org/), no cloud processing or storage of user data, and only on-device convenience persistence (theme, workspace and current snapshot; cleared on Close except the theme preference). The GitHub Actions `Verify` workflow covers build, engine, SQL grammar and browser tests. Remaining post-launch items are tracked below.
 
 See [STATUS.md](STATUS.md) for the current release-gate evidence and [SPEC.md](SPEC.md) for the contract.
 
@@ -34,6 +34,12 @@ See [STATUS.md](STATUS.md) for the current release-gate evidence and [SPEC.md](S
    - Confirm close when drafts, running work or pending exports exist; block drops while a modal is open.
    - Add table-wide Find separate from the single bound filter.
 
+## Post-launch checklist
+
+- Cooperative <250 ms cancellation that preserves drafts and snapshot state.
+- Larger-file/lazy-pager envelope, continuous pagination and streamed exports.
+- Broader read-only SQL coverage, accessibility review, cross-browser and physical-mobile tests, and an independent security audit before any release claim.
+
 ## P1 — Viewer parity
 
 - Multi-sort up to three keys with visible precedence; combined AND filters as removable chips with type-aware binding.
@@ -42,7 +48,7 @@ See [STATUS.md](STATUS.md) for the current release-gate evidence and [SPEC.md](S
 - Structure view with indexes/uniqueness, inbound and outbound foreign keys, triggers and copyable highlighted DDL.
 - CSV/JSON import into a table with preview and transaction (when editing lands).
 - Search-in-table across text columns with debounce, cancellation and explicit scan scope.
-- Release/ops: the GitHub Actions `Verify` CI workflow (Linux build and browser tests) and macOS-portable `web.sh` are shipped; add macOS CI, reproducible artifact hashes, live-origin deployment checks, cross-browser matrix (Chromium, Firefox, WebKit/Safari), physical mobile tests, independent security review and rollback runbook.
+- Release/ops: the GitHub Actions `Verify` CI workflow (Linux build and browser tests), macOS-portable `web.sh`, static Cloudflare Pages deployment at https://bloodlite.morrowoodstudio.dev with no backend/Worker, strict CSP and `Cache-Control: public, no-transform` are shipped; add macOS CI, reproducible artifact hashes, live-origin deployment checks, cross-browser matrix (Chromium, Firefox, WebKit/Safari), physical mobile tests and independent security review (rollback steps are in [DEPLOYMENT.md](DEPLOYMENT.md)).
 
 ## P2 — Blood ownership migration
 

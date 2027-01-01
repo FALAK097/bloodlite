@@ -2,20 +2,20 @@
 
 **Live:** https://bloodlite.morrowoodstudio.dev  
 **Source:** https://github.com/FALAK097/bloodlite  
-**Status:** experimental read-only build · [SPEC.md](SPEC.md) is the release contract
+**Status:** feature-complete read-only preview · [SPEC.md](SPEC.md) is the release contract · not independently security audited
 
 Bloodlite is a local, offline-capable SQLite viewer built on [Blood](https://blood-lang.org/), `bsqlite` and WebAssembly. A synthetic Bookshop database is bundled so the complete workflow works without an account, backend, installation or network connection after the app has loaded.
 
-Live: https://bloodlite.morrowoodstudio.dev · Screenshot gallery: [docs/screenshots](screenshots/README.md). The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/ (ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace type, sharp borders, original stacked-pages mark recolored Blood red in `icon.svg`, optional light theme, no green/teal accents). See `style.css`.
+Live: https://bloodlite.morrowoodstudio.dev · Source: https://github.com/FALAK097/bloodlite · Screenshot gallery (19 captures including sidebar collapse and database switcher): [docs/screenshots](screenshots/README.md). The interface uses its own original stacked-pages mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace type and sharp borders (ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents). The dark Blood theme is default; a light theme is optional. See `style.css`.
 
 ## Privacy and locality
 
 | Capability | What it means |
 |---|---|
 | Local processing | The SQLite engine runs in a browser Web Worker as an import-free Blood WebAssembly module. |
-| No uploads | Database bytes, filenames, searches, queries and results stay in the tab. No application backend, API, analytics, fonts, CDNs or third-party scripts exist. |
+| No uploads | Database bytes, filenames, searches, queries and results are never uploaded. No application backend, API, analytics, fonts, CDNs or third-party scripts exist; CSP sets `connect-src 'none'`. |
 | Strict content policy | The shipped `_headers` sets `default-src 'none'`, `connect-src 'none'`, `script-src 'self' 'wasm-unsafe-eval'`, `worker-src blob:` and `frame-ancestors 'none'`. |
-| No hidden persistence | No cookies, `localStorage`, `sessionStorage`, IndexedDB, Cache API, OPFS or service worker are used. Closing the database clears the session and terminates workers. |
+| Local on-device persistence | `localStorage` `bloodlite.theme` stores the theme preference (`auto`/`dark`/`light`); `bloodlite.workspace` stores workspace UI state (current table, tab, per-table filter/sort/page/layout, SQL drafts/history/cursor draft, sidebar collapsed); IndexedDB `bloodlite-local` store `kv` key `snapshot` stores the current database snapshot as a File/Blob (or `{demo:true}` for the bundled demo). No cookies, `sessionStorage`, Cache API, OPFS or service worker are used. Close database clears the workspace key and snapshot record and terminates workers; only the theme preference remains. Data stays in this browser profile until Close or clearing site data. |
 | Read-only original | Files are opened as a memory copy with reader-only engine flags. The original file is never written. |
 | Offline after Ready | After the local engine initializes, network access can be disconnected and the full sample, second-file, query, inspect, export and close flows continue to work. |
 | Verifiable output | Typed JSON preserves signed 64-bit integers as decimal strings and NULL explicitly. CSV prefixes formula-like text with `'`; spreadsheet behaviour varies. |
@@ -24,11 +24,13 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Opening and browsing
 
-- **Start screen** with file picker, drag-and-drop and one-click Bookshop sample.
+- **Start screen** with file picker, drag-and-drop, one-click Bookshop sample and the “Made by MorrowoodStudio” credit link; the header carries the GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`) alongside theme and help.
+- **Durable local restore:** refreshing or reopening restores the current database snapshot (user files stored only in this browser's local IndexedDB; the demo is regenerated from embedded bytes) and the workspace state locally with zero cloud upload; Close database clears the snapshot and workspace and terminates workers, leaving only the theme preference.
+- **Theme preference:** Blood dark default with light/dark/auto control in the header, initialized from saved `bloodlite.theme` and persisted across refresh/return; no green/teal accents.
 - **Bundled million-row seed:** Bookshop tables plus a deterministic `records` table with **1,000,000 rows**, gzip-embedded and unpacked locally.
 - **Standalone SQLite snapshots** up to **100 MiB** under a 384 MiB WASM ceiling (verified opening a 103.6 MB file), 100 ordinary tables and 128 columns, subject to schema/page budgets. Invalid headers, WAL mode, oversized files and unsupported snapshots are refused with local guidance.
-- **Explorer** with object counts, Hugeicons, compact mobile drawer, keyboard navigation and a collapsible sidebar toggle; table/column search and every command live in the Ctrl/⌘ K command palette.
-- **Session database switcher:** the header database menu and command palette **Databases** group list up to 8 databases opened during the session for one-click switching; references are kept in memory only and cleared on Close.
+- **Explorer** with object counts, Hugeicons, compact mobile drawer, keyboard navigation and a collapsible sidebar toggle (collapsed state saved in workspace state); table/column search and every command live in the Ctrl/⌘ K command palette.
+- **Session database switcher:** the header database menu and command palette **Databases** group list up to 8 databases opened during the session for one-click switching; session switcher entries are in-memory only and cleared on Close, while the persisted snapshot covers the current database only.
 - **Data grid** with sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number distinction, 100-row pages, Previous/Next/Jump, deterministic sorting and literal `contains` filtering.
 - **Wide-grid virtualization** on both axes for tables above 32 columns; rows and columns recycle while keeping focus and selection stable. Benchmarked 4.5× faster diagonal traversal with ~198 mounted cells instead of ~2,778 on a 100-column fixture.
 - **Column controls** to reorder by drag, resize, hide, pin and reset layout; virtual rows can be disabled for a full 100-row page.
@@ -38,7 +40,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Investigation workflow
 
-- **Polished interactions:** clicking outside any dialog/palette backdrop dismisses it; custom dropdowns close independently without closing their parent dialog; compact spacing throughout; subtle “Made by MorrowoodStudio” backlink on the start screen.
+- **Polished interactions:** clicking outside any dialog/palette backdrop dismisses it; custom dropdowns close independently without closing their parent dialog; compact spacing throughout; persisted theme toggle, sidebar toggle, GitHub header link and subtle “Made by MorrowoodStudio” backlink on the start screen.
 - **Full-page tools** for Schema map, Other objects, Search all, Database info and Compare snapshot, with Back/Escape restoring the previous grid/filter/scroll state.
 - **Custom components:** accessible custom dropdown listboxes (synced with hidden native selects for form semantics), custom Hugeicons checkboxes, icon buttons and polished dialogs/tables/tabs; Hugeicons are bundled locally in the `icons.svg` sprite and inline symbols.
 - **Filter dialog** with type-aware operators: equals, not equals, less/greater, ranges, literal contains, starts with, IS NULL and IS NOT NULL. `/` from a focused cell opens literal contains.
@@ -54,7 +56,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 ## SQL workspace
 
 - **Multiple session drafts** (up to 12) with highlighting, line-number gutter, active-line indicator, `Ln X, Col Y` status, quote-aware bracket matching, multi-line Tab/Shift+Tab indentation, Enter auto-indent, simple Tab completion, identifier insertion, run selection and run current draft (`Ctrl/⌘ Enter`).
-- **History** of the last 20 successful statements in memory; restore inserts text without re-running. Clear history and close discard it.
+- **History** of the last 20 successful statements; restore inserts text without re-running. Drafts, history and cursor position are saved locally in workspace state and cleared by Clear history, Close or clearing site data.
 - **Visual query builder** combines up to six predicates with AND/OR, sort selection, SQL preview and "Open in SQL".
 - **Restricted read-only SELECT dialect** handled by the Blood validator: explicit aliases, INNER/LEFT joins (up to four), one non-recursive CTE, `IN` subqueries, grouping, ordering, selected aggregates, window functions, JSON functions and a closed function allowlist.
 - **Clear local errors** for unsupported SQL with the draft preserved; one read-only statement per run.
@@ -70,7 +72,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Accessibility, responsive design and appearance
 
-- Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the original stacked-pages mark recolored Blood red (`icon.svg`), with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header control uses the Blood Web chrome island.
+- Blood-inspired dark ink + crimson/red theme (palette, monospace type, sharp borders only; Blood-lang.org inspiration does not include borrowing its logo): ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header, with an optional light theme and no green/teal accents. Blood dark is the default. Tokens live in `style.css`; the header theme control uses the Blood Web chrome island initialized from the persisted `bloodlite.theme` preference (`auto`/`dark`/`light`).
 - Responsive layout: docked sidebar on desktop, collapsible compact navigation and mobile drawer, mobile table picker with keyboard navigation, SQL editor collapse toggle on short screens.
 - Roving grid tab stop, `aria-sort`, `aria-rowcount`, labelled dialogs, live status region, visible focus rings, forced-colors support and keyboard alternatives for column controls.
 - Touch target sizing on coarse pointers and reduced-motion-safe interactions.
@@ -98,7 +100,8 @@ Build tooling includes a macOS-portable `web.sh` and the GitHub Actions `Verify`
 - Large cells over 4 KiB can cause page refusal; JSON preview can round numbers; typed exports support REAL and BLOB values up to 4 KiB per cell.
 - Busy-worker cancellation still relies on a watchdog/worker termination and misses the 250 ms release target; session recovery is incomplete.
 - No service worker or installable offline cache under the v1 privacy contract; a fresh visit needs network access.
-- Not independently security audited. Use trusted synthetic snapshots.
+- Local persistence keeps the current snapshot and workspace in this browser profile until Close or clearing site data; it is not encrypted and does not sync across devices or tabs. Session database switcher entries beyond the current snapshot are memory-only. Older privacy-report numbers predate local persistence and have not been rerun.
+- Not independently security audited; this feature-complete preview is read-only and browser tests cover Chromium only. Remaining post-launch items: <250 ms session-preserving cancellation, lazy pager/larger-file envelope, streamed exports, broader read-only SQL coverage, accessibility and cross-browser/physical-mobile testing, independent security audit, and post-v1 editing. CI runs the `Verify` workflow (`.github/workflows/ci.yml`).
 
 ## Roadmap
 

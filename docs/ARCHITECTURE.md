@@ -5,15 +5,15 @@ Bloodlite is a static, local-only SQLite viewer built with [Blood](https://blood
 ## Runtime shape
 
 ```text
-index.html + style.css + icon.svg + icons.svg (Hugeicons sprite)
+index.html + style.css + icon.svg (original stacked-pages mark, Blood red #dc1f3a) + icons.svg (Hugeicons sprite)
         │
         └── one fingerprinted module (dist/assets/*.js)
               ├── Blood Web UI island (chrome.wasm, theme/help chrome with inline Hugeicons)
               ├── compressed Blood engine (engine.wasm embedded as gzip base64)
               ├── Bookshop sample snapshot
               ├── worker source (bridge + worker router)
-              ├── host.js  (browser APIs, DOM rendering, dialogs, session lifecycle)
-              └── workspace.js (editor/workspace interactions and grid helpers)
+              ├── host.js  (browser APIs, DOM rendering, dialogs, session lifecycle, local persistence)
+              └── workspace.js (editor/workspace interactions, grid helpers, workspace snapshot/restore)
 
 Browser main thread
         │  postMessage({v, id, sid, request|file|module})
@@ -30,10 +30,10 @@ In-memory copy of the SQLite snapshot (never written back to the File)
 ## Where Blood runs
 
 - **`viewer.blood` → `engine.wasm`** (compiled with pinned Blood `0.0.26` and `bsqlite.cabi` at `3a4ccc4d…`, optimized with Binaryen `-Oz`): header validation up to 100 MiB (a 103.6 MB file has been opened), quoted identifier generation, bound browse/filter/sort SQL, catalog checks, lossless typed CSV/JSON serialization preserving INTEGER, REAL, TEXT, BLOB/base64 and NULL, exact filtered row count via `bsqlite_count`, page/link helpers, the complete SELECT grammar/validator and read-only prepared-statement plan check. Memory is capped at 6,144 pages (384 MiB).
-- **`chrome.blood` → `chrome.wasm`** (compiled with pinned Blood Web `49f7dca…`): theme/help chrome island using the generic `bw_open`/`bw_mount`/`bw_event` island ABI and Hugeicons `<use>` symbols from the inline sprite.
+- **`chrome.blood` → `chrome.wasm`** (compiled with pinned Blood Web `49f7dca…`): theme/help chrome island using the generic `bw_open`/`bw_mount`/`bw_event` island ABI and Hugeicons `<use>` symbols from the inline sprite. The island is initialized from the saved `bloodlite.theme` preference so the light/dark/auto choice persists; the static header also includes the GitHub icon link.
 - The JavaScript `select.js` parser has been **removed**; the closed SELECT tokenizer, validator and reconstructor now live in `viewer.blood` and are exported as `bsqlite_select`. `BLOOD-OWNERSHIP.md` tracks the module-by-module manifest.
 
-Browser capabilities that cannot run inside a freestanding WASM module stay in the audited host adapter: file picking and `File.slice()` reads, `DecompressionStream`, `WebAssembly.compile`, `Worker` creation/termination and watchdog, `postMessage` transport, DOM insertion/events, `<dialog>`, clipboard writes, Blob downloads, and the trimmed Blood Web DOM patcher.
+Browser capabilities that cannot run inside a freestanding WASM module stay in the audited host adapter: file picking and `File.slice()` reads, `DecompressionStream`, `WebAssembly.compile`, `Worker` creation/termination and watchdog, `postMessage` transport, DOM insertion/events, `<dialog>`, clipboard writes, Blob downloads, local persistence (`localStorage`/IndexedDB), and the trimmed Blood Web DOM patcher.
 
 ## Message protocol (worker)
 
@@ -54,9 +54,19 @@ Every message carries `v` (protocol version), `id` (monotonic request ID), `sid`
 
 The worker keeps a bounded 8-page LRU result cache covering both browse and SQL pages, a per-table metadata cache and immutable snapshot state. Closing terminates the worker and clears the cache; replacement always uses a fresh worker before fully ingesting the new file.
 
+## Local persistence
+
+All persistence is on-device with zero cloud upload (`connect-src 'none'`, no backend or analytics):
+
+- `localStorage` key `bloodlite.theme` stores `auto`/`dark`/`light`; Blood dark is the default appearance and the preference survives refresh/return.
+- `localStorage` key `bloodlite.workspace` stores the workspace snapshot from `workspace.js`: current table, tab, per-table filter/sort/page/layout, SQL drafts/history/cursor draft and sidebar collapsed state.
+- IndexedDB database `bloodlite-local`, object store `kv`, key `snapshot` stores the current database snapshot as a `File`/`Blob`, or a `{demo:true}` marker for the bundled Bookshop sample (regenerated from embedded bytes). User files remain in this browser's local IndexedDB only.
+
+On boot `host.js` loads the snapshot and workspace and restores them together; `beforeunload`/`pagehide` flush pending UI state. **Close database** removes `bloodlite.workspace` and the `snapshot` record and terminates workers; only `bloodlite.theme` remains. The session database switcher (up to 8 opened files) is in-memory only and cleared on Close; the persisted snapshot covers only the current database. There are no cookies, `sessionStorage`, Cache API, OPFS entries, saved file handles or service worker. Tradeoff: snapshot and workspace stay in the browser profile until Close or clearing site data.
+
 ## Appearance
 
-The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the original stacked-pages mark recolored Blood red in `icon.svg`, with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and Hugeicons load from the local `icons.svg` sprite plus inline symbols.
+The interface uses its own original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents. Blood dark is the default; a light theme is optional. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and persists `bloodlite.theme`, Hugeicons load from the local `icons.svg` sprite plus inline symbols, and the header includes a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`).
 
 ## Value handling
 
@@ -66,7 +76,7 @@ Cells are typed across the ABI: NULL (`null`), signed 64-bit integers (`BigInt`,
 
 - The database file is opened read-only with the engine reader flag; no writable filesystem, network, extension loader or host import exists in the WASM module.
 - SQL read policy is a closed reconstructed SELECT grammar; identifiers are derived only from the validated catalog and quoted, values are bound parameters, and the prepared plan must report read-only before stepping.
-- The Content Security Policy disallows all network connections and third-party resources; workers are Blob-constructed from the build-generated source. See [`_headers`](../_headers).
+- The Content Security Policy disallows all network connections and third-party resources (`connect-src 'none'`); workers are Blob-constructed from the build-generated source. Local persistence lives only in this browser's `localStorage`/IndexedDB as documented above. See [`_headers`](../_headers).
 - Browser input bytes are treated as untrusted only within the documented limits; the parser and schema paths have not received an independent security audit.
 
 ## Build pipeline
@@ -78,4 +88,4 @@ Cells are typed across the ABI: NULL (`null`), signed 64-bit integers (`BigInt`,
 
 ## Deployment shape
 
-Cloudflare Pages project `bloodlite` serves the static `dist/` artifact from the GitHub repository at `bloodlite.pages.dev`; the custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the same Pages project with a proxied CNAME (Active, SSL enabled). The former `bloodlite-edge` Cloudflare Worker has been removed; no Cloudflare Worker, proxy or application backend exists. All application content, headers and CSP come from the committed artifact; `_headers` sets `public, no-transform` so the zone does not inject analytics beacons, and the strict CSP is verified on the live domain. No logs, analytics or database data are sent to Cloudflare beyond normal static-asset HTTP requests.
+Cloudflare Pages project `bloodlite` serves the static `dist/` artifact from the GitHub repository at `bloodlite.pages.dev`; the custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the same Pages project with a proxied CNAME (Active, SSL enabled). The former `bloodlite-edge` Cloudflare Worker has been removed; no Cloudflare Worker, proxy or application backend exists. All application content, headers and CSP come from the committed artifact; `_headers` sets `Cache-Control: public, no-transform` so the zone does not inject analytics beacons (the strict CSP would also block them), and the strict CSP is verified on the live domain. No logs, analytics or database data are sent to Cloudflare beyond normal static-asset HTTP requests. This is a feature-complete read-only preview without an independent security audit; remaining post-launch work is listed in [ROADMAP.md](../ROADMAP.md) and [STATUS.md](../STATUS.md).

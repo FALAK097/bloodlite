@@ -18,7 +18,7 @@ dist/
     <hash>.js       Blood engine (gzip WASM), UI island, sample, worker source, host adapters
 ```
 
-There is no runtime API, Worker, proxy, Functions, D1, KV, R2, server-side database or analytics. The former `bloodlite-edge` Worker has been removed; the custom domain is served directly by Pages. `dist/` is built locally or in CI (`.github/workflows/ci.yml`) with `bash bootstrap.sh` (Linux) or the macOS `compile.sh`/portable `web.sh` steps, then committed so Cloudflare Pages can publish it without rebuilding the pre-alpha Blood toolchain on the Pages image (the Pages build image's older glibc cannot execute the pinned Debian 13 LLVM binaries).
+There is no runtime API, Worker, proxy, Functions, D1, KV, R2, server-side database or analytics. The former `bloodlite-edge` Worker has been removed; the custom domain is served directly by Pages. `icon.svg` is the original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a`. `dist/` is built locally or in CI (`.github/workflows/ci.yml`) with `bash bootstrap.sh` (Linux) or the macOS `compile.sh`/portable `web.sh` steps, then committed so Cloudflare Pages can publish it without rebuilding the pre-alpha Blood toolchain on the Pages image (the Pages build image's older glibc cannot execute the pinned Debian 13 LLVM binaries).
 
 ## GitHub → Cloudflare Pages
 
@@ -30,7 +30,7 @@ The Cloudflare Pages project `bloodlite` is connected to `FALAK097/bloodlite` br
 - Production branch: `main`
 - Preview deployments: all branches
 
-Every push to `main` triggers a GitHub-connected Pages build and production deploy. A Pages production deploy is available at `https://bloodlite.pages.dev`.
+Every push to `main` triggers a GitHub-connected Pages build and production deploy. A Pages production deploy is available at `https://bloodlite.pages.dev`. The GitHub Actions `Verify` workflow (`.github/workflows/ci.yml`) runs build, engine, SQL grammar and browser tests on pushes and pull requests.
 
 ## Custom domain
 
@@ -80,7 +80,8 @@ python3 serve.py   # http://127.0.0.1:8000
 
 ## Privacy and security notes
 
-- No database bytes, filenames, queries, searches or results are sent to Cloudflare or any other party; only the static HTML/CSS/JS/icon requests reach the origin.
+- No database bytes, filenames, queries, searches or results are sent to Cloudflare or any other party; only the static HTML/CSS/JS/icon requests reach the origin. The strict CSP `connect-src 'none'` enforces zero egress. Local convenience persistence (theme, workspace state and current snapshot) stays in the user's browser profile: `localStorage` keys `bloodlite.theme`/`bloodlite.workspace` and IndexedDB `bloodlite-local` store `kv` key `snapshot`. Close database clears workspace and snapshot and terminates workers, leaving only the theme preference; this remains in the browser profile until Close or clearing site data.
+- Current status: feature-complete read-only preview on Cloudflare Pages with no backend; not independently security audited. Remaining post-launch items (cooperative cancellation, lazy pager/larger-file envelope, streamed exports, broader read-only SQL, accessibility/cross-browser/physical-mobile testing, independent security audit, post-v1 editing) are tracked in [ROADMAP.md](ROADMAP.md) and [STATUS.md](STATUS.md).
 - Do not enable Cloudflare Web Analytics, Browser Insights, script injection, HTML rewriting, preview builds from untrusted branches or automatic challenge injection on this origin.
 - A Cloudflare account token used for deployment must stay outside `dist/` and the browser build.
 - The current build processes only trusted synthetic snapshots pending independent security review. See [SECURITY.md](SECURITY.md) and [SPEC.md](SPEC.md) section 7.

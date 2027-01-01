@@ -1,3 +1,4 @@
+/* Bloodlite launch build · local-only SQLite viewer */
 // blood-dom.js — dependency-free BWOP v1 DOM-patch microkernel,
 // Tier 1 declarative ClientOps, Tier 2 lazy zero-import WASM islands, and Live SSE client.
 const MAGIC = 0x504f5742; // "BWOP" LE

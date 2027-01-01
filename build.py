@@ -66,7 +66,8 @@ ui = (
     + ";\n"
 )
 js = (
-    ui
+    "/* Bloodlite launch build · local-only SQLite viewer */\n"
+    + ui
     + "const binary="
     + encode(gzip.compress(bounded(Path("engine.wasm").read_bytes()), compresslevel=9, mtime=0))
     + ", sample="

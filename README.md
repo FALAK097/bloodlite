@@ -16,6 +16,16 @@
 
 Screenshot gallery (19 captures including collapsed sidebar and session database switcher): [docs/screenshots](docs/screenshots/README.md) · [FEATURES.md](FEATURES.md) · [ROADMAP.md](ROADMAP.md) · [WORKSPACE.md](WORKSPACE.md) · [FAQ](docs/FAQ.md)
 
+## Launch film
+
+[![Bloodlite launch poster — end card](launch-video/bloodlite-launch-poster.png)](launch-video/bloodlite-launch-1080p60.mp4)
+
+**26 s · 1080p60 · no voiceover · [watch the film (MP4)](launch-video/bloodlite-launch-1080p60.mp4) · [poster](launch-video/bloodlite-launch-poster.png) · [captions](launch-video/bloodlite-launch-captions.srt)**
+
+What it shows: the bundled **1,000,000-row** demo opening in **~160 ms**, `COUNT(*)` over 1,000,000 rows in **~26 ms**, and the whole app at **~2.5 MB gzipped** (production spot sample, 5 fresh contexts, 1 Jan 2027 — see [benchmarks/launch-2027-01-01.md](benchmarks/launch-2027-01-01.md)); filter → inspect → join → export; strict CSP (`connect-src 'none'`); local restore and dark/light/auto themes; and the Blood → WebAssembly engine running in a Web Worker.
+
+Read-only preview · Chromium-tested · not independently security audited. Production notes, plan and launch copy: [launch-video/README.md](launch-video/README.md) · [launch-video/PLAN.md](launch-video/PLAN.md) · [launch-video/SOCIAL.md](launch-video/SOCIAL.md).
+
 ## Theme
 
 Bloodlite uses its own original stacked-pages mark (the pre-existing Bloodlite logo) recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only an inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: a dark Notion-like `#191919` ground with `#202020` sidebar, Blood red `#dc1f3a` and `#ff4258` accents, and no green/teal accents. The dark theme is the default (`#191919` main, `#202020` sidebar); the light theme uses pure white/smoke-white surfaces (`#FFFFFF` main, `#FBFAF8` sidebar) with `#2C2C2B` default text and no grey shades. A light/dark/auto toggle lives in the header (auto follows the OS preference) via the Blood Web chrome island initialized from the saved `bloodlite.theme` preference (`auto`/`dark`/`light`), so the choice persists across refresh and return. Tokens and styles live in `style.css`. The header also has a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`) alongside the theme and help controls.

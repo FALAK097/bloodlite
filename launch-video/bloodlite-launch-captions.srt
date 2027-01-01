@@ -1,0 +1,144 @@
+1
+00:00:00,000 --> 00:00:01,500
+[logo] LOCAL SQLITE VIEWER
+Open SQLite. in your browser.
+
+2
+00:00:01,500 --> 00:00:03,000
+BLOODLITE
+Nothing leaves this tab.
+Read-only SQLite viewer · in your browser
+
+3
+00:00:03,000 --> 00:00:04,000
+BUNDLED RECORDS TABLE
+1,000,000 rows.
+gzip-embedded · unpacked locally · 100-row pages
+
+4
+00:00:04,000 --> 00:00:05,000
+1,000,000-ROW DEMO
+Opens in ~160 ms.
+[production spot sample · n=5 · 1 Jan 2027]
+
+5
+00:00:05,000 --> 00:00:06,000
+SQL WORKSPACE
+COUNT(*) in ~26 ms.
+SELECT COUNT(*) FROM records; → 1000000
+
+6
+00:00:06,000 --> 00:00:07,000
+THE WHOLE APP
+~2.5 MB gzipped.
+engine + UI + 1,000,000-row demo
+2.48 MB gzipped · 6.09 MB raw served
+
+7
+00:00:07,000 --> 00:00:08,000
+01 / FILTER
+Filter.
+id = 1042 → 1 row
+bound filter · exact Count rows
+
+8
+00:00:08,000 --> 00:00:09,000
+02 / INSPECT
+Inspect.
+View related record → Mira Shah
+foreign keys · typed fields · Esc returns to the exact cell
+
+9
+00:00:09,000 --> 00:00:10,000
+03 / JOIN
+Join.
+Mira Shah · 2 · 3749
+SQL workspace · read-only SELECT · Ctrl/⌘ Enter to run
+
+10
+00:00:10,000 --> 00:00:11,000
+04 / EXPORT
+Export.
+Typed JSON. Protected CSV.
+JSON Lines too · up to 5,000 rows / 1 MiB · typed values preserved
+
+11
+00:00:11,000 --> 00:00:12,500
+PRIVACY / LOCAL BY CONSTRUCTION
+No backend. No account. No analytics.
+no telemetry · no third-party scripts
+
+12
+00:00:12,500 --> 00:00:14,000
+SHIPPED HEADER · STRICT CSP
+connect-src 'none'
+strict policy on every static response
+Web Worker: bsqlite · Blood → WebAssembly
+
+13
+00:00:14,000 --> 00:00:15,000
+AFTER THE FIRST LOAD
+Works offline. after load.
+after Ready · zero post-ready requests
+Disconnect the network. Keep filtering, SQL and exports.
+
+14
+00:00:15,000 --> 00:00:17,000
+LOCAL PERSISTENCE
+Refresh. Still here.
+snapshot + workspace stay on this device
+Close database clears both · theme-only remains
+
+15
+00:00:17,000 --> 00:00:17,500
+THEME
+Dark.
+Blood dark default · #191919
+
+16
+00:00:17,500 --> 00:00:18,000
+THEME
+Light.
+Smoke-white light theme
+
+17
+00:00:18,000 --> 00:00:18,500
+THEME
+Auto.
+follows your OS preference · dark · light · auto
+
+18
+00:00:18,500 --> 00:00:19,000
+RESPONSIVE
+Desktop. Mobile.
+one app · responsive layout · Chromium-tested
+
+19
+00:00:19,000 --> 00:00:20,000
+BUILT IN BLOOD
+Written in Blood.
+viewer.blood + chrome.blood → WebAssembly
+built with Blood · bsqlite engine
+
+20
+00:00:20,000 --> 00:00:21,000
+READ-ONLY BY DESIGN
+Read-only by design.
+no edits · no writes
+original opened as a memory copy, never modified
+
+21
+00:00:21,000 --> 00:00:22,000
+UNDER THE HOOD
+Engine + SQL validation in Blood.
+viewer.blood → engine.wasm → Web Worker
+no host imports · 384 MiB WASM cap · read-only
+
+22
+00:00:22,000 --> 00:00:26,000
+Bloodlite · READ-ONLY PREVIEW
+A local SQLite viewer, written in Blood.
+bloodlite.morrowoodstudio.dev
+github.com/FALAK097/bloodlite
+No upload. No account. No backend.
+Made by MorrowoodStudio

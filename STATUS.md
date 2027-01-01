@@ -15,7 +15,7 @@ This repository is a reduced read-only build. A passing subset does not certify 
 | chrome.blood | Blood Web header controls and appearance state, reusing the generic upstream island ABI |
 | patcher.js | Generated from the pinned DOM adapter without automatic boot, remote hooks, template HTML or trusted HTML insertion |
 | host.js | Browser APIs, event handling, dialogs, grid rendering, session UI and request dispatch. Some screen state and behavior still live here. DB-02 remains incomplete. |
-| worker.js | Versioned message routing, metadata cache, four bounded snapshot pages, catalog checks and relationship transport. Further state and policy migration to Blood is required. |
+| worker.js | Versioned message routing, metadata cache, eight bounded LRU result pages including SQL pages, catalog checks and relationship transport. Further state and policy migration to Blood is required. |
 | bridge.js | ABI calls, typed memory access, decimal-safe BigInt transport, bounded batches, no dynamic SQL construction |
 | build.py | Checks the WASM memory section, caps it at 6,144 pages (384 MiB), embeds bytes and static worker source, and fingerprints assets |
 

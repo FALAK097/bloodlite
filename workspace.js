@@ -535,7 +535,7 @@ function openInfoPage() {
         ),
         make(
           'p',
-          'Local worker · four cached pages · no saved query history after close.',
+          'Local worker · eight cached result pages · no saved query history after close.',
         ),
         make(
           'p',

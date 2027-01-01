@@ -4,8 +4,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Bloodlite · SQLite viewer</title>
   <link rel="icon" href="icon.svg" />
-  <link rel="stylesheet" href="assets/674519bfdc63f0d3e721.css" />
-  <script type="module" src="assets/7cbda8f8efdb7eb4a149.js"></script>
+  <link rel="stylesheet" href="assets/4d33f27596fb2ed323f7.css" />
+  <script type="module" src="assets/b1db016cb87601cbddbc.js"></script>
   <svg id="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <symbol id="i-search" viewBox="0 0 24 24" fill="none">
     <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M17 17L21 21"/>
@@ -398,6 +398,7 @@
           <button id="insert" class="tool-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-insert"></use></svg>Insert</button>
         </div>
         <div class="code">
+          <pre aria-hidden="true" id="gutter" class="gutter"></pre>
           <pre aria-hidden="true" id="highlight"></pre>
           <textarea wrap="off" id="query" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="8192" aria-label="Read-only SQL"></textarea>
         </div>
@@ -405,6 +406,7 @@
           <button class="primary" id="run"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg>Run SELECT</button>
           <button id="syntax" class="tool-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"></use></svg>SQL help</button>
           <button id="fold" class="ghost" aria-expanded="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"></use></svg>Hide editor</button>
+          <small id="editorPos" class="editor-pos">Ln 1, Col 1</small>
           <small>Ctrl / ⌘ Enter · selection or full query</small>
         </div>
         <template id="demoQuery">SELECT c.name, COUNT(*) AS orders, SUM(o.total_cents) AS cents

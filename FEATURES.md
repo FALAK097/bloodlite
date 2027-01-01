@@ -48,7 +48,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## SQL workspace
 
-- **Multiple session drafts** (up to 12) with highlighting, simple Tab completion, identifier insertion, run selection and run current draft (`Ctrl/⌘ Enter`).
+- **Multiple session drafts** (up to 12) with highlighting, line-number gutter, active-line indicator, `Ln X, Col Y` status, quote-aware bracket matching, multi-line Tab/Shift+Tab indentation, Enter auto-indent, simple Tab completion, identifier insertion, run selection and run current draft (`Ctrl/⌘ Enter`).
 - **History** of the last 20 successful statements in memory; restore inserts text without re-running. Clear history and close discard it.
 - **Visual query builder** combines up to six predicates with AND/OR, sort selection, SQL preview and "Open in SQL".
 - **Restricted read-only SELECT dialect** handled by the Blood validator: explicit aliases, INNER/LEFT joins (up to four), one non-recursive CTE, `IN` subqueries, grouping, ordering, selected aggregates, window functions, JSON functions and a closed function allowlist.
@@ -59,6 +59,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 - **Typed JSON** and **spreadsheet-protected CSV** for the current query or filtered table result, bounded to 5,000 rows / 1 MiB, supporting INTEGER, REAL, TEXT, BLOB (base64) and NULL up to 4 KiB per cell.
 - **Page formats** for the current page: TSV, typed JSON Lines and Markdown, including hidden columns.
+- **Selected-rows export** to CSV, TSV, typed JSON and JSON Lines (all result columns in schema order, spreadsheet protection retained) from the Export dialog and command palette when a cell/range selection exists.
 - **Exact value copy** in the inspector with formula-text warning; clipboard access is write-only on an explicit gesture.
 - **Generic download filenames**; object URLs are revoked after the browser accepts the download.
 

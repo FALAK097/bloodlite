@@ -37,7 +37,7 @@ ORDER BY s.cents DESC;
 
 | Area | Available now | Boundaries |
 |---|---|---|
-| Query editor | 12 session drafts, SQL highlighting, simple Tab completion, identifier insertion, run selection, last 20 successful queries, clear history | One SELECT per run. 8,192 characters, bounded token count and nesting. Closing discards all drafts. |
+| Query editor | 12 session drafts, SQL highlighting, line numbers, active line, Ln/Col indicator, bracket matching, multi-line Tab/Shift+Tab, Enter auto-indent, simple Tab completion, identifier insertion, run selection, last 20 successful queries, clear history | One SELECT per run. 8,192 characters, bounded token count and nesting. Closing discards all drafts. |
 | Demo | Bundled Bookshop data plus a deterministic 1,000,000-row `records` table, embedded gzip-compressed and unpacked locally | Synthetic data only; generated outside the product. |
 | Query language | Explicit AS aliases, up to four INNER or LEFT joins per SELECT, one non-recursive CTE, IN subqueries, grouping, ordering, selected aggregates, window and JSON functions | Only supported ordinary tables and permitted expressions. No arbitrary SQL, comments, PRAGMA, EXPLAIN, writes, user functions or extensions. Engine and grammar errors can still reject valid SQLite syntax. |
 | Visual builder | Choose a table, combine up to six predicates with AND or OR, choose sort order and inspect SQL before running | One condition group. Values are text literals. Manually edit for numeric literals. |
@@ -46,7 +46,7 @@ ORDER BY s.cents DESC;
 | Search | Explicit case-insensitive substring search across supported tables. Matches text and numeric cells. One hit per row. Stop between batches | Up to 50,000 rows checked, 100 hits and 10 hits per table. Partial or skipped scans are labeled. No regex or index guarantees. |
 | Inspection | DDL, relationships, table and column search, header information, page frequency meters, JSON preview, potential Unix timestamps, hex and binary downloads | Schema cards are navigable. No automatic full scans, query plan visualizer or database-wide profiling. Large cells over 4 KiB can cause page refusal. JSON preview can round numbers. |
 | Comparison | Database info opens a second isolated worker. Table definitions compared as text. Matched tables support added, removed and changed record details | One comparison at a time. Record comparison requires identical DDL, one unique non-null primary key and at most 100 rows per table. Close the dialog to release the comparison. |
-| Export | Bounded full query CSV and typed JSON, plus current-page TSV, typed JSON Lines and Markdown | Full exports stop at 5,000 rows or 1 MiB and support INTEGER, REAL, TEXT, BLOB (base64) and NULL cells up to 4 KiB per cell. Page exports include hidden columns. Review before sharing. |
+| Export | Bounded full query CSV and typed JSON, current-page TSV, typed JSON Lines and Markdown, plus selected-rows CSV/TSV/typed JSON/JSON Lines | Full exports stop at 5,000 rows or 1 MiB and support INTEGER, REAL, TEXT, BLOB (base64) and NULL cells up to 4 KiB per cell. Page exports include hidden columns. Review before sharing. |
 | Privacy | Offline operation after Ready, local workers, clear on close, session-only history, no remote libraries or analytics | No installed cache or service worker under the current specification. First visits need connectivity. No independent security audit. |
 
 ## Open work

@@ -6,7 +6,7 @@
 
 **Character counts (raw, including spaces):** thread posts 243 / 272 / 276 / 249 / 266 / 259 / 267 (all ≤ 280; X shortens URL counting, so raw counts are conservative). Single post: 272. Show HN title: 76. Recount after any edit.
 
-**Media to attach (after G4 passes):**
+**Media to attach:**
 - `launch-video/bloodlite-launch-1080p60.mp4` — 26.000 s, 1920×1080, 60 fps, no voiceover, burned-in kinetic copy.
 - `launch-video/bloodlite-launch-poster.png` (or `.jpg`) — end card, f1500 (25.000 s).
 - Optional: `/Users/falakgala/Downloads/bloodlite-million-records.sqlite` (82.58 MiB, local only, **not in the repo**) — see §7.
@@ -169,7 +169,7 @@ Alt text is written against the locked shot list; re-check against the final pos
 
 ---
 
-## 5. GitHub / README launch block (draft — owner commits after X post 1 is live)
+## 5. GitHub / README launch block (already added to README.md; review before posting)
 
 Add near the top of `README.md`, under the intro/links block. Paths are relative to repo root; only publish once the MP4 and poster exist in `launch-video/`.
 

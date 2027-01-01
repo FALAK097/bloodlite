@@ -5,7 +5,7 @@
 **Format:** 26.000 s · 1920×1080 · 60 fps CFR · H.264 + AAC · no voiceover
 **Grid:** 120 BPM · 0.5 s/beat (30 frames) · 2.0 s/bar (120 frames) · 13 bars · 52 beats · 1,560 frames (f0–f1559)
 **Product:** https://bloodlite.morrowoodstudio.dev · https://github.com/FALAK097/bloodlite (MIT)
-**Status:** Plan + copy lock + final film built. Nothing posted or published. Owner must approve at gate G5. Final production record: §10.
+**Status:** Plan + copy lock + final film built and committed to the repo. Nothing posted to social channels or published as a release. Owner must approve at gate G5. Final production record: §10.
 **Companion doc:** [SOCIAL.md](SOCIAL.md) (post copy, alt text, pinned reply, do-not-claim list)
 
 ---
@@ -464,4 +464,4 @@ Built 1 January 2027.
 - `bloodshot qa --video ... --check-audio --strict-small-patch --strict-peak --json`: **`passed: true`**; 0 flash violations, 0 flash warnings, `strict_peak.passed: true` (raw cell peak 3 general / 3 saturated-red, at the limit of 3); audio `passed: true` at −16.04 LUFS integrated, true peak −2.10 dBTP, 0 clipped samples, 0 clicks; picture/audio duration 26.000/26.000 s, delta 0 ms; `--sync` against the WAV master matched 10 detected cuts at median offset −1.0 ms, p90 11.0 ms, worst −19.0 ms. Eighteen frozen spans are intentional design holds (static proof beats and the 22.0–26.0 end-card hold); they remain advisory warnings without holds, and with those exact `--hold` ranges (`qa/holds.txt`) `--strict-health` also passes with zero warnings (`qa/bloodshot-qa-strict-health.json`).
 - `ffprobe`: H.264 High, 1920×1080, yuv420p tv-range BT.709, 60/1 fps, 1560 frames; AAC-LC 48 kHz stereo, 26.000 s; container 26.000 s, 12,457,157 bytes, 3.83 Mbps.
 - No external downloads at runtime; all UI captures are from the local `dist/` build; no product code changed by the launch-video work.
-- Nothing was posted to X, LinkedIn, HN, Reddit, or GitHub Releases. Owner controls gate G5.
+- Nothing was posted to X, LinkedIn, HN, Reddit, or GitHub Releases; the film, docs and assets are committed to the public repo. Owner controls gate G5.

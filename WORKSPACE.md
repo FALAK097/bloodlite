@@ -8,6 +8,8 @@ Press **Ctrl/⌘ K** or click the wide header palette to search every table, col
 
 ## Navigation and selection
 
+Collapse the sidebar with the header sidebar toggle or command palette **Toggle sidebar**. Click the header database button to open the session database switcher (up to 8 opened files, in memory only) or the command palette **Databases** group. Clicking outside any dialog closes it.
+
 On compact screens open **Tables** and choose a table; use the header command palette (Ctrl/⌘ K) to jump to any table, column or action. Use **Hide editor** to give SQL results more space. The editor collapses automatically after a successful query with rows on short, narrow screens.
 
 Focus a grid cell and use arrows, Home, End or Page Up and Page Down. Hold Shift to extend a rectangle, including cells outside the viewport. Ctrl/⌘ C copies the selection as tab-separated values. Ctrl/⌘ A inside the grid selects the current page.

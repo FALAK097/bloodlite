@@ -27,7 +27,8 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 - **Start screen** with file picker, drag-and-drop and one-click Bookshop sample.
 - **Bundled million-row seed:** Bookshop tables plus a deterministic `records` table with **1,000,000 rows**, gzip-embedded and unpacked locally.
 - **Standalone SQLite snapshots** up to **100 MiB** under a 384 MiB WASM ceiling (verified opening a 103.6 MB file), 100 ordinary tables and 128 columns, subject to schema/page budgets. Invalid headers, WAL mode, oversized files and unsupported snapshots are refused with local guidance.
-- **Explorer** with object counts, Hugeicons, compact mobile drawer and keyboard navigation; table/column search and every command live in the Ctrl/⌘ K command palette.
+- **Explorer** with object counts, Hugeicons, compact mobile drawer, keyboard navigation and a collapsible sidebar toggle; table/column search and every command live in the Ctrl/⌘ K command palette.
+- **Session database switcher:** the header database menu and command palette **Databases** group list up to 8 databases opened during the session for one-click switching; references are kept in memory only and cleared on Close.
 - **Data grid** with sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number distinction, 100-row pages, Previous/Next/Jump, deterministic sorting and literal `contains` filtering.
 - **Wide-grid virtualization** on both axes for tables above 32 columns; rows and columns recycle while keeping focus and selection stable. Benchmarked 4.5× faster diagonal traversal with ~198 mounted cells instead of ~2,778 on a 100-column fixture.
 - **Column controls** to reorder by drag, resize, hide, pin and reset layout; virtual rows can be disabled for a full 100-row page.
@@ -37,6 +38,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Investigation workflow
 
+- **Polished interactions:** clicking outside any dialog/palette backdrop dismisses it; custom dropdowns close independently without closing their parent dialog; compact spacing throughout; subtle “Made by MorrowoodStudio” backlink on the start screen.
 - **Full-page tools** for Schema map, Other objects, Search all, Database info and Compare snapshot, with Back/Escape restoring the previous grid/filter/scroll state.
 - **Custom components:** accessible custom dropdown listboxes (synced with hidden native selects for form semantics), custom Hugeicons checkboxes, icon buttons and polished dialogs/tables/tabs; Hugeicons are bundled locally in the `icons.svg` sprite and inline symbols.
 - **Filter dialog** with type-aware operators: equals, not equals, less/greater, ranges, literal contains, starts with, IS NULL and IS NOT NULL. `/` from a focused cell opens literal contains.

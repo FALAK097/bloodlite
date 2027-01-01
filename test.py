@@ -37,6 +37,10 @@ with sync_playwright() as pw:
     assert page.locator("#mobileFind").count() == 0
     assert page.locator(".rail").count() == 0
     assert page.locator("header .brand .icon, header .brand svg").count() >= 1
+    credit = page.locator(".made-by a")
+    assert credit.get_attribute("href") == "https://morrowoodstudio.dev"
+    assert "noopener" in (credit.get_attribute("rel") or "")
+    assert "nofollow" not in (credit.get_attribute("rel") or "")
     probe = page.workers[0]
     requests.clear()
     page.context.set_offline(True)
@@ -50,6 +54,7 @@ with sync_playwright() as pw:
     assert page.locator("#filters .select-trigger").count() == 2
     click('.select-wrap[data-for="op"] .select-trigger')
     page.wait_for_selector(".select-menu")
+    page.wait_for_function("document.querySelectorAll('.select-option').length === 8")
     assert page.locator(".select-option").count() == 8
     assert page.locator("#filters .select-option.selected").count() == 1
     page.keyboard.press("Escape")
@@ -92,6 +97,12 @@ with sync_playwright() as pw:
         requests
     )
     print(browser.version, "offline flow passed")
+    click("#sidebarToggle")
+    assert page.locator("#sidebar").is_hidden()
+    assert page.locator("#sidebarToggle").get_attribute("aria-expanded") == "false"
+    click("#sidebarToggle")
+    assert page.locator("#sidebar").is_visible()
+    assert page.locator("#sidebarToggle").get_attribute("aria-expanded") == "true"
     click("#columns")
     page.locator(".choice input").last.uncheck()
     assert page.locator(".check-box .icon").count() >= 2
@@ -149,6 +160,15 @@ with sync_playwright() as pw:
     page.wait_for_selector(".palette-input")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.keyboard.press("Escape")
+    # Clicking outside any open dialog (backdrop) dismisses it.
+    click("#chrome .help")
+    page.wait_for_selector("#modal[open]")
+    page.mouse.click(10, 10)
+    assert page.locator("#modal").evaluate("d=>!d.open")
+    click("#filter")
+    page.wait_for_selector("#filters[open]")
+    page.mouse.click(10, 10)
+    assert page.locator("#filters").evaluate("d=>!d.open")
     click("#file")
     click("text=Close database")
     page.set_input_files(

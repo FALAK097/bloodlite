@@ -10,7 +10,7 @@
 
 | Start · light | Data grid · dark |
 |---|---|
-| ![Start screen](docs/screenshots/01-start-light.png) | ![Data grid dark](docs/screenshots/12-data-dark.png) |
+| ![Start screen · Blood dark](docs/screenshots/02-start-dark.png) | ![Data grid dark](docs/screenshots/12-data-dark.png) |
 | **SQL workspace** | **Inspector · related record** |
 | ![SQL workspace](docs/screenshots/08-sql-join.png) | ![Inspector](docs/screenshots/06-inspector.png) |
 
@@ -42,6 +42,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md), [docs/AR
 ## Features
 
 - **Open and browse:** start screen, picker, drag-and-drop, local Bookshop demo with a bundled **1,000,000-row** `records` table; standalone SQLite snapshots up to **100 MiB** (verified opening a 103.6 MB file) under a 384 MiB WASM ceiling, 100 tables and 128 columns; invalid, WAL, oversized and unsupported snapshots refused locally.
+- **Compact workspace:** collapsible sidebar (header toggle + command-palette action), session database switcher in the header database menu and **Databases** palette group (up to 8 opened files kept in memory only, cleared on Close), and minimal spacing throughout.
 - **Command palette first:** a wide `Ctrl/⌘ K` palette searches tables, columns, tools and actions — open files/sample, switch tabs, filter, columns, exports, schema map, database info, search-all, exact row count, query commands, theme and help. No separate sidebar search box or rail clutter.
 - **Grid:** sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number rendering, explicit 100-row pages with Previous/Next/Jump, one bound predicate with type-aware operators, one sort column, literal `/` contains filter, **Count rows** exact filtered count through Blood `bsqlite_count`, cell and rectangular selection, spreadsheet-safe TSV copy.
 - **Performance-aware grid:** both-axis virtualization above 32 columns with row/column recycling, focus retention and ~4.5× faster diagonal traversal on the 100-column fixture.
@@ -52,6 +53,8 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md), [docs/AR
 - **Components and accessibility:** locally bundled **Hugeicons** sprite (`icons.svg`) and inline symbols throughout, custom accessible dropdowns replacing native-looking selects, custom Hugeicons checkboxes, icon-only dialog close buttons, polished buttons/inputs/tabs/drawers, system/dark/light themes including the Blood-inspired default, labelled dialogs, live status announcements, roving grid tab stop, `aria-sort`/`aria-rowcount`/`aria-colcount`, keyboard alternatives for column controls, mobile drawer/table picker, forced-colors styles and reduced-motion-safe transitions.
 
 Full status and boundaries: [FEATURES.md](FEATURES.md) · [WORKSPACE.md](WORKSPACE.md) · [STATUS.md](STATUS.md).
+
+- **Credits:** start screen includes a subtle “Made by MorrowoodStudio” dofollow backlink to https://morrowoodstudio.dev.
 
 ## Built on Blood
 

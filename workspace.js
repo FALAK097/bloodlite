@@ -1658,6 +1658,7 @@ function runWithData(fn) {
 function commandMenu() {
   const groups = [
     { name: 'Actions', items: [] },
+    { name: 'Databases', items: [] },
     { name: 'Tables', items: [] },
     { name: 'Tools', items: [] },
     { name: 'Queries', items: [] },
@@ -1668,12 +1669,25 @@ function commandMenu() {
       ...item,
     })
   add('Actions', {
-    label: 'Open database…',
+    label: 'Open another database…',
     icon: 'folder',
-    keywords: 'file picker sqlite open snapshot',
+    keywords: 'file picker sqlite open snapshot switch',
     shortcut: 'Ctrl O',
     run: () => pick(),
   })
+  if (active && typeof sessionFiles !== 'undefined')
+    for (const entry of sessionFiles)
+      add('Databases', {
+        label: entry.name,
+        icon: 'database',
+        hint:
+          currentFile && sessionKey(currentFile.file) === sessionKey(entry.file)
+            ? 'Current'
+            : Math.max(1, Math.round(entry.size / 1024)).toLocaleString() +
+              ' KiB',
+        keywords: 'database file switch session ' + entry.name,
+        run: () => switchDatabase(entry),
+      })
   add('Actions', {
     label: 'Explore Bookshop sample',
     icon: 'sparkles',
@@ -1699,6 +1713,12 @@ function commandMenu() {
     icon: 'sun',
     keywords: 'theme dark light system appearance color',
     run: () => el('chrome').querySelector('button')?.click(),
+  })
+  add('Actions', {
+    label: 'Toggle sidebar',
+    icon: 'sidebar',
+    keywords: 'sidebar panel explorer collapse expand hide show navigation',
+    run: () => toggleSidebar(),
   })
   if (active) {
     add('Tools', {

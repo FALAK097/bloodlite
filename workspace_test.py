@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     )
     p = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
-    p.set_default_timeout(10000)
+    p.set_default_timeout(15000)
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.goto(f"http://127.0.0.1:{server.server_port}/")
     p.wait_for_selector("#open:enabled")

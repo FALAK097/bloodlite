@@ -20,3 +20,6 @@ Captured from the production build in Chromium. Synthetic demo data only.
 | Mobile start | ![Mobile start](14-mobile-start.png) |
 | Mobile grid | ![Mobile grid](15-mobile-grid.png) |
 | Mobile command palette | ![Mobile palette](16-mobile-palette.png) |
+| Collapsed sidebar | ![Sidebar collapsed](17-sidebar-collapsed.png) |
+| Second database in session | ![Multi database](18-multi-database.png) |
+| Session database switcher | ![Database switcher](19-database-switcher.png) |

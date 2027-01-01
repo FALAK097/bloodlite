@@ -815,6 +815,21 @@ function sheet(title, ...nodes) {
 }
 for (const b of document.querySelectorAll('.close'))
   b.onclick = () => b.closest('dialog').close()
+// Clicking the backdrop outside any open modal closes it. Coordinates are
+// checked against the dialog box so pointer events on inner padding/content
+// never dismiss the sheet accidentally; nested dialogs close topmost first.
+document.addEventListener('click', (e) => {
+  const dialog = e.target
+  if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return
+  const r = dialog.getBoundingClientRect()
+  if (
+    e.clientX < r.left ||
+    e.clientX > r.right ||
+    e.clientY < r.top ||
+    e.clientY > r.bottom
+  )
+    dialog.close()
+})
 
 // Custom accessible dropdowns. Native selects stay in sync for compatibility.
 let openSelect = null
@@ -1138,6 +1153,10 @@ async function mountChrome() {
     if (!decoratingChrome) decorateChrome()
   }).observe(el('chrome'), { childList: true, subtree: true, attributes: true })
 }
+let sessionFiles = [],
+  currentFile = null,
+  demoFile = null,
+  sidebarCollapsed = false
 let module,
   worker,
   sid,
@@ -1157,7 +1176,11 @@ let catalog = [],
   result,
   source,
   tab
-function reset() {
+function reset(keepSession = false) {
+  if (!keepSession) {
+    sessionFiles = []
+    currentFile = null
+  }
   closeDrawer()
   closePage(false)
   clearWorkspace()
@@ -1205,6 +1228,7 @@ function reset() {
   show('app', false)
   show('file', false)
   show('commands')
+  show('sidebarToggle', false)
   show('noTables', false)
   el('mobileTitle').textContent = ''
   show('start')
@@ -1312,7 +1336,7 @@ function load(file, demo = false) {
   // file is always disposed, including during a pending or failed open.
   const reuse = pristine
   if (reuse) closeDialogs()
-  else reset()
+  else reset(true)
   pristine = false
   opening = true
   isDemo = demo
@@ -1321,11 +1345,13 @@ function load(file, demo = false) {
       opening = false
       catalog = rows
       fileInfo = { ...meta, size: file.size }
+      rememberSessionFile(file, demo)
       active = true
       show('start', false)
       show('app')
       show('file')
       show('commands')
+      show('sidebarToggle')
       setLabel(el('file'), file.name)
       el('count').title = file.size.toLocaleString() + ' bytes'
       el('count').textContent = rows.length
@@ -1334,10 +1360,7 @@ function load(file, demo = false) {
         b.dir = 'auto'
         el('objects').append(b)
       })
-      if (rows.length)
-        withGraph(() => {
-          if (active && catalog === rows) select(0)
-        })
+      if (rows.length) select(0)
       else {
         for (const id of ['jump', 'copy', 'explore']) show(id, false)
         show('tools', false)
@@ -1371,11 +1394,14 @@ click('demo', async () => {
   if (!ready || opening) return
   el('demo').disabled = true
   try {
-    const stream = new Blob([bytes(sample)])
-      .stream()
-      .pipeThrough(new DecompressionStream('gzip'))
-    const image = await new Response(stream).arrayBuffer()
-    load(new File([image], 'Bookshop.db'), true)
+    if (!demoFile) {
+      const stream = new Blob([bytes(sample)])
+        .stream()
+        .pipeThrough(new DecompressionStream('gzip'))
+      const image = await new Response(stream).arrayBuffer()
+      demoFile = new File([image], 'Bookshop.db')
+    }
+    load(demoFile, true)
   } catch {
     sheet(
       'Demo unavailable',
@@ -1415,6 +1441,46 @@ window.ondrop = (e) => {
       make('p', 'Choose a single standalone SQLite backup.'),
     )
   load(files[0])
+}
+function sessionKey(file) {
+  return [file.name, file.size, file.lastModified].join(':')
+}
+function rememberSessionFile(file, demo) {
+  const entry = {
+    file,
+    demo,
+    name: file.name,
+    size: file.size,
+    lastModified: file.lastModified,
+  }
+  sessionFiles = [
+    entry,
+    ...sessionFiles.filter((x) => sessionKey(x.file) !== sessionKey(file)),
+  ].slice(0, 8)
+  currentFile = entry
+}
+function switchDatabase(entry) {
+  if (!entry || !entry.file) return
+  closeDialogs()
+  if (
+    active &&
+    currentFile &&
+    sessionKey(currentFile.file) === sessionKey(entry.file)
+  )
+    return
+  load(entry.file, entry.demo)
+}
+function toggleSidebar(force) {
+  sidebarCollapsed = typeof force === 'boolean' ? force : !sidebarCollapsed
+  el('app').classList.toggle('sidebar-collapsed', sidebarCollapsed)
+  const btn = el('sidebarToggle')
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(!sidebarCollapsed))
+    btn.setAttribute('aria-label', sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar')
+    btn.title = sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+    const use = btn.querySelector('use')
+    if (use) use.setAttribute('href', sidebarCollapsed ? '#i-right' : '#i-sidebar')
+  }
 }
 function hasSessionWork() {
   return (
@@ -1459,13 +1525,7 @@ function fileMenu() {
   const summary = make('div', '', 'sheet-summary')
   const iconWrap = make('span', '', 'summary-icon')
   iconWrap.append(icon('database', 'icon-lg'))
-  summary.append(
-    iconWrap,
-    make(
-      'div',
-      '',
-    ),
-  )
+  summary.append(iconWrap, make('div', ''))
   const text = summary.lastChild
   text.append(
     make('strong', el('file').textContent.trim() || 'Database'),
@@ -1477,12 +1537,46 @@ function fileMenu() {
         ' ordinary tables · read-only',
     ),
   )
+  const nodes = [summary]
+  if (sessionFiles.length > 1) {
+    const list = make('div', '', 'db-switcher')
+    list.append(make('div', 'Session databases', 'section-label'))
+    for (const entry of sessionFiles) {
+      const isCurrent =
+        currentFile && sessionKey(currentFile.file) === sessionKey(entry.file)
+      const row = button(
+        entry.name,
+        () => {
+          if (isCurrent) closeDialogs()
+          else switchDatabase(entry)
+        },
+        'database',
+        'db-switch-row' + (isCurrent ? ' current' : ''),
+      )
+      row.disabled = false
+      row.dataset.current = String(isCurrent)
+      row.title = entry.name + ' · ' + entry.size.toLocaleString() + ' bytes'
+      row.append(
+        make(
+          'span',
+          isCurrent
+            ? 'Current'
+            : Math.max(1, Math.round(entry.size / 1024)).toLocaleString() +
+                ' KiB',
+          'db-switch-meta',
+        ),
+      )
+      list.append(row)
+    }
+    nodes.push(list)
+  }
   const actions = make('div', '', 'sheet-actions')
   actions.append(
-    button('Open another file', pick, 'folder', 'secondary'),
+    button('Open another database…', pick, 'folder', 'primary'),
     button('Close database', requestClose, 'close', 'danger-ghost'),
   )
-  sheet('Database', summary, actions)
+  nodes.push(actions)
+  sheet('Databases', ...nodes)
 }
 click('file', fileMenu)
 function help() {
@@ -2293,7 +2387,8 @@ window.onkeydown = (e) => {
     }
   } else if (key === '?' && !e.target.matches('input,select,textarea')) help()
 }
-window.onpagehide = reset
+window.onpagehide = () => reset(false)
+if (el('sidebarToggle')) click('sidebarToggle', () => toggleSidebar())
 async function compileEngine() {
   // Only the build-generated engine is compressed. Never pass input files here.
   const stream = new Blob([bytes(binary)])
@@ -3986,6 +4081,7 @@ function runWithData(fn) {
 function commandMenu() {
   const groups = [
     { name: 'Actions', items: [] },
+    { name: 'Databases', items: [] },
     { name: 'Tables', items: [] },
     { name: 'Tools', items: [] },
     { name: 'Queries', items: [] },
@@ -3996,12 +4092,25 @@ function commandMenu() {
       ...item,
     })
   add('Actions', {
-    label: 'Open database…',
+    label: 'Open another database…',
     icon: 'folder',
-    keywords: 'file picker sqlite open snapshot',
+    keywords: 'file picker sqlite open snapshot switch',
     shortcut: 'Ctrl O',
     run: () => pick(),
   })
+  if (active && typeof sessionFiles !== 'undefined')
+    for (const entry of sessionFiles)
+      add('Databases', {
+        label: entry.name,
+        icon: 'database',
+        hint:
+          currentFile && sessionKey(currentFile.file) === sessionKey(entry.file)
+            ? 'Current'
+            : Math.max(1, Math.round(entry.size / 1024)).toLocaleString() +
+              ' KiB',
+        keywords: 'database file switch session ' + entry.name,
+        run: () => switchDatabase(entry),
+      })
   add('Actions', {
     label: 'Explore Bookshop sample',
     icon: 'sparkles',
@@ -4027,6 +4136,12 @@ function commandMenu() {
     icon: 'sun',
     keywords: 'theme dark light system appearance color',
     run: () => el('chrome').querySelector('button')?.click(),
+  })
+  add('Actions', {
+    label: 'Toggle sidebar',
+    icon: 'sidebar',
+    keywords: 'sidebar panel explorer collapse expand hide show navigation',
+    run: () => toggleSidebar(),
   })
   if (active) {
     add('Tools', {

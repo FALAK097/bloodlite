@@ -7,6 +7,12 @@
 
 The first release does one job. A developer can inspect a local SQLite file without an account, an installation, a backend or changes to the original file. Cloudflare serves the static application. All database processing happens on the user's device.
 
+> **Implementation amendments (January 2027 shipped build).** This revision 1.0 remains the original product/security contract; the following deliberate amendments supersede it where noted:
+> - **Theme and logo:** dark theme uses `#191919` main / `#202020` sidebar; optional light theme uses `#FFFFFF` main / `#FBFAF8` sidebar with `#2C2C2B` default text and no grey shades. The original Bloodlite stacked-pages mark is recolored red; Blood-lang.org is style inspiration only. A Privacy header control is no longer shown; guarantees are documented in README/SECURITY/PRIVACY-REPORT.
+> - **Local persistence (supersedes SEC-02 #3):** `localStorage` stores the theme preference (`bloodlite.theme`) and workspace state (`bloodlite.workspace`); IndexedDB `bloodlite-local/kv/snapshot` stores the current database snapshot locally for restore on refresh. Nothing is uploaded (`connect-src 'none'`); Close database clears workspace and snapshot, keeping only the theme preference.
+> - **Limits and demo:** snapshot limit is 100 MiB with a 384 MiB WASM memory ceiling (initial 128 MiB standard/32 MiB constrained draft); bundled demo includes Bookshop plus a 1,000,000-row `records` table; 100-row explicit pages remain with an 8-page LRU result cache.
+> - **UI:** Hugeicons local sprite/inline symbols, wide command palette, custom dropdowns/checkboxes, full-page Schema map/Other objects/Database info/Search all/Compare snapshot, collapsible sidebar, session database switcher, SQL editor gutter/brackets/indent, selected-row exports and exact row count are shipped. The app remains read-only; no editing/writes are implemented.
+
 **Reading guide** · [Release scope](#scope) · [Experience](#experience) · [Visual system](#design) · [Browser architecture](#architecture) · [Security](#security) · [Performance](#performance) · [Cloudflare](#deployment) · [Acceptance tests](#tests) · [Build order](#delivery) · [References](#references)
 
 <a id="scope"></a>

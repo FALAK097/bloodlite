@@ -404,7 +404,7 @@ const WORKSPACE_KEY = 'bloodlite.workspace'
 function readStoredTheme() {
   try {
     const value = localStorage.getItem(THEME_KEY)
-    return ['auto', 'dark', 'light'].includes(value) ? value : 'auto'
+    return ['auto', 'dark', 'light'].includes(value) ? value : 'dark'
   } catch { return 'auto' }
 }
 function writeStoredTheme(value) {

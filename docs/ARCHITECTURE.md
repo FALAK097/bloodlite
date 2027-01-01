@@ -5,7 +5,7 @@ Bloodlite is a static, local-only SQLite viewer built with [Blood](https://blood
 ## Runtime shape
 
 ```text
-index.html + style.css + icon.svg (original stacked-pages mark, Blood red #dc1f3a) + icons.svg (Hugeicons sprite)
+index.html + style.css + icon.svg (original stacked-pages mark, Blood red #dc1f3a) with inline Hugeicons SVG symbols
         │
         └── one fingerprinted module (dist/assets/*.js)
               ├── Blood Web UI island (chrome.wasm, theme/help chrome with inline Hugeicons)
@@ -66,7 +66,7 @@ On boot `host.js` loads the snapshot and workspace and restores them together; `
 
 ## Appearance
 
-The interface uses its own original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents. Blood dark is the default; a light theme is optional. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and persists `bloodlite.theme`, Hugeicons load from the local `icons.svg` sprite plus inline symbols, and the header includes a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`).
+The interface uses its own original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents. Blood dark is the default; a light theme is optional. Tokens live in `style.css`; the header theme control renders in `chrome.blood`; `host.js` initializes it from and persists `bloodlite.theme`, Hugeicons load from inline SVG symbols embedded in the page and header island, and the header includes a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`).
 
 ## Value handling
 
@@ -84,7 +84,7 @@ Cells are typed across the ABI: NULL (`null`), signed 64-bit integers (`BigInt`,
 1. `bootstrap.sh` fetches pinned Blood, Blood Web, LLVM/Binaryen tooling and builds in a disposable directory (Linux x86-64 path; macOS can use the published arm64 Blood compiler with the same `compile.sh`/`web.sh` steps).
 2. `compile.sh` copies `viewer.blood` into the pinned `bsqlite.cabi` checkout and builds `engine.raw.wasm`; `optimize.sh` runs Binaryen `-Oz --all-features` to produce `engine.wasm`.
 3. `web.sh` (macOS-portable, GNU/BSD shell compatible) builds the trimmed theme island into `chrome.wasm` and generates a safe `patcher.js` without dynamic hooks or trusted-HTML insertion.
-4. `fixture.demo()` generates the deterministic Bookshop + 1,000,000-row `records` database; `build.py` caps WASM memory to 6,144 pages (384 MiB), gzip-compresses the engine and demo, embeds engine/UI WASM/sample/worker source as build-generated constants, fingerprints CSS/JS and writes `dist/` with `_headers`, `icon.svg` and `icons.svg`.
+4. `fixture.demo()` generates the deterministic Bookshop + 1,000,000-row `records` database; `build.py` caps WASM memory to 6,144 pages (384 MiB), gzip-compresses the engine and demo, embeds engine/UI WASM/sample/worker source as build-generated constants, fingerprints CSS/JS and writes `dist/` with `_headers`, `icon.svg`, `404.html`, `robots.txt` and `sitemap.xml`.
 
 ## Deployment shape
 

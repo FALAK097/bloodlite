@@ -151,6 +151,13 @@ with sync_playwright() as pw:
     assert page.evaluate("Object.keys(localStorage).every(k => k === 'bloodlite.theme')")
     page.wait_for_function("() => new Promise(resolve => { const q = indexedDB.open('bloodlite-local'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('snapshot'); g.onsuccess = () => resolve(!g.result) } })")
     page.set_viewport_size({"width": 375, "height": 812})
+    # Default is dark; toggling cycles light -> auto -> dark and persists.
+    assert page.locator("#chrome .dark").count() == 1
+    click("#chrome button:first-child")
+    assert page.locator("#chrome .light").count() == 1
+    assert page.evaluate("localStorage.getItem('bloodlite.theme')") == "light"
+    click("#chrome button:first-child")
+    assert page.locator("#chrome .auto").count() == 1
     click("#chrome button:first-child")
     assert page.locator("#chrome .dark").count() == 1
     assert page.locator("#chrome .help .icon").count() == 1

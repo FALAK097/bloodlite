@@ -15,7 +15,7 @@ npm ci --ignore-scripts --prefix benchmarks
 bash benchmarks/run.sh quick
 ```
 
-The quick suite generates the default fixtures and runs two startup pairs, selected opening and refusal cases, the privacy tests and the three WASM adapters. It is a smoke test. Use the full suite for measurements. The local HTTP server binds only to loopback. Set CHROMIUM if the browser executable differs from /usr/bin/chromium.
+The quick suite generates the default fixtures and runs two startup pairs, selected opening and refusal cases and the three WASM adapters. The archived privacy.py script targets the older pre-redesign DOM/storage policy and is kept as historical evidence; it is not part of the quick suite. It is a smoke test. Use the full suite for measurements. The local HTTP server binds only to loopback. Set CHROMIUM if the browser executable differs from /usr/bin/chromium.
 
 ### Optional comparison tools
 
@@ -55,7 +55,7 @@ The full suite defaults to a same-revision startup repeatability check. Supply a
 | `engine` | WASM plus native bsqlite and SQLite CLI |
 | `browser` | Startup, diagnostic phases, interactions, exports and browser matrix |
 | `scroll` | 30 × 10 s and one 30 s rapid trial |
-| `privacy` | Online and offline canaries |
+| `privacy` | Historical privacy canary script (older DOM/storage policy; not updated for local persistence) |
 | `memory` | Session cycles, stress, CPU and memory profiles, real 30-minute idle |
 | `competitors` | Desktop launch tests and paced public landing-page requests |
 | `round2` | Rebuild the three optimization variants, measure startup, emulated network, opening and repeated searches, then generate comparison tables |

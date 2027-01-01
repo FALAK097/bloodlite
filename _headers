@@ -11,5 +11,14 @@
 /
   Cache-Control: public, no-transform
 
+/404.html
+  Cache-Control: public, no-transform
+
+/robots.txt
+  Cache-Control: public, no-transform
+
+/sitemap.xml
+  Cache-Control: public, no-transform
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

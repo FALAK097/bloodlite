@@ -77,6 +77,42 @@
   --shadow: 0 16px 48px #2a16261f;
   --shadow-sm: 0 2px 8px #2a162614;
 }
+@media (prefers-color-scheme: light) {
+  :root:has(#chrome .auto) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --side: #fbfaf8;
+    --panel: #ffffff;
+    --hover: #fff6f2;
+    --line: #f1e9e4;
+    --line-strong: #e5d8d2;
+    --fg: #2c2c2b;
+    --sub: #5b504f;
+    --faint: #857776;
+    --accent: #c51f3d;
+    --accent-strong: #a91631;
+    --primary: #c51f3d;
+    --primary-hover: #a91631;
+    --sel: #ffe6ea;
+    --ink: #ffffff;
+    --danger: #a91631;
+    --danger-bg: #fff0f2;
+    --syntax-keyword: #a91631;
+    --syntax-string: #8a5a00;
+    --syntax-number: #b3163a;
+    --syntax-bracket: #c51f3d;
+    --view-bg: #ffe6ea;
+    --view-fg: #a91631;
+    --trigger-bg: #fff7e6;
+    --trigger-fg: #8a6414;
+    --backdrop: #2c2c2b55;
+    --scroll-thumb: #e2b8bf;
+    --scroll-track: #fbfaf8;
+    --glow: rgba(197, 31, 61, 0.06);
+    --shadow: 0 16px 48px #2a16261f;
+    --shadow-sm: 0 2px 8px #2a162614;
+  }
+}
 * {
   box-sizing: border-box;
 }

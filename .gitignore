@@ -15,3 +15,7 @@ benchmarks/.venv/
 benchmarks/runs/
 
 .wrangler/
+
+.DS_Store
+*.tmp
+deploy/

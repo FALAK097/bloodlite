@@ -17,12 +17,11 @@ case "${1:-quick}" in
    export N=30
    bench generate mib1 mib5 rows1000000
    bench matrix mib5 mib10 mib16 mib17 wide100 rows1000000
-   bench privacy
    bench lookup
    bench startup startup
    bench workspace_report ;;
  fixtures) fixtures ;;
- quick) export N=2; fixtures; bench startup after; bench matrix mib1 mib5 mib10; bench privacy; bench engines wasm ;;
+ quick) export N=2; fixtures; bench startup after; bench matrix mib1 mib5 mib10; bench engines wasm ;;
  engine) fixtures; bench engines "${@:2}" ;;
  browser) fixtures; bench startup after; bench phases; bench ui ui; bench export; bench browsers ;;
  matrix) fixtures; bench matrix ;;
@@ -41,7 +40,6 @@ case "${1:-quick}" in
    bench phases
    bench engines
    bench matrix
-   bench privacy
    bench ui ui
    bench ui cycles
    bench ui stress

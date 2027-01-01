@@ -1,4 +1,4 @@
-// Session-only workspace. All displayed database content uses text nodes.
+// Workspace state (persisted locally while a database is open). All displayed database content uses text nodes.
 let fileInfo,
   selection,
   drafts = [],

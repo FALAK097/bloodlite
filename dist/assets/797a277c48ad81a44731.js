@@ -1149,7 +1149,7 @@ const WORKSPACE_KEY = 'bloodlite.workspace'
 function readStoredTheme() {
   try {
     const value = localStorage.getItem(THEME_KEY)
-    return ['auto', 'dark', 'light'].includes(value) ? value : 'auto'
+    return ['auto', 'dark', 'light'].includes(value) ? value : 'dark'
   } catch { return 'auto' }
 }
 function writeStoredTheme(value) {
@@ -2555,7 +2555,7 @@ async function boot() {
 enhanceSelects(document)
 syncSelects(document)
 boot()
-// Session-only workspace. All displayed database content uses text nodes.
+// Workspace state (persisted locally while a database is open). All displayed database content uses text nodes.
 let fileInfo,
   selection,
   drafts = [],

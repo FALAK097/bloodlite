@@ -21,7 +21,7 @@ All engine and data-policy work is in Blood compiled to WebAssembly: SQLite engi
 
 A small audited JavaScript host adapter remains (`host.js`, `workspace.js`, `worker.js`, `bridge.js`, plus the generated trimmed Blood Web DOM patcher `patcher.js`) because browser capabilities — `File.slice()`, Web Workers, `postMessage`, `<dialog>`, clipboard, downloads, focus/scroll and DOM event dispatch — are not directly callable from freestanding WASM. **Zero JavaScript in a browser is not physically possible** without a host runtime; Blood Web itself ships a JS runtime/patcher. The goal is to keep moving product decisions/state into Blood and shrink the host adapter to transport only. Full UI migration to Blood Web v4 is tracked in [BLOOD-OWNERSHIP.md](../BLOOD-OWNERSHIP.md) and [ROADMAP.md](../ROADMAP.md).
 
-The worker keeps an 8-page LRU result cache that includes browse and SQL pages; metadata, exports and sample joins bypass or sit outside the page cache. In the browser, Hugeicons ship locally in `icons.svg` (no remote icon CDN), and the original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` is `icon.svg` and the header mark. The header also includes a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`) alongside theme and help; the start screen keeps the “Made by MorrowoodStudio” credit link.
+The worker keeps an 8-page LRU result cache that includes browse and SQL pages; metadata, exports and sample joins bypass or sit outside the page cache. In the browser, Hugeicons ship locally as inline SVG symbols (no remote icon CDN), and the original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` is `icon.svg` and the header mark. The header also includes a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`) alongside theme and help; the start screen keeps the “Made by MorrowoodStudio” credit link.
 
 ## What is the database size limit?
 
@@ -29,7 +29,7 @@ Snapshots up to **100 MiB** are accepted (WASM linear memory capped at 384 MiB; 
 
 ## What theme, logo and favicon does Bloodlite use?
 
-Bloodlite uses its own original stacked-pages mark (the pre-existing Bloodlite logo) recolored Blood red `#dc1f3a` in `icon.svg` and the header — not Blood's logo or favicon. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a` and `#ff4258`, with no green/teal accents. The dark Blood theme is the default; a light/dark/auto toggle in the header is initialized from `localStorage` key `bloodlite.theme` (`auto`/`dark`/`light`) and persists across refresh and return. Theme tokens live in `style.css`; the header control uses the Blood Web chrome island.
+Bloodlite uses its own original stacked-pages mark (the pre-existing Bloodlite logo) recolored Blood red `#dc1f3a` in `icon.svg` and the header — not Blood's logo or favicon. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a` and `#ff4258`, with no green/teal accents. The dark theme is the default; a light/dark/auto toggle in the header (auto follows `prefers-color-scheme`) is initialized from `localStorage` key `bloodlite.theme` (`auto`/`dark`/`light`) and persists across refresh and return. Theme tokens live in `style.css`; the header control uses the Blood Web chrome island.
 
 ## What does Bloodlite store locally?
 
@@ -51,4 +51,4 @@ The default demo is a deterministic Bookshop database containing the two Booksho
 
 ## Why Hugeicons?
 
-UI icons come from the MIT-licensed `@hugeicons/core-free-icons` package and are bundled locally as `icons.svg` (no remote icon CDN). See [notices/HUGEICONS-NOTICE.md](../notices/HUGEICONS-NOTICE.md).
+UI icons come from the MIT-licensed `@hugeicons/core-free-icons` package and are bundled locally as inline SVG symbols in `index.html` and the header island (no remote icon CDN). See [notices/HUGEICONS-NOTICE.md](../notices/HUGEICONS-NOTICE.md).

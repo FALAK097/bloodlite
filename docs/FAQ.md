@@ -2,11 +2,9 @@
 
 ## Does Bloodlite need Cloudflare Workers on a custom subdomain, or does it run on Pages?
 
-The application is a static site on **Cloudflare Pages** connected to GitHub `main`. The only "worker" the app needs is the **browser's local Web Worker** created from a Blob inside the tab — it is not a Cloudflare Worker, runs entirely on the device, and needs no server, subdomain or API.
+It runs **only on Cloudflare Pages**. The custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the Pages project with a proxied CNAME to `bloodlite.pages.dev`; no Cloudflare Worker, Functions, KV, D1, R2 or backend exists. The only "worker" is the browser's **local Web Worker** created from a Blob inside the tab — it runs on the user's device and needs no server or subdomain.
 
-The Cloudflare Worker `bloodlite-edge` on `bloodlite.morrowoodstudio.dev` is only a minimal custom-domain proxy to `https://bloodlite.pages.dev` (used because the available Cloudflare token could not create a DNS record directly for the Pages custom domain). If DNS edit access is available, attach `bloodlite.morrowoodstudio.dev` directly as a Pages custom domain (CNAME `bloodlite` → `bloodlite.pages.dev`) and the edge proxy can be removed. The Pages deployment itself works without it at `https://bloodlite.pages.dev`.
-
-The proxy adds `Cache-Control: public, no-transform` to HTML so the Cloudflare zone does not inject a Web Analytics beacon; the strict CSP already blocks such scripts. No analytics, Functions, Workers KV, D1, R2 or server-side database are used by Bloodlite.
+Pages serves the static artifact from `https://bloodlite.pages.dev` and `https://bloodlite.morrowoodstudio.dev`. `_headers` sets `Cache-Control: public, no-transform` on the document so Cloudflare does not inject a Web Analytics beacon; no analytics or injected scripts are present.
 
 ## Does a Cloudflare D1 database have a URL that Bloodlite can open?
 

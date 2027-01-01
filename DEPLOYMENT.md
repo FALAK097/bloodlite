@@ -34,9 +34,9 @@ Every push to `main` triggers a GitHub-connected Pages build and production depl
 
 ## Custom domain
 
-`bloodlite.morrowoodstudio.dev` is a Cloudflare custom domain attached to the small Worker `bloodlite-edge` in [`deploy/edge`](deploy/edge). The Worker forwards requests to `https://bloodlite.pages.dev` preserving method, headers and body while removing the original `Host` header. For HTML it sets `Cache-Control: public, no-transform`, which prevents the Cloudflare zone proxy from injecting any Web Analytics beacon into the document (the strict CSP blocks such scripts anyway, and the live browser test confirms only the four app requests occur). This keeps the custom domain on the same GitHub-driven Pages artifact without storing any user data; all responses, headers and CSP come from the Pages deployment. Normal Cloudflare HTTP request metadata (such as IP address) is seen by Cloudflare as with any static host.
+`bloodlite.morrowoodstudio.dev` is attached **directly to the Cloudflare Pages project `bloodlite`** as a custom domain. The proxied CNAME record in zone `morrowoodstudio.dev` is `bloodlite` → `bloodlite.pages.dev`. No Cloudflare Worker, proxy, Functions or runtime backend exists for Bloodlite; the only worker is the browser's local Web Worker.
 
-A Cloudflare API token with DNS edit permission can alternatively attach the custom domain directly to the Pages project and create the CNAME `bloodlite` → `bloodlite.pages.dev` in zone `morrowoodstudio.dev`.
+The Pages `_headers` file sets `Cache-Control: public, no-transform` on `/` so the Cloudflare zone does not inject a Web Analytics beacon into the HTML (the strict CSP would block it anyway). Live verification confirms no beacon and only the four app requests occur at boot.
 
 ## Headers verified on production
 
@@ -49,7 +49,7 @@ permissions-policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 cross-origin-opener-policy: same-origin
 cross-origin-resource-policy: same-origin
 x-dns-prefetch-control: off
-cache-control: public, no-transform (document via edge proxy; prevents zone script injection), immutable for /assets/*
+cache-control: public, no-transform (document via _headers; prevents zone script injection), immutable for /assets/*
 ```
 
 ## Verify a deployment

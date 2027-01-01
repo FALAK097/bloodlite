@@ -108,7 +108,7 @@ The normal suite passes. `test.py --release` still fails the known busy-worker c
 
 ## Deploy
 
-Production is Cloudflare Pages project `bloodlite`, connected to GitHub `FALAK097/bloodlite` branch `main`, with `dist/` committed as the published artifact (`build_command` skips toolchain rebuilds on the Pages image). Every push to `main` triggers a production deployment. The custom domain `bloodlite.morrowoodstudio.dev` is attached through the minimal edge proxy in [`deploy/edge`](deploy/edge) to the GitHub-backed Pages origin, preserving the strict headers and CSP. No analytics, Functions, KV, D1, R2 or server-side database exist.
+Production is Cloudflare Pages project `bloodlite`, connected to GitHub `FALAK097/bloodlite` branch `main`, with `dist/` committed as the published artifact (`build_command` skips toolchain rebuilds on the Pages image). Every push to `main` triggers a production deployment. The custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the Pages project via a proxied CNAME to `bloodlite.pages.dev`. No Cloudflare Worker, proxy, analytics, Functions, KV, D1, R2 or server-side database exists; only the browser's local Web Worker is used.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for headers, verification, rollback and security notes. After a deployment, verify headers/hashes with `curl` and the [deployed benchmark](benchmarks/README.md#check-a-live-cloudflare-deployment).
 

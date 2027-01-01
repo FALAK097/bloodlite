@@ -35,6 +35,6 @@ The engine can prepare statements and report statement information. That interfa
 
 ## Deployment and rollback
 
-**Current origin:** https://bloodlite.morrowoodstudio.dev (Cloudflare Pages project `bloodlite` connected to GitHub `FALAK097/bloodlite` branch `main`; custom domain via `deploy/edge` proxy). The published `dist/` is committed so the Pages image does not run the pre-alpha Blood toolchain; every push to `main` triggers a production deployment.
+**Current origin:** https://bloodlite.morrowoodstudio.dev (Cloudflare Pages project `bloodlite` connected to GitHub `FALAK097/bloodlite` branch `main`; custom domain attached directly to Pages via proxied CNAME to `bloodlite.pages.dev`). The published `dist/` is committed so the Pages image does not run the pre-alpha Blood toolchain; every push to `main` triggers a production deployment.
 
 This is still an unreviewed origin, not a certified release. Before any release claim, archive dist with its hashes, disable injected analytics/script rewriting/HTML rewriting/preview builds from untrusted branches, keep credentials outside the build, verify response headers from `_headers`, MIME types, no redirects, no added scripts, offline sample and local-file workflow on a synthetic fixture, and promote the identical artifact. On a privacy or correctness regression, roll back to the last verified Pages deployment or publish a maintenance page. Tell users to close affected tabs. Existing tabs cannot be forcibly updated.

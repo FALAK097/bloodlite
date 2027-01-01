@@ -73,4 +73,4 @@ Cells are typed across the ABI: NULL (`null`), signed 64-bit integers (`BigInt`,
 
 ## Deployment shape
 
-Cloudflare Pages serves the static `dist/` artifact from the GitHub repository. The custom domain `bloodlite.morrowoodstudio.dev` is attached through a minimal Cloudflare edge proxy to the Pages production origin; all application content, headers and CSP come from the committed artifact. No logs, analytics or database data are sent to Cloudflare beyond normal static-asset HTTP requests.
+Cloudflare Pages serves the static `dist/` artifact from the GitHub repository at `bloodlite.pages.dev`; the custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the same Pages project with a proxied CNAME. No Cloudflare Worker or application backend exists. All application content, headers and CSP come from the committed artifact; `_headers` sets `public, no-transform` so the zone does not inject analytics beacons. No logs, analytics or database data are sent to Cloudflare beyond normal static-asset HTTP requests.

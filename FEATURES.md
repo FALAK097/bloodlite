@@ -44,6 +44,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 - **Explore** profiles distinct values and frequencies on the current page.
 - **Compare snapshot** opens an isolated second worker and compares schema definitions plus small keyed tables, listing added, removed and changed records.
 - **Database info** shows file size, page size, page count, encoding, engine/browser/locality status and limits.
+- **Count rows** returns the exact count for the current table and active predicate via a Blood `bsqlite_count` path, shown in the status bar.
 - **Command palette** (`Ctrl/⌘ K`) is the primary navigation: grouped Actions, Tables, Tools and Queries with relevance search over labels, keywords and column names, Hugeicons, shortcut hints and full keyboard navigation.
 
 ## SQL workspace
@@ -75,7 +76,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 | Layer | Implementation |
 |---|---|
 | SQLite engine | Pinned `anomalyco/blood` `bsqlite.cabi` built to `wasm32` with Blood, Binaryen `-Oz`, capped at 384 MiB memory. |
-| Viewer engine logic | [viewer.blood](viewer.blood): header validation, identifier quoting, browse SQL construction, bound predicates, pagination helpers, typed CSV/JSON serialization, read-only plan check and **the restricted SELECT grammar/validator** (migrated from JavaScript). |
+| Viewer engine logic | [viewer.blood](viewer.blood): header validation, identifier quoting, browse SQL construction, bound predicates, pagination/count helpers, typed CSV/JSON serialization, read-only plan check and **the restricted SELECT grammar/validator** (migrated from JavaScript). |
 | UI chrome | [chrome.blood](chrome.blood) compiled with Blood Web and a patched, trimmed local DOM adapter. |
 | Host adapter | Thin `host.js`, `workspace.js`, `worker.js`, `bridge.js` transport/render code for browser APIs, DOM events, worker messaging and WASM ABI marshalling. |
 | Tests and benchmarks | Python/Node harnesses generate synthetic fixtures and run differential, privacy, layout, grid and performance trials offline. |

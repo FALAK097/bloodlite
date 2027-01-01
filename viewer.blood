@@ -79,6 +79,44 @@ pub fn browse(db: u64, table: [u8], col: [u8], op: u32, val: [u8], sort: [u8], d
     c_bs_bind_int64(stmt, 2, skip)
 }
 
+// Exact row count for the current browse predicate, using the same bound
+// operators as bsqlite_browse. Returns -1 on any validation/engine error.
+@export("bsqlite_count")
+pub fn count(db: u64, table: [u8], col: [u8], op: u32, val: [u8]) -> i64 {
+    if table.len > 256 || col.len > 256 || val.len > 1024 || op > 8 { return -1 }
+    let sql = std.bytes.Bytes.new()
+    sql.push_bytes(b"SELECT COUNT(*) FROM ")
+    ident(mut sql, table)
+    if op != 0 {
+        sql.push_bytes(b" WHERE ")
+        if op == 7 || op == 8 { sql.push_bytes(b"instr(") }
+        ident(mut sql, col)
+        if op == 1 { sql.push_bytes(b" = ?1") }
+        else if op == 2 { sql.push_bytes(b" != ?1") }
+        else if op == 3 { sql.push_bytes(b" < ?1") }
+        else if op == 4 { sql.push_bytes(b" > ?1") }
+        else if op == 5 { sql.push_bytes(b" IS NULL") }
+        else if op == 6 { sql.push_bytes(b" IS NOT NULL") }
+        else if op == 7 { sql.push_bytes(b", ?1) > 0") }
+        else if op == 8 { sql.push_bytes(b", ?1) = 1") }
+        else { return -1 }
+    }
+    let stmt: u64 = 0
+    let rc = c_bs_prepare(db, sql.view_of(), mut stmt)
+    if rc != 1 { return -1 }
+    if op != 0 && op != 5 && op != 6 {
+        let r = c_bs_bind_text(stmt, 1, val)
+        if r != 1 { let _ = c_bs_finalize(stmt); return -1 }
+    }
+    let step = c_bs_step(stmt)
+    if step != 100 { let _ = c_bs_finalize(stmt); return -1 }
+    let total: i64 = -1
+    if c_bs_column_int64(stmt, 0, mut total) != 1 { let ignored = total }
+    let fin = c_bs_finalize(stmt)
+    if fin != 1 { return -1 }
+    total
+}
+
 // Reject generated expressions even for shorthand "field AS (...)". Conservative
 // substring match intentionally rejects harmless identifiers containing AS.
 @export("bsqlite_simple")

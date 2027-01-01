@@ -167,6 +167,33 @@ onmessage = async ({ data: m }) => {
         return reply({ skipped: true })
       }
     }
+    if (q.action === 16) {
+      if (
+        !catalog.rows.some(([name, , ok]) => ok && name === q.table) ||
+        !Number.isInteger(q.op) ||
+        q.op < 0 ||
+        q.op > 8 ||
+        typeof q.field !== 'string' ||
+        q.field.length > 256 ||
+        typeof q.value !== 'string' ||
+        q.value.length > 1024
+      )
+        return reply(null, -4)
+      try {
+        if (!metadata.has(q.table)) {
+          const info = api.query({ table: q.table, op: 11 })
+          const refs = api.query({ table: q.table, op: 10 })
+          if (info.more || refs.more) throw Error()
+          metadata.set(q.table, { info, refs })
+        }
+        const { info } = metadata.get(q.table)
+        if (q.op && !info.rows.some((r) => r[1] === q.field)) throw Error()
+        return reply({ total: api.count(q) })
+      } catch (e) {
+        if (e instanceof WebAssembly.RuntimeError) throw e
+        return reply(null, -4)
+      }
+    }
     if (q.action === 8) return reply(api.query({ action: 8 }))
     if (q.action === 4 && demo) return reply(api.query(q))
     if (

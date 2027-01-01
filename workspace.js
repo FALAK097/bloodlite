@@ -35,6 +35,34 @@ function goPage(skip) {
   if (tab === 'sql') refresh({ ...source, skip })
   else if (tab === 'data') change({ skip })
 }
+function countRows() {
+  if (!source?.table) return
+  const started = performance.now()
+  el('status').textContent = 'Counting rows…'
+  send(
+    {
+      request: {
+        action: 16,
+        table: source.table,
+        field: source.field || '',
+        op: source.op || 0,
+        value: source.value || '',
+      },
+    },
+    ({ total }) => {
+      if (!active || !source) return
+      const n = typeof total === 'bigint' ? total : BigInt(total)
+      el('status').textContent =
+        'Exact count · ' +
+        n.toLocaleString() +
+        ' rows' +
+        (source.op ? ' matching filter' : '') +
+        ' · ' +
+        Math.round(performance.now() - started) +
+        ' ms'
+    },
+  )
+}
 click('jump', () => {
   if (!source) return
   const n = make('input', '')
@@ -1750,6 +1778,13 @@ function commandMenu() {
         closePage(false)
         el('jump').click()
       },
+    })
+    add('Tools', {
+      label: 'Count rows',
+      icon: 'database',
+      keywords: 'count total rows exact filter number size',
+      disabled: !source?.table,
+      run: () => countRows(),
     })
     add('Tools', {
       label: 'Copy selection',

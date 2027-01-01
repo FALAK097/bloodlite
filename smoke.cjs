@@ -20,6 +20,9 @@ assert.deepEqual(e.query({ action: 4 }).rows, [
   ['Mira Shah', 2n, 3749n],
   ['Alex Chen', 1n, 750n],
 ])
+assert.equal(e.count({ table: 'orders' }), 3n)
+assert.equal(e.count({ table: 'orders', field: 'id', op: 1, value: '1042' }), 1n)
+assert.equal(e.count({ table: 'orders', field: 'note', op: 5 }), 1n)
 console.log('engine OK')
 assert.equal(e.query({ action: 3 }).rows.length, 2)
 const output = (options) => new TextDecoder().decode(e.query(options))

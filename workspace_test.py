@@ -79,6 +79,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     click("#pageView .entity-name >> text=customers")
     wait("#pageView", state="hidden")
     assert p.inner_text("#title") == "customers"
+    wait("tbody tr")
+    palette("count rows")
+    wait("text=Exact count · 2 rows")
     # Search all is a full-page view with its own input and result actions.
     palette("search all")
     wait("#pageContent .search-input")

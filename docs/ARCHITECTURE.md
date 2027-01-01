@@ -48,6 +48,7 @@ Every message carries `v` (protocol version), `id` (monotonic request ID), `sid`
 | `{request:{action:12, sql, ...}}` | Compile through the closed Blood SELECT grammar, verify with `bsqlite_stmt_info` readonly check, then step at most 10,000 rows in pages. |
 | `{request:{action:13}}` | Full catalog metadata map for schema map/comparison. |
 | `{request:{action:14, ...}}` | Bounded literal scan for Search all. |
+| `{request:{action:16, ...}}` | Exact filtered table count through Blood `bsqlite_count`. |
 | `{request:{action:15, ...}}` | Bounded snapshot-compare extraction (single primary key, ≤100 rows). |
 | `{request:{format}}` | Blood serializer for typed JSON or spreadsheet-safe CSV; bypasses page cache. |
 

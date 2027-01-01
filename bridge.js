@@ -204,12 +204,33 @@ function engine(module) {
       check(w.bsqlite_finalize(s))
     }
   }
+  function count({ table = '', field = '', op = 0, value = '' } = {}) {
+    let cursor = ptr + 16
+    function put(str) {
+      const data = encoder.encode(str)
+      if (data.length > 4096) throw Error('length')
+      const p = cursor
+      bytes(p, data.length).set(data)
+      cursor += data.length
+      return [p, data.length]
+    }
+    const total = w.bsqlite_count(
+      db,
+      ...put(table),
+      ...put(field),
+      op,
+      ...put(value),
+    )
+    if (typeof total !== 'bigint' || total < 0n) throw Error('count')
+    return total
+  }
   return {
     open,
     openFile,
     header,
     query,
     select,
+    count,
     page: w.bsqlite_page,
     link: w.bsqlite_link,
   }

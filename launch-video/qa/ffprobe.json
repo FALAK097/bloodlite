@@ -13,9 +13,9 @@
             "color_transfer": "bt709",
             "color_primaries": "bt709",
             "avg_frame_rate": "60/1",
-            "duration": "26.000000",
-            "bit_rate": "3564611",
-            "nb_read_frames": "1560"
+            "duration": "44.000000",
+            "bit_rate": "2460115",
+            "nb_read_frames": "2640"
         },
         {
             "index": 1,
@@ -25,14 +25,14 @@
             "sample_rate": "48000",
             "channels": 2,
             "avg_frame_rate": "0/0",
-            "duration": "26.000000",
-            "bit_rate": "255198",
-            "nb_read_frames": "1219"
+            "duration": "44.000000",
+            "bit_rate": "255536",
+            "nb_read_frames": "2063"
         }
     ],
     "format": {
-        "duration": "26.000000",
-        "size": "12457157",
-        "bit_rate": "3832971"
+        "duration": "44.000000",
+        "size": "15007682",
+        "bit_rate": "2728669"
     }
 }

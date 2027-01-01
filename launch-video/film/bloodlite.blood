@@ -210,7 +210,7 @@ priv fn image_card(
 }
 
 priv fn is_light(t_ns: u64) -> bool {
-    (t_ns >= bloodshot.ms(7000) && t_ns < bloodshot.ms(11000)) || (t_ns >= bloodshot.ms(15000) && t_ns < bloodshot.ms(19000))
+    (t_ns >= bloodshot.ms(11000) && t_ns < bloodshot.ms(19000)) || (t_ns >= bloodshot.ms(26000) && t_ns < bloodshot.ms(34000))
 }
 
 priv fn draw_header(mut v: ui.View<bloodshot.PreviewMsg>, mut stage: bloodshot.Stage, light: bool, idx: str, t_ns: u64) {
@@ -268,15 +268,15 @@ priv fn hook1(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodsh
 
 // ── Hook 2: 1.5–3.0 s ─────────────────────────────────────────────────────────────────────────
 priv fn hook2(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 1520, 180)
+    let ka = fade_alpha(t, 2520, 180)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "h2k", "BLOODLITE", 56.0, 98.0, 10.0, HOT, 0.16)
-    roll(mut v, mut stage, "h2a", "Nothing leaves", 56.0, 130.0, r.hook68, SMOKE, 1500, t)
-    roll(mut v, mut stage, "h2b", "this tab.", 56.0, 214.0, r.hook68, HOT, 1560, t)
-    let wp = wipe(t, 2040, 220)
+    roll(mut v, mut stage, "h2a", "Nothing leaves", 56.0, 130.0, r.hook68, SMOKE, 2500, t)
+    roll(mut v, mut stage, "h2b", "this tab.", 56.0, 214.0, r.hook68, HOT, 2560, t)
+    let wp = wipe(t, 3040, 220)
     if wp > 0.001 { bar(mut v, "h2rule", 56.0, 306.0, 270.0 * wp, 3.0, tint(RED, wp)) }
-    let ma = fade_alpha(t, 1760, 240)
+    let ma = fade_alpha(t, 2760, 240)
     label_layer(mut stage, mut v, ma, 0.0, 0.0, "h2m", "Read-only SQLite viewer · in your browser", 56.0, 330.0, 13.0, ui.FACE_MONO, DIM_DARK)
-    let ca = fade_alpha(t, 1860, 220)
+    let ca = fade_alpha(t, 2860, 220)
     if ca > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ca })
         fill(mut v, "h2chip", 56.0, 378.0, 236.0, 28.0, INK2, 4.0, STROKE, 1.0)
@@ -284,57 +284,57 @@ priv fn hook2(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodsh
         label(mut v, mut stage, "h2chipt", "SQLite snapshots · local only", 80.0, 385.0, 9.0, ui.FACE_MONO, SMOKE)
         stage.layer_end(v)
     }
-    image_card(mut stage, mut v, SLOT_START, 570.0, 90.0, 326.0, 301.85, t, 1620, 380, true, 1.0)
+    image_card(mut stage, mut v, SLOT_START, 570.0, 90.0, 326.0, 301.85, t, 2620, 380, true, 1.0)
 }
 
 // ── 1,000,000 rows: 3.0–4.0 s ────────────────────────────────────────────────────────────────
 priv fn speed_rows(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 3010, 180)
+    let ka = fade_alpha(t, 5010, 180)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "rk", "BUNDLED RECORDS TABLE", 56.0, 82.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "rline", "1,000,000 rows.", 56.0, 110.0, r.huge104, SMOKE, 3000, t)
-    let wp = wipe(t, 3170, 250)
-    let ra = fade_alpha(t, 3170, 160)
+    roll(mut v, mut stage, "rline", "1,000,000 rows.", 56.0, 110.0, r.huge104, SMOKE, 5000, t)
+    let wp = wipe(t, 5170, 250)
+    let ra = fade_alpha(t, 5170, 160)
     if ra > 0.002 { bar(mut v, "rrule", 56.0, 252.0, r.w_million * wp, 2.5, tint(RED, ra)) }
-    let ma = fade_alpha(t, 3200, 220)
+    let ma = fade_alpha(t, 5200, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "rm1", "gzip-embedded · unpacked locally", 56.0, 270.0, 11.0, ui.FACE_MONO, DIM_DARK)
         label(mut v, mut stage, "rm2", "100-row pages · exact Count rows", 56.0, 286.0, 11.0, ui.FACE_MONO, DIM_DARK)
         stage.layer_end(v)
     }
-    image_card(mut stage, mut v, SLOT_RECORDS, 556.0, 256.0, 342.0, 213.75, t, 3060, 360, true, 1.0)
+    image_card(mut stage, mut v, SLOT_RECORDS, 556.0, 256.0, 342.0, 213.75, t, 5060, 360, true, 1.0)
 }
 
 // ── Opens in ~160 ms: 4.0–5.0 s ──────────────────────────────────────────────────────────────
 priv fn speed_open(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 4010, 200)
+    let ka = fade_alpha(t, 6510, 200)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "ok", "1,000,000-ROW DEMO", 56.0, 82.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "oin", "Opens in", 56.0, 122.0, r.cap40, SMOKE, 4000, t)
-    roll(mut v, mut stage, "o160", "~160", 56.0, 170.0, r.huge104, HOT, 4040, t)
-    roll(mut v, mut stage, "oms", "ms.", 56.0 + r.w_160 + 14.0, 170.0, r.huge104, SMOKE, 4040, t)
-    let ma = fade_alpha(t, 4180, 220)
+    roll(mut v, mut stage, "oin", "Opens in", 56.0, 122.0, r.cap40, SMOKE, 6500, t)
+    roll(mut v, mut stage, "o160", "~160", 56.0, 170.0, r.huge104, HOT, 6540, t)
+    roll(mut v, mut stage, "oms", "ms.", 56.0 + r.w_160 + 14.0, 170.0, r.huge104, SMOKE, 6540, t)
+    let ma = fade_alpha(t, 6680, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "om1", "production spot sample · n=5 · 1 Jan 2027", 56.0, 322.0, 10.5, ui.FACE_MONO, DIM_DARK)
         label(mut v, mut stage, "om2", "median bundled demo open", 56.0, 340.0, 10.5, ui.FACE_MONO, DIM_DARK)
         stage.layer_end(v)
     }
-    let barp = fade_alpha(t, 4500, 320)
+    let barp = fade_alpha(t, 7000, 320)
     if barp > 0.01 {
         bar(mut v, "omtrack", 56.0, 372.0, 330.0, 2.0, tint(STROKE_SOFT, barp))
         bar(mut v, "ombar", 56.0, 372.0, 330.0 * barp, 2.0, tint(RED, barp))
     }
-    image_card(mut stage, mut v, SLOT_RECORDS, 540.0, 128.0, 366.0, 228.75, t, 4040, 340, true, 1.0)
+    image_card(mut stage, mut v, SLOT_RECORDS, 540.0, 128.0, 366.0, 228.75, t, 6540, 340, true, 1.0)
 }
 
 // ── COUNT(*) in ~26 ms: 5.0–6.0 s ────────────────────────────────────────────────────────────
 priv fn speed_count(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 5010, 200)
+    let ka = fade_alpha(t, 8010, 200)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "ck", "SQL WORKSPACE", 56.0, 82.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "cin", "COUNT(*) in", 56.0, 122.0, r.cap40, SMOKE, 5000, t)
-    roll(mut v, mut stage, "c26", "~26", 56.0, 170.0, r.huge104, HOT, 5040, t)
-    roll(mut v, mut stage, "cms", "ms.", 56.0 + r.w_26 + 14.0, 170.0, r.huge104, SMOKE, 5040, t)
-    let ma = fade_alpha(t, 5170, 220)
+    roll(mut v, mut stage, "cin", "COUNT(*) in", 56.0, 122.0, r.cap40, SMOKE, 8000, t)
+    roll(mut v, mut stage, "c26", "~26", 56.0, 170.0, r.huge104, HOT, 8040, t)
+    roll(mut v, mut stage, "cms", "ms.", 56.0 + r.w_26 + 14.0, 170.0, r.huge104, SMOKE, 8040, t)
+    let ma = fade_alpha(t, 8170, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "cm1", "1,000,000 rows", 56.0, 320.0, 11.0, ui.FACE_MONO, DIM_DARK)
@@ -342,8 +342,8 @@ priv fn speed_count(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<b
         label(mut v, mut stage, "cm3", "1 Jan 2027", 56.0, 356.0, 10.5, ui.FACE_MONO, DIM_DARK)
         stage.layer_end(v)
     }
-    let p = enter(t, 5040, 360)
-    let a = fade_alpha(t, 5040, 180)
+    let p = enter(t, 8040, 360)
+    let a = fade_alpha(t, 8040, 180)
     if a > 0.002 {
         let x = 528.0
         let y = 112.0
@@ -379,21 +379,21 @@ priv fn speed_count(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<b
 
 // ── The whole app: 6.0–7.0 s ──────────────────────────────────────────────────────────────────
 priv fn speed_size(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 6010, 200)
+    let ka = fade_alpha(t, 9510, 200)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "wk", "THE WHOLE APP", 56.0, 82.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "win", "The whole app:", 56.0, 120.0, r.cap40, SMOKE, 6000, t)
-    roll(mut v, mut stage, "w25", "~2.5", 56.0, 168.0, r.app84, HOT, 6040, t)
-    roll(mut v, mut stage, "wmb", "MB gzipped.", 56.0 + r.w_25 + 14.0, 168.0, r.app84, SMOKE, 6040, t)
-    let ma = fade_alpha(t, 6200, 220)
+    roll(mut v, mut stage, "win", "The whole app:", 56.0, 120.0, r.cap40, SMOKE, 9500, t)
+    roll(mut v, mut stage, "w25", "~2.5", 56.0, 168.0, r.app84, HOT, 9540, t)
+    roll(mut v, mut stage, "wmb", "MB gzipped.", 56.0 + r.w_25 + 14.0, 168.0, r.app84, SMOKE, 9540, t)
+    let ma = fade_alpha(t, 9700, 220)
     label_layer(mut stage, mut v, ma, 0.0, 0.0, "wm1", "engine + UI + 1,000,000-row demo", 56.0, 286.0, 11.0, ui.FACE_MONO, DIM_DARK)
-    let bp = bloodshot.ramp(t, bloodshot.ms(6100), bloodshot.ms(560))
-    let ba = fade_alpha(t, 6100, 140)
+    let bp = bloodshot.ramp(t, bloodshot.ms(9600), bloodshot.ms(650))
+    let ba = fade_alpha(t, 9600, 140)
     if ba > 0.01 {
         bar(mut v, "wtrack", 56.0, 326.0, 760.0, 10.0, tint(STROKE_SOFT, ba))
         bar(mut v, "wbar", 56.0, 326.0, 760.0 * bp, 10.0, tint(RED, ba))
         bar(mut v, "wend", 56.0 + 760.0 * bp - 2.0, 320.0, 3.0, 22.0, tint(HOT, ba))
     }
-    let ma2 = fade_alpha(t, 6240, 220)
+    let ma2 = fade_alpha(t, 9740, 220)
     if ma2 > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma2 })
         label(mut v, mut stage, "wm2", "2.48 MB gzipped · 6.09 MB raw served", 56.0, 352.0, 10.5, ui.FACE_MONO, DIM_DARK)
@@ -416,7 +416,7 @@ priv fn workflow_card(
     // step ticks under the copy
     let base = 438.0
     for i in 0..4 {
-        let active = i == (at_ms - 7000u64) / 1000u64
+        let active = i == (at_ms - 11000u64) / 2000u64
         let c = if active { RED } else { tint(TEXT, 0.18) }
         bar(mut v, "wstep${i}", 56.0 + i.to_f32() * 48.0, base, 36.0, 3.0, c)
     }
@@ -453,7 +453,7 @@ priv fn privacy_diagram(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.Vi
     let y = 104.0
     let w = 342.0
     let h = 318.0
-    let p = enter(t, 11040, 360)
+    let p = enter(t, 19040, 360)
     let xf = bloodshot.gpu.LayerTransform {
         tx: (1.0 - p) * 22.0, ty: (1.0 - p) * 14.0, opacity: 1.0
     }
@@ -508,26 +508,26 @@ priv fn privacy_diagram(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.Vi
 }
 
 priv fn privacy_no(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 11020, 200)
+    let ka = fade_alpha(t, 19020, 200)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "pk", "PRIVACY / LOCAL BY CONSTRUCTION", 56.0, 82.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "p1", "No backend.", 56.0, 122.0, r.big78, SMOKE, 11000, t)
-    roll(mut v, mut stage, "p2", "No account.", 56.0, 204.0, r.big78, SMOKE, 11500, t)
-    roll(mut v, mut stage, "p3", "No analytics.", 56.0, 286.0, r.big78, SMOKE, 12000, t)
-    let ba = fade_alpha(t, 12000, 220)
+    roll(mut v, mut stage, "p1", "No backend.", 56.0, 122.0, r.big78, SMOKE, 19000, t)
+    roll(mut v, mut stage, "p2", "No account.", 56.0, 204.0, r.big78, SMOKE, 20000, t)
+    roll(mut v, mut stage, "p3", "No analytics.", 56.0, 286.0, r.big78, SMOKE, 21000, t)
+    let ba = fade_alpha(t, 21000, 220)
     if ba > 0.01 {
         // vertical red rule grows with the third line
         bar(mut v, "pbar", 38.0, 126.0, 3.0, 244.0 * ba, tint(RED, ba))
     }
-    let ma = fade_alpha(t, 12200, 200)
+    let ma = fade_alpha(t, 21200, 200)
     label_layer(mut stage, mut v, ma, 0.0, 0.0, "pm", "no telemetry · no third-party scripts", 56.0, 392.0, 10.5, ui.FACE_MONO, DIM_DARK)
     privacy_diagram(r, t, mut stage, mut v, 0.0)
 }
 
 priv fn privacy_csp(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 12520, 180)
+    let ka = fade_alpha(t, 22020, 180)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "ck", "SHIPPED HEADER · STRICT CSP", 56.0, 82.0, 10.0, HOT, 0.14)
-    let p = enter(t, 12500, 320)
-    let a = fade_alpha(t, 12500, 160)
+    let p = enter(t, 22000, 320)
+    let a = fade_alpha(t, 22000, 160)
     let dy = (1.0 - p) * 18.0
     label_layer(mut stage, mut v, a, 0.0, dy, "cspA", "connect-src 'none'", 56.0, 122.0, 42.0, ui.FACE_MONO, SMOKE)
     if a > 0.002 { bar(mut v, "cspline", 56.0, 184.0, 452.0 * p, 2.5, tint(RED, a)) }
@@ -535,10 +535,10 @@ priv fn privacy_csp(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<b
     label(mut v, mut stage, "cspL1", "default-src 'none';", 74.0, 214.0, 9.0, ui.FACE_MONO, DIM_DARK)
     label(mut v, mut stage, "cspL2", "script-src 'self' 'wasm-unsafe-eval'; worker-src blob:;", 74.0, 230.0, 9.0, ui.FACE_MONO, DIM_DARK)
     label(mut v, mut stage, "cspL3a", "style-src 'self'; img-src 'self'; font-src 'none';", 74.0, 246.0, 9.0, ui.FACE_MONO, DIM_DARK)
-    label(mut v, mut stage, "cspL3b", "connect-src 'none'; base-uri 'none'; form-action 'none';", 74.0, 262.0, 9.0, ui.FACE_MONO, HOT)
-    label(mut v, mut stage, "cspL4", "frame-ancestors 'none'; frame-src 'none';", 74.0, 278.0, 9.0, ui.FACE_MONO, DIM_DARK)
-    label(mut v, mut stage, "cspL5", "object-src 'none'; manifest-src 'none'; media-src 'none'", 74.0, 294.0, 9.0, ui.FACE_MONO, DIM_DARK)
-    let ma = fade_alpha(t, 12780, 220)
+    label(mut v, mut stage, "cspL3b", "connect-src 'none'; object-src 'none';", 74.0, 262.0, 9.0, ui.FACE_MONO, HOT)
+    label(mut v, mut stage, "cspL4", "base-uri 'none'; form-action 'none'; frame-src 'none';", 74.0, 278.0, 9.0, ui.FACE_MONO, DIM_DARK)
+    label(mut v, mut stage, "cspL5", "frame-ancestors 'none'; manifest-src 'none'; media-src 'none'", 74.0, 294.0, 9.0, ui.FACE_MONO, DIM_DARK)
+    let ma = fade_alpha(t, 22280, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "cspm1", "strict policy on every static response", 56.0, 336.0, 10.5, ui.FACE_MONO, DIM_DARK)
@@ -546,18 +546,18 @@ priv fn privacy_csp(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<b
         label(mut v, mut stage, "cspm3", "SQLite file → memory copy → local Web Worker", 56.0, 372.0, 10.5, ui.FACE_MONO, DIM_DARK)
         stage.layer_end(v)
     }
-    let emph = fade_alpha(t, 12820, 260)
+    let emph = fade_alpha(t, 22320, 260)
     privacy_diagram(r, t, mut stage, mut v, emph)
 }
 
 priv fn privacy_offline(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 14020, 180)
+    let ka = fade_alpha(t, 24020, 180)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "ok", "AFTER THE FIRST LOAD", 56.0, 82.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "o1", "Works offline.", 56.0, 126.0, r.stmt64, SMOKE, 14000, t)
-    roll(mut v, mut stage, "o2", "after load.", 56.0, 204.0, r.stmt64, HOT, 14060, t)
-    let wp = wipe(t, 14150, 260)
+    roll(mut v, mut stage, "o1", "Works offline.", 56.0, 126.0, r.stmt64, SMOKE, 24000, t)
+    roll(mut v, mut stage, "o2", "after load.", 56.0, 204.0, r.stmt64, HOT, 24060, t)
+    let wp = wipe(t, 24150, 260)
     if wp > 0.001 { bar(mut v, "orule", 56.0, 296.0, 300.0 * wp, 3.0, tint(RED, wp)) }
-    let ma = fade_alpha(t, 14220, 220)
+    let ma = fade_alpha(t, 24220, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "om1", "after Ready · zero post-ready requests", 56.0, 320.0, 11.0, ui.FACE_MONO, DIM_DARK)
@@ -569,18 +569,18 @@ priv fn privacy_offline(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.Vi
 
 // ── Persistence 15–17 s (light) ──────────────────────────────────────────────────────────────
 priv fn persistence(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 15020, 180)
+    let ka = fade_alpha(t, 26020, 180)
     tracked(mut v, mut stage, "pk", "LOCAL PERSISTENCE", 56.0, 82.0, 10.0, RED, 0.14)
-    roll(mut v, mut stage, "r1", "Refresh.", 56.0, 116.0, r.verb92, TEXT, 15000, t)
-    roll(mut v, mut stage, "r2", "Still here.", 56.0, 220.0, r.verb92, RED, 15500, t)
-    let wp = wipe(t, 15900, 240)
+    roll(mut v, mut stage, "r1", "Refresh.", 56.0, 116.0, r.verb92, TEXT, 26000, t)
+    roll(mut v, mut stage, "r2", "Still here.", 56.0, 220.0, r.verb92, RED, 26900, t)
+    let wp = wipe(t, 27200, 240)
     if wp > 0.001 { bar(mut v, "rrule", 56.0, 330.0, 340.0 * wp, 3.0, tint(RED, wp)) }
     label(mut v, mut stage, "rm1", "snapshot + workspace stay on this device", 56.0, 352.0, 10.5, ui.FACE_MONO, DIM_LIGHT)
     label(mut v, mut stage, "rm2", "Close database clears both · theme-only remains", 56.0, 370.0, 10.5, ui.FACE_MONO, DIM_LIGHT)
     fill(mut v, "rchip", 56.0, 398.0, 252.0, 28.0, SMOKE, 4.0, RED, 1.0)
     bar(mut v, "rchipdot", 68.0, 409.0, 6.0, 6.0, RED)
     label(mut v, mut stage, "rchipt", "restored after reload", 80.0, 405.0, 9.0, ui.FACE_MONO, RED)
-    image_card(mut stage, mut v, SLOT_ORDERS_FILTER, 520.0, 120.0, 386.0, 241.25, t, 15120, 360, false, 1.0)
+    image_card(mut stage, mut v, SLOT_ORDERS_FILTER, 520.0, 120.0, 386.0, 241.25, t, 26120, 360, false, 1.0)
 }
 
 // ── Theme shots 17–18.5 s (light) ────────────────────────────────────────────────────────────
@@ -595,7 +595,7 @@ priv fn theme_card_shot(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.Vi
 }
 
 priv fn theme_auto(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let at_ms = 18000u64
+    let at_ms = 31000u64
     let ka = fade_alpha(t, at_ms + 10u64, 160)
     tracked(mut v, mut stage, "ak", "THEME", 56.0, 82.0, 10.0, RED, 0.14)
     let wa = fade_alpha(t, at_ms, 200)
@@ -642,7 +642,7 @@ priv fn theme_auto(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bl
 }
 
 priv fn device_shot(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let at_ms = 18500u64
+    let at_ms = 32500u64
     let ka = fade_alpha(t, at_ms + 10u64, 160)
     tracked(mut v, mut stage, "dk", "RESPONSIVE", 56.0, 82.0, 10.0, RED, 0.14)
     roll(mut v, mut stage, "d1", "Desktop.", 56.0, 128.0, r.stmt64, TEXT, at_ms, t)
@@ -693,19 +693,19 @@ priv fn device_shot(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<b
 
 // ── Built in Blood 19–22 s (dark) ────────────────────────────────────────────────────────────
 priv fn blood_written(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let a = fade_alpha(t, 19020, 320)
+    let a = fade_alpha(t, 34020, 320)
     if a > 0.01 { stage.image(SLOT_LOGO, rect(604.0, 116.0, 310.0, 310.0), 0.085 * a) }
-    let ka = fade_alpha(t, 19020, 180)
+    let ka = fade_alpha(t, 34020, 180)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "bk", "BUILT IN BLOOD", 56.0, 92.0, 10.0, HOT, 0.14)
-    let w1 = fade_alpha(t, 19000, 240)
-    let p1 = enter(t, 19000, 300)
+    let w1 = fade_alpha(t, 34000, 240)
+    let p1 = enter(t, 34000, 300)
     label_layer(mut stage, mut v, w1, 0.0, (1.0 - p1) * 14.0, "b1", "Written in", 56.0, 122.0, 78.0, ui.FACE_BOLD, SMOKE)
-    let w2 = fade_alpha(t, 19080, 240)
-    let p2 = enter(t, 19080, 300)
+    let w2 = fade_alpha(t, 34080, 240)
+    let p2 = enter(t, 34080, 300)
     label_layer(mut stage, mut v, w2, 0.0, (1.0 - p2) * 14.0, "b2", "Blood.", 56.0, 204.0, 78.0, ui.FACE_BOLD, HOT)
-    let wp = wipe(t, 19500, 240)
+    let wp = wipe(t, 34500, 240)
     if wp > 0.001 { bar(mut v, "brule", 56.0, 310.0, 330.0 * wp, 3.0, tint(RED, wp)) }
-    let ma = fade_alpha(t, 19620, 220)
+    let ma = fade_alpha(t, 34620, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "bm1", "viewer.blood + chrome.blood → WebAssembly", 56.0, 332.0, 10.5, ui.FACE_MONO, DIM_DARK)
@@ -715,13 +715,13 @@ priv fn blood_written(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View
 }
 
 priv fn blood_readonly(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 20020, 180)
+    let ka = fade_alpha(t, 36020, 180)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "rk", "READ-ONLY BY DESIGN", 56.0, 92.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "ro1", "Read-only", 56.0, 122.0, r.big78, SMOKE, 20000, t)
-    roll(mut v, mut stage, "ro2", "by design.", 56.0, 204.0, r.big78, HOT, 20060, t)
-    let wp = wipe(t, 20380, 240)
+    roll(mut v, mut stage, "ro1", "Read-only", 56.0, 122.0, r.big78, SMOKE, 36000, t)
+    roll(mut v, mut stage, "ro2", "by design.", 56.0, 204.0, r.big78, HOT, 36080, t)
+    let wp = wipe(t, 36380, 240)
     if wp > 0.001 { bar(mut v, "rorule", 56.0, 310.0, 390.0 * wp, 3.0, tint(RED, wp)) }
-    let ma = fade_alpha(t, 20480, 220)
+    let ma = fade_alpha(t, 36480, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "rm1", "no edits · no writes", 56.0, 332.0, 11.0, ui.FACE_MONO, DIM_DARK)
@@ -729,8 +729,8 @@ priv fn blood_readonly(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.Vie
         stage.layer_end(v)
     }
     // SF Symbol lock in a red-ringed disc at right
-    let lp = enter(t, 20100, 340)
-    let la = fade_alpha(t, 20100, 180)
+    let lp = enter(t, 36100, 340)
+    let la = fade_alpha(t, 36100, 180)
     if la > 0.01 {
         let cx = 746.0
         let cy = 228.0
@@ -744,10 +744,10 @@ priv fn blood_readonly(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.Vie
 }
 
 priv fn blood_engine(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
-    let ka = fade_alpha(t, 21020, 180)
+    let ka = fade_alpha(t, 37520, 180)
     tracked_layer(mut stage, mut v, ka, 0.0, 0.0, "ek", "UNDER THE HOOD", 56.0, 82.0, 10.0, HOT, 0.14)
-    roll(mut v, mut stage, "e1", "Engine + SQL validation", 56.0, 114.0, r.big78, SMOKE, 21000, t)
-    roll(mut v, mut stage, "e2", "in Blood.", 56.0, 194.0, r.big78, HOT, 21060, t)
+    roll(mut v, mut stage, "e1", "Engine + SQL validation", 56.0, 114.0, r.big78, SMOKE, 37500, t)
+    roll(mut v, mut stage, "e2", "in Blood.", 56.0, 194.0, r.big78, HOT, 37580, t)
     // pipeline nodes
     let nodes: [str; 3] = ["viewer.blood", "engine.wasm", "Web Worker"]
     let subs: [str; 3] = ["SQL validator", "bsqlite · compiled by Blood", "8-page LRU cache"]
@@ -756,7 +756,7 @@ priv fn blood_engine(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<
     let ny = 292.0
     let nh = 64.0
     for i in 0..3 {
-        let at = 21120u64 + i.to_f32().to_u64() * 120u64
+        let at = 37700u64 + i.to_f32().to_u64() * 300u64
         let na = fade_alpha(t, at, 180)
         let np = enter(t, at, 260)
         if na > 0.01 {
@@ -769,15 +769,15 @@ priv fn blood_engine(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<
             stage.layer_end(v)
         }
     }
-    let ar1 = fade_alpha(t, 21200, 180)
+    let ar1 = fade_alpha(t, 37950, 180)
     if ar1 > 0.01 { arrow_right(mut v, mut stage, "ar1", 308.0, 340.0, ny + nh * 0.5, HOT, ar1) }
-    let ar2 = fade_alpha(t, 21320, 180)
+    let ar2 = fade_alpha(t, 38450, 180)
     if ar2 > 0.01 { arrow_right(mut v, mut stage, "ar2", 600.0, 632.0, ny + nh * 0.5, HOT, ar2) }
-    let ma = fade_alpha(t, 21550, 220)
+    let ma = fade_alpha(t, 38650, 220)
     if ma > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ma })
         label(mut v, mut stage, "em1", "no host imports · 384 MiB WASM cap · read-only", 56.0, 386.0, 10.5, ui.FACE_MONO, DIM_DARK)
-        label(mut v, mut stage, "em2", "one deterministic Blood module per worker", 56.0, 404.0, 10.5, ui.FACE_MONO, DIM_DARK)
+        label(mut v, mut stage, "em2", "one import-free Blood module per worker", 56.0, 404.0, 10.5, ui.FACE_MONO, DIM_DARK)
         stage.layer_end(v)
     }
 }
@@ -787,8 +787,8 @@ priv fn end_card(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloo
     // Lockup row: mark + wordmark + preview chip, centered as one line.
     let total_w = 46.0 + 14.0 + r.w_wordmark + 14.0 + r.w_preview
     let gx = 480.0 - total_w * 0.5
-    let la = fade_alpha(t, 22000, 200)
-    let lp = enter(t, 22000, 380)
+    let la = fade_alpha(t, 40000, 200)
+    let lp = enter(t, 40000, 380)
     if la > 0.002 {
         let xf = bloodshot.gpu.LayerTransform {
             sx: 0.86 + 0.14 * lp, sy: 0.86 + 0.14 * lp, anchor_x: gx + 23.0, anchor_y: 112.0, opacity: la
@@ -800,9 +800,9 @@ priv fn end_card(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloo
         }))
         stage.layer_end(v)
     }
-    let wa = fade_alpha(t, 22040, 220)
+    let wa = fade_alpha(t, 40040, 220)
     label_layer(mut stage, mut v, wa, 0.0, 0.0, "end_word", "Bloodlite", gx + 60.0, 86.0, 44.0, ui.FACE_BOLD, SMOKE)
-    let ca = fade_alpha(t, 22100, 220)
+    let ca = fade_alpha(t, 40100, 220)
     if ca > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: ca })
         let chip_x = gx + 46.0 + 14.0 + r.w_wordmark + 14.0
@@ -810,26 +810,26 @@ priv fn end_card(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloo
         label(mut v, mut stage, "end_chip_t", "READ-ONLY PREVIEW", chip_x + 9.0, 110.0, 9.0, ui.FACE_MONO, SMOKE)
         stage.layer_end(v)
     }
-    roll_c(mut v, mut stage, "tag1", "A local SQLite viewer,", 480.0, 160.0, r.tag30, SMOKE, 22500, t)
-    roll_c(mut v, mut stage, "tag2", "written in Blood.", 480.0, 196.0, r.tag30, HOT, 22560, t)
+    roll_c(mut v, mut stage, "tag1", "A local SQLite viewer,", 480.0, 160.0, r.tag30, SMOKE, 40500, t)
+    roll_c(mut v, mut stage, "tag2", "written in Blood.", 480.0, 196.0, r.tag30, HOT, 40560, t)
     // breathing red rule under tagline
-    let breathe = if t < bloodshot.ms(25000) { 1.0 } else {
-        let u = ui.clamp01(bloodshot.secs(t - bloodshot.ms(25000)) / 0.50)
+    let breathe = if t < bloodshot.ms(43000) { 1.0 } else {
+        let u = ui.clamp01(bloodshot.secs(t - bloodshot.ms(43000)) / 0.50)
         0.62 + 0.38 * (1.0 - (u * 2.0 - 1.0) * (u * 2.0 - 1.0))
     }
-    let rp = wipe(t, 22640, 260)
+    let rp = wipe(t, 40640, 260)
     if rp > 0.001 { bar(mut v, "tagrule", 370.0, 242.0, 220.0 * rp, 2.5, tint(RED, rp * breathe)) }
     // URL
-    let ua = fade_alpha(t, 23000, 220)
+    let ua = fade_alpha(t, 41000, 220)
     if ua > 0.002 {
-        let up = enter(t, 23000, 300)
+        let up = enter(t, 41000, 300)
         let y = 268.0 + (1.0 - up) * 10.0
         label_layer(mut stage, mut v, ua, 0.0, y - 268.0, "url", "bloodlite.morrowoodstudio.dev", 480.0 - r.w_url * 0.5, 268.0, 32.0, ui.FACE_MONO, SMOKE)
-        let ur = wipe(t, 23100, 260)
+        let ur = wipe(t, 41100, 260)
         bar(mut v, "urlrule", 480.0 - r.w_url * 0.5, 312.0, r.w_url * ur, 2.5, tint(RED, ua))
     }
     // source line
-    let sa = fade_alpha(t, 23500, 220)
+    let sa = fade_alpha(t, 41500, 220)
     if sa > 0.002 {
         stage.layer_begin(v, bloodshot.gpu.LayerTransform { opacity: sa })
         let sw = r.w_src_chip + 12.0 + r.w_src_url
@@ -840,9 +840,9 @@ priv fn end_card(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloo
         stage.layer_end(v)
     }
     // three proof chips
-    let c1 = fade_alpha(t, 24000, 160)
-    let c2 = fade_alpha(t, 24080, 160)
-    let c3 = fade_alpha(t, 24160, 160)
+    let c1 = fade_alpha(t, 42000, 160)
+    let c2 = fade_alpha(t, 42080, 160)
+    let c3 = fade_alpha(t, 42160, 160)
     let chips_w = r.w_chip1 + r.w_chip2 + r.w_chip3 + 24.0
     let cx0 = 480.0 - chips_w * 0.5
     let chip_y = 374.0
@@ -861,7 +861,7 @@ priv fn end_card(r: Rig, t: u64, mut stage: bloodshot.Stage, mut v: ui.View<bloo
         }
     }
     // credit + caret
-    let cra = fade_alpha(t, 24500, 220)
+    let cra = fade_alpha(t, 42500, 220)
     label_c_layer(mut stage, mut v, cra, 0.0, 0.0, "credit", "Made by MorrowoodStudio", 480.0, 424.0, 10.5, ui.FACE_MONO, DIM_DARK)
 }
 
@@ -892,69 +892,69 @@ impl bloodshot.Painter for Rig {
                 stage.ink_water(stage.canvas, w, now)
             }
             draw_frame(mut v, light)
-            let idx = if t < bloodshot.ms(3000) { "01 / 07" }
-            else if t < bloodshot.ms(7000) { "02 / 07" }
-            else if t < bloodshot.ms(11000) { "03 / 07" }
-            else if t < bloodshot.ms(15000) { "04 / 07" }
-            else if t < bloodshot.ms(19000) { "05 / 07" }
-            else if t < bloodshot.ms(22000) { "06 / 07" }
+            let idx = if t < bloodshot.ms(5000) { "01 / 07" }
+            else if t < bloodshot.ms(11000) { "02 / 07" }
+            else if t < bloodshot.ms(19000) { "03 / 07" }
+            else if t < bloodshot.ms(26000) { "04 / 07" }
+            else if t < bloodshot.ms(34000) { "05 / 07" }
+            else if t < bloodshot.ms(40000) { "06 / 07" }
             else { "07 / 07" }
             draw_header(mut v, mut stage, light, idx, t)
 
-            if t < bloodshot.ms(1500) {
+            if t < bloodshot.ms(2500) {
                 hook1(rig, t, mut stage, mut v)
-            } else if t < bloodshot.ms(3000) {
-                hook2(rig, t, mut stage, mut v)
-            } else if t < bloodshot.ms(4000) {
-                speed_rows(rig, t, mut stage, mut v)
             } else if t < bloodshot.ms(5000) {
+                hook2(rig, t, mut stage, mut v)
+            } else if t < bloodshot.ms(6500) {
+                speed_rows(rig, t, mut stage, mut v)
+            } else if t < bloodshot.ms(8000) {
                 speed_open(rig, t, mut stage, mut v)
-            } else if t < bloodshot.ms(6000) {
+            } else if t < bloodshot.ms(9500) {
                 speed_count(rig, t, mut stage, mut v)
-            } else if t < bloodshot.ms(7000) {
-                speed_size(rig, t, mut stage, mut v)
             } else if t < bloodshot.ms(11000) {
-                if t < bloodshot.ms(8000) {
-                    workflow_card(rig, t, 7000, mut stage, mut v,
+                speed_size(rig, t, mut stage, mut v)
+            } else if t < bloodshot.ms(19000) {
+                if t < bloodshot.ms(13000) {
+                    workflow_card(rig, t, 11000, mut stage, mut v,
                         "01 / FILTER", "Filter.", "id = 1042 → 1 row",
                         "bound filter · exact Count rows", "", SLOT_FILTER_STRIP, 366.0, 196.0, 540.0, 96.72, 0u8)
-                } else if t < bloodshot.ms(9000) {
-                    workflow_card(rig, t, 8000, mut stage, mut v,
+                } else if t < bloodshot.ms(15000) {
+                    workflow_card(rig, t, 13000, mut stage, mut v,
                         "02 / INSPECT", "Inspect.", "View related record → Mira Shah",
                         "foreign keys · typed fields", "Esc returns to the exact cell", SLOT_INSPECTOR, 566.0, 108.0, 322.0, 305.05, 1u8)
-                } else if t < bloodshot.ms(10000) {
-                    workflow_card(rig, t, 9000, mut stage, mut v,
+                } else if t < bloodshot.ms(17000) {
+                    workflow_card(rig, t, 15000, mut stage, mut v,
                         "03 / JOIN", "Join.", "Mira Shah · 2 · 3749",
                         "SQL workspace · read-only SELECT", "Ctrl/⌘ Enter to run", SLOT_SQL_CROP, 390.0, 166.0, 500.0, 175.08, 0u8)
                 } else {
-                    workflow_card(rig, t, 10000, mut stage, mut v,
+                    workflow_card(rig, t, 17000, mut stage, mut v,
                         "04 / EXPORT", "Export.", "Typed JSON. Protected CSV.",
                         "JSON Lines too · up to 5,000 rows / 1 MiB", "typed values preserved", SLOT_EXPORT, 620.0, 82.0, 236.0, 344.71, 0u8)
                 }
-            } else if t < bloodshot.ms(15000) {
-                if t < bloodshot.ms(12500) {
+            } else if t < bloodshot.ms(26000) {
+                if t < bloodshot.ms(22000) {
                     privacy_no(rig, t, mut stage, mut v)
-                } else if t < bloodshot.ms(14000) {
+                } else if t < bloodshot.ms(24000) {
                     privacy_csp(rig, t, mut stage, mut v)
                 } else {
                     privacy_offline(rig, t, mut stage, mut v)
                 }
-            } else if t < bloodshot.ms(19000) {
-                if t < bloodshot.ms(17000) {
+            } else if t < bloodshot.ms(34000) {
+                if t < bloodshot.ms(29000) {
                     persistence(rig, t, mut stage, mut v)
-                } else if t < bloodshot.ms(17500) {
-                    theme_card_shot(rig, t, mut stage, mut v, 17000, "Dark.", "Blood dark default · #191919", SLOT_RECORDS, TEXT)
-                } else if t < bloodshot.ms(18000) {
-                    theme_card_shot(rig, t, mut stage, mut v, 17500, "Light.", "Smoke-white light theme", SLOT_RECORDS_LIGHT, TEXT)
-                } else if t < bloodshot.ms(18500) {
+                } else if t < bloodshot.ms(30000) {
+                    theme_card_shot(rig, t, mut stage, mut v, 29000, "Dark.", "Blood dark default · #191919", SLOT_RECORDS, TEXT)
+                } else if t < bloodshot.ms(31000) {
+                    theme_card_shot(rig, t, mut stage, mut v, 30000, "Light.", "Smoke-white light theme", SLOT_RECORDS_LIGHT, TEXT)
+                } else if t < bloodshot.ms(32500) {
                     theme_auto(rig, t, mut stage, mut v)
                 } else {
                     device_shot(rig, t, mut stage, mut v)
                 }
-            } else if t < bloodshot.ms(22000) {
-                if t < bloodshot.ms(20000) {
+            } else if t < bloodshot.ms(40000) {
+                if t < bloodshot.ms(36000) {
                     blood_written(rig, t, mut stage, mut v)
-                } else if t < bloodshot.ms(21000) {
+                } else if t < bloodshot.ms(37500) {
                     blood_readonly(rig, t, mut stage, mut v)
                 } else {
                     blood_engine(rig, t, mut stage, mut v)
@@ -1011,15 +1011,15 @@ priv fn build_scene() -> bloodshot.Scene<Rig> needs { bloodshot.TextHost } fails
         bloodshot.ImageSpec.sf_symbol(20u32, "lock.fill", 68.0, bloodshot.SfWeight.Semibold, SMOKE)
     ]
     let cuts: Vec<u64> = []
-    for cut_ms in [1500u64, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000, 12500, 14000, 15000, 17000, 17500, 18000, 18500, 19000, 20000, 21000, 22000] {
+    for cut_ms in [2500u64, 5000, 6500, 8000, 9500, 11000, 13000, 15000, 17000, 19000, 22000, 24000, 26000, 29000, 30000, 31000, 32500, 34000, 36000, 37500, 40000] {
         cuts.push(bloodshot.ms(cut_ms))
     }
     bloodshot.Scene<Rig> {
         title: "Bloodlite — Open SQLite. Nothing leaves this tab."
         spec: bloodshot.CanvasSpec { deep: true, ..bloodshot.CanvasSpec.hd1080p60() }
-        duration_ns: bloodshot.ms(26000)
+        duration_ns: bloodshot.ms(44000)
         rig: rig
-        tl: bloodshot.CompiledTimeline.empty(bloodshot.ms(26000))
+        tl: bloodshot.CompiledTimeline.empty(bloodshot.ms(44000))
         audio: []
         images: images
         cuts: cuts

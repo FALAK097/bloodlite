@@ -20,7 +20,7 @@ Screenshot gallery (19 captures including collapsed sidebar and session database
 
 [![Bloodlite launch poster — end card](launch-video/bloodlite-launch-poster.png)](launch-video/bloodlite-launch-1080p60.mp4)
 
-**26 s · 1080p60 · no voiceover · [watch the film (MP4)](launch-video/bloodlite-launch-1080p60.mp4) · [poster](launch-video/bloodlite-launch-poster.png) · [captions](launch-video/bloodlite-launch-captions.srt)**
+**44 s · 1080p60 · no voiceover · [watch the film (MP4)](launch-video/bloodlite-launch-1080p60.mp4) · [poster](launch-video/bloodlite-launch-poster.png) · [captions](launch-video/bloodlite-launch-captions.srt)**
 
 What it shows: the bundled **1,000,000-row** demo opening in **~160 ms**, `COUNT(*)` over 1,000,000 rows in **~26 ms**, and the whole app at **~2.5 MB gzipped** (production spot sample, 5 fresh contexts, 1 Jan 2027 — see [benchmarks/launch-2027-01-01.md](benchmarks/launch-2027-01-01.md)); filter → inspect → join → export; strict CSP (`connect-src 'none'`); local restore and dark/light/auto themes; and the Blood → WebAssembly engine running in a Web Worker.
 

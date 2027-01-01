@@ -2,18 +2,21 @@
 """
 Bloodlite launch film - original soundtrack generator (synthesis only).
 
-26.000 s / 48 kHz / stereo / 120 BPM / 4/4 / 13 bars (52 beats).
+44.000 s / 48 kHz / stereo / 120 BPM / 4/4 / 22 bars (88 beats).
 Everything is synthesized with numpy + scipy: no samples, no network.
 
 Usage:
-    python3 make_soundtrack.py            # master WAV + stems + preview MP3 + QA
-    python3 make_soundtrack.py --no-stems --no-mp3
+    python3 make_soundtrack.py            # master WAV + stems + MP3 + AAC + QA
+    python3 make_soundtrack.py --png      # ... plus the visual analysis sheet (matplotlib)
+    python3 make_soundtrack.py --no-stems --no-mp3 --no-aac
 
 Outputs (next to this script):
-    bloodlite-launch.wav           24-bit PCM stereo master, 1,248,000 samples
+    bloodlite-launch.wav           24-bit PCM stereo master, 2,112,000 samples
     stems/*.wav                    24-bit mastered stems (drums, bass, harmony, melody, fx);
                                    they share the master chain and sum back to the master
-    bloodlite-launch-preview.mp3   320 kbps review encode
+    bloodlite-launch-preview.mp3   320 kbps MP3 review encode
+    bloodlite-launch-aac.m4a       AAC-LC 256 kbps, 48 kHz stereo, faststart
+    bloodlite-launch-analysis.png  waveform / spectrogram / short-term loudness (with --png)
 """
 from __future__ import annotations
 
@@ -36,12 +39,13 @@ SR = 48000
 BPM = 120.0
 BEAT = 60.0 / BPM            # 0.5 s
 BAR = 4.0 * BEAT             # 2.0 s
-DUR = 26.0
-N = int(round(DUR * SR))     # 1,248,000 samples
+DUR = 44.0
+N = int(round(DUR * SR))     # 2,112,000 samples
 SEED = 20270101
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_WAV = os.path.join(HERE, "bloodlite-launch.wav")
 OUT_MP3 = os.path.join(HERE, "bloodlite-launch-preview.mp3")
+OUT_M4A = os.path.join(HERE, "bloodlite-launch-aac.m4a")
 STEM_DIR = os.path.join(HERE, "stems")
 TARGET_LUFS = -16.0
 TP_CEILING_DB = -1.9         # internal target, spec limit is -1.5 dBTP
@@ -932,8 +936,7 @@ class Song:
 # ----------------------------------------------------------------------------
 
 def sec_hook(S: Song):
-    """0.0-3.0 s (beats 0-6): logo hook, sub swell, clock ticks, shimmer, light riser."""
-    rng = S.rng
+    """0.0-5.0 s (beats 0-10): logo snap 0.08, 'Open SQLite.' 0.5-1.5, lift at 2.5, riser 4.0-5.0."""
     # --- logo snap at 0.08 s: click + thump + glass A-E-B motif + reverb
     S.thump(0.08, amp=0.27, freq=70.0, decay=0.07, rev=0.25)
     S.tick(0.08, 2100.0, amp=0.19, decay=0.007, rev=0.35, click=0.9)
@@ -942,70 +945,100 @@ def sec_hook(S: Song):
         S.chime(0.084 + 0.012 * i, m, amp=a, dur=1.6, decay=0.40, pan=(-0.2 + 0.2 * i),
                 rev=0.55, dly=0.30, inharm=1.0, bright=0.9)
 
-    # --- low sub swell (A1) with gentle heartbeat pulse
-    S.sub_swell(0.10, float(hz(33)), 2.72, amp=0.27, attack=0.55, release=0.38,
-                pulse_hz=2.0, pulse_depth=0.16)
-
-    # --- soft opening pad: Am9 with slowly opening filter
-    S.pad("Am9", 0.10, 2.70, rms=0.075, attack=0.55, release=0.30,
+    # --- stage 1 "Open SQLite." (0.5-1.5): low sub swell, soft Am9 pad, clock ticks, shimmer
+    S.sub_swell(0.10, float(hz(33)), 2.30, amp=0.27, attack=0.55, release=0.35,
+                pulse_hz=2.0, pulse_depth=0.16)                      # A1, 0.10-2.40
+    S.pad("Am9", 0.10, 2.35, rms=0.075, attack=0.55, release=0.28,
           cutoff=480.0, cutoff_end=1900.0, rev=0.28, air=0.12)
-
-    # --- clock ticks (tick-tock) every half beat from 0.5 s
-    for i, tk in enumerate([0.5, 1.0, 1.5, 2.0, 2.5]):
+    for i, tk in enumerate([0.5, 1.0, 1.5, 2.0]):
         hi = (i % 2 == 0)
         S.tick(tk, 2093.0 if hi else 1568.0, amp=0.16 if hi else 0.12, decay=0.009,
                pan=0.18 if hi else -0.18, rev=0.35, click=0.4)
-    # soft heartbeat sub pulses on 1.0 / 2.0
     S.thump(1.0, amp=0.16, freq=58.0, decay=0.085, rev=0.12)
     S.thump(2.0, amp=0.18, freq=58.0, decay=0.085, rev=0.12)
 
-    # --- glassy shimmer plucks (A minor add9 colour)
-    shim = [(0.25, 76, 0.17, -0.35), (0.50, 83, 0.16, 0.35), (0.75, 88, 0.13, -0.25),
-            (1.00, 84, 0.17, 0.30), (1.25, 83, 0.14, -0.30), (1.50, 88, 0.15, 0.30),
-            (1.75, 81, 0.15, -0.25), (2.00, 84, 0.17, 0.30), (2.25, 88, 0.16, -0.30),
-            (2.50, 83, 0.17, 0.25), (2.75, 88, 0.18, -0.20), (2.875, 91, 0.16, 0.30)]
+    shim = [(0.25, 76, 0.16, -0.35), (0.50, 83, 0.15, 0.35), (0.75, 88, 0.13, -0.25),
+            (1.00, 84, 0.16, 0.30), (1.25, 83, 0.14, -0.30), (1.50, 88, 0.15, 0.30),
+            (1.75, 81, 0.14, -0.25), (2.00, 84, 0.16, 0.30), (2.25, 88, 0.15, -0.30)]
     for t, m, a, p in shim:
         S.pluck(t, m, amp=a, dur=0.55, decay=0.22, bright=0.85, pan=p, rev=0.38, dly=0.38)
 
-    # --- muted 16th pulse rising 2.0-3.0
-    for i in range(8):
-        t = 2.0 + i * 0.125
-        a = 0.10 + 0.018 * i
-        S.pluck(t, 57 if i % 2 == 0 else 64, amp=a, dur=0.14, decay=0.055, bright=0.45,
-                pan=(-0.25 if i % 2 else 0.25), rev=0.08, dly=0.15, fm_idx=1.0, body=0.35)
-    # soft pickup sub thump before the drop
-    S.thump(2.75, amp=0.12, freq=60.0, decay=0.06, rev=0.1)
+    # --- stage 2 "Nothing leaves this tab." (2.5-5.0): gentle lift / accent at 2.50
+    S.kick(2.5, 0.34, kind="soft")
+    S.thump(2.5, amp=0.20, freq=58.0, decay=0.08, rev=0.15)
+    S.tick(2.5, 523.25, amp=0.15, decay=0.028, partial=0.2, click=0.4, pan=-0.08, rev=0.35, dly=0.22)
+    for j, (m, a) in enumerate([(77, 0.14), (84, 0.16), (91, 0.11)]):   # F5 C6 G6 (Fmaj9 lift)
+        S.chime(2.5 + 0.008 * j, m, amp=a, dur=1.8, decay=0.42, pan=(-0.25 + 0.25 * j),
+                rev=0.50, dly=0.32, bright=0.95, shimmer=0.08)
+    for tt, mm, aa, pp in ((2.95, 96, 0.060, -0.30), (3.35, 100, 0.055, 0.35),
+                           (3.85, 91, 0.060, -0.25), (4.30, 98, 0.055, 0.30)):
+        S.sparkle(tt, mm, amp=aa, decay=0.24, pan=pp, rev=0.60, dly=0.30)
 
-    # --- light riser 2.5-3.0 into the drop
-    S.riser(2.50, 0.50, amp=0.25, f0=550.0, f1=5600.0, q=1.5, curve=2.3)
-    S.revcym(2.62, 0.38, amp=0.13, rev=0.3)
+    # pads + subs from 2.50: Fmaj9 (2.50-3.96), G6 (4.00-4.98) under the riser
+    S.sub_swell(2.50, float(hz(29)), 1.42, amp=0.24, attack=0.30, release=0.25,
+                pulse_hz=2.0, pulse_depth=0.16)                      # F1
+    S.sub_swell(4.00, float(hz(31)), 0.96, amp=0.27, attack=0.22, release=0.10,
+                pulse_hz=4.0, pulse_depth=0.20)                      # G1
+    S.pad("Fmaj9", 2.50, 1.42, rms=0.082, attack=0.22, release=0.26,
+          cutoff=1500.0, cutoff_end=2500.0, rev=0.26, air=0.16)
+    S.pad("G6", 4.00, 0.94, rms=0.094, attack=0.18, release=0.12,
+          cutoff=1900.0, cutoff_end=3100.0, rev=0.24, air=0.17)
+
+    shim2 = [(2.75, 84, 0.15, -0.30), (3.00, 81, 0.15, 0.25), (3.25, 88, 0.16, -0.25),
+             (3.50, 84, 0.16, 0.30), (3.75, 91, 0.16, -0.30), (3.875, 86, 0.15, 0.25)]
+    for t, m, a, p in shim2:
+        S.pluck(t, m, amp=a, dur=0.55, decay=0.22, bright=0.95, pan=p, rev=0.38, dly=0.38)
+    # clock keeps ticking through the second stage (softer)
+    for i, tk in enumerate([3.0, 3.5, 4.0, 4.5]):
+        hi = (i % 2 == 0)
+        S.tick(tk, 2093.0 if hi else 1568.0, amp=0.13 if hi else 0.10, decay=0.009,
+               pan=0.18 if hi else -0.18, rev=0.35, click=0.4)
+
+    # --- muted 16th pulse rising 3.25-5.0 (momentum into the drop)
+    n_pulse = int(round((5.0 - 3.25) / 0.125))
+    for i in range(n_pulse):
+        t = 3.25 + i * 0.125
+        frac = i / (n_pulse - 1)
+        a = 0.085 + 0.15 * frac ** 1.3
+        S.pluck(t, 55 if i % 2 == 0 else 62, amp=a, dur=0.14, decay=0.055,
+                bright=0.45 + 0.25 * frac, pan=(-0.25 if i % 2 else 0.25), rev=0.08,
+                dly=0.15, fm_idx=1.0, body=0.35)
+
+    # --- riser 4.0-5.0 into the drop (A3 -> A4 glide + reverse cymbal + soft pickups)
+    S.riser(4.0, 1.0, amp=0.29, f0=420.0, f1=6200.0, q=1.45, curve=2.1,
+            pitch_from=float(hz(57)), pitch_to=float(hz(69)), pitch_amp=0.18,
+            pitch_trem=(5.0, 14.0), rev=0.20)
+    S.revcym(4.42, 0.58, amp=0.18, rev=0.3)
+    for tt, a, pit in ((4.75, 0.14, 1.00), (4.875, 0.18, 1.05)):
+        S.add("drums", make_snare(S.pools, amp=a, decay=0.05, pitch=pit), tt, 1.0, rev=0.18)
 
 
 def sec_perf(S: Song):
-    """3.0-7.0 s (beats 6-14): full drop - kick, bass, arp, pad."""
-    chords = [(3.0, "Am9"), (4.0, "Fmaj9"), (5.0, "Cadd9"), (6.0, "G6")]
+    """5.0-11.0 s (beats 10-22): drop + four 1.5 s claims: 5.0 rows, 6.5 opens, 8.0 COUNT(*), 9.5 app size."""
+    chords = [(5.0, "Am9"), (6.5, "Fmaj9"), (8.0, "Cadd9"), (9.5, "G6")]
     # drop impact / crash
-    S.impact(3.0, amp=0.44, pitch=float(hz(33)), boom=0.55, air=0.34, air_dur=1.3,
+    S.impact(5.0, amp=0.44, pitch=float(hz(33)), boom=0.55, air=0.34, air_dur=1.3,
              air_decay=0.32, rev=0.3)
-    # kicks (4-on-floor), 3.0 .. 6.5
-    for i in range(8):
-        S.kick(3.0 + i * 0.5, 0.97 if i % 2 == 0 else 0.88, kind="main")
-    # claps on 2 & 4
-    for t in (3.5, 4.5, 5.5, 6.5):
-        S.clap(t, amp=0.43, decay=0.065, rev=0.18, body=0.22)
-    # metric / UI accents at 3.0, 4.5, 5.5, 6.5
-    for t, ch in ((3.0, "Am9"), (4.5, "Fmaj9"), (5.5, "Cadd9"), (6.5, "G6")):
-        S.chime(t, ARP[ch][2], amp=0.16 if t > 3.0 else 0.20, dur=0.6, decay=0.16,
-                pan=-0.3, rev=0.3, dly=0.15, bright=0.9, inharm=1.4)  # metallic "dk" accent
-        S.chime(t + 0.006, ARP[ch][4], amp=0.11 if t > 3.0 else 0.14, dur=0.5, decay=0.12,
+    # kicks (4-on-floor) 5.0 .. 10.5
+    for i in range(12):
+        S.kick(5.0 + i * 0.5, 0.97 if i % 2 == 0 else 0.88, kind="main")
+    # claps on the backbeat (every 1.0 s from 5.5)
+    for tt in (5.5, 6.5, 7.5, 8.5, 9.5, 10.5):
+        S.clap(tt, amp=0.43, decay=0.065, rev=0.18, body=0.22)
+    # claim accents at 5.0, 6.5, 8.0, 9.5
+    for t, ch in chords:
+        first = (t == 5.0)
+        S.chime(t, ARP[ch][2], amp=0.20 if first else 0.16, dur=0.6, decay=0.16,
+                pan=-0.3, rev=0.3, dly=0.15, bright=0.9, inharm=1.4)
+        S.chime(t + 0.006, ARP[ch][4], amp=0.14 if first else 0.11, dur=0.5, decay=0.12,
                 pan=0.3, rev=0.3, dly=0.15, bright=0.9, inharm=1.4)
-        S.tick(t, 1250.0, amp=0.20 if t > 3.0 else 0.24, decay=0.012, pan=0.12, rev=0.25,
+        S.tick(t, 1250.0, amp=0.24 if first else 0.20, decay=0.012, pan=0.12, rev=0.25,
                click=0.8, stem="fx")
-        if t > 3.0:
-            S.thump(t, amp=0.20, freq=float(hz(BASS[ch] + 12)), decay=0.05, rev=0.1)
-    # hats / shakers
-    for b in range(8):
-        tb = 3.0 + b * 0.5
+        S.thump(t, amp=0.24 if first else 0.20, freq=float(hz(BASS[ch] + 12)),
+                decay=0.06 if first else 0.05, rev=0.1)
+    # hats / shakers: 16ths 5.0-11.0
+    for b in range(12):
+        tb = 5.0 + b * 0.5
         S.closed_hat(tb, amp=0.23, pan=0.14)
         S.closed_hat(tb + 0.125, amp=0.15, pan=0.2)
         S.open_hat(tb + 0.25, amp=0.25, pan=-0.08, decay=0.062)
@@ -1014,185 +1047,240 @@ def sec_perf(S: Song):
         S.shaker(tb + 0.125, amp=0.065, pan=-0.3)
         S.shaker(tb + 0.25, amp=0.09, pan=-0.26)
         S.shaker(tb + 0.375, amp=0.065, pan=-0.3)
-    # chords: bass, pad, arp
+    # chords (1.5 s = 12 sixteenths each): bass, pad, arp
+    bass_pat = ((0.0, 0, 0.21, 1.0), (0.25, 0, 0.105, 0.78), (0.5, 0, 0.16, 0.88),
+                (0.75, 0, 0.11, 0.82), (1.0, 0, 0.16, 0.90), (1.25, 7, 0.10, 0.80),
+                (1.375, 0, 0.105, 0.74))
+    seq = [0, 1, 2, 3, 4, 3, 5, 4, 2, 3, 4, 3]
+    vels = [1.0, 0.62, 0.78, 0.66, 0.92, 0.64, 0.80, 0.66, 0.72, 0.62, 0.78, 0.62]
     for t, ch in chords:
         root = BASS[ch]
-        # bass pattern: root, root, root, 5th, root (syncopated 16ths)
-        for off, deg, dur, vel in ((0.0, 0, 0.21, 1.0), (0.25, 0, 0.105, 0.78),
-                                   (0.5, 0, 0.16, 0.88), (0.75, 7, 0.10, 0.80),
-                                   (0.875, 0, 0.105, 0.74)):
+        for off, deg, dur, vel in bass_pat:
             S.bass(t + off, root + deg, dur, amp=0.45 * vel, drive=1.9, mid_mix=0.52,
                    mid_cut=580.0, attack=0.005, release=0.05, decay=0.14, sustain=0.8)
-        S.pad(ch, t, 0.95, rms=0.125, attack=0.05, release=0.22, cutoff=2200.0,
+        S.pad(ch, t, 1.45, rms=0.125, attack=0.05, release=0.24, cutoff=2200.0,
               cutoff_end=2500.0, rev=0.16, air=0.16)
         pool = ARP[ch]
-        seq = [0, 1, 2, 3, 4, 3, 2, 1]
-        vels = [1.0, 0.62, 0.78, 0.66, 0.92, 0.64, 0.76, 0.64]
-        for k in range(8):
-            S.pluck(t + k * 0.125, pool[seq[k]], amp=0.30 * vels[k], dur=0.26, decay=0.10,
+        for k in range(12):
+            tt = t + k * 0.125
+            S.pluck(tt, pool[seq[k]], amp=0.30 * vels[k], dur=0.26, decay=0.10,
                     bright=1.06, pan=(0.33 if k % 2 else -0.33), rev=0.17, dly=0.24)
-            if k in (1, 2, 3, 4, 5, 6, 7):  # octave-up glass doubling keeps the arp present on small speakers
-                S.pluck(t + k * 0.125, pool[seq[k]] + 12, amp=0.40 * 0.30 * vels[k], dur=0.20, decay=0.075,
+            if k > 0:   # octave-up glass doubling keeps the arp present on small speakers
+                S.pluck(tt, pool[seq[k]] + 12, amp=0.40 * 0.30 * vels[k], dur=0.20, decay=0.075,
                         bright=1.10, pan=(-0.30 if k % 2 else 0.30), rev=0.20, dly=0.24)
+    # short riser 10.5-11.0 into the workflow section
+    S.riser(10.5, 0.5, amp=0.22, f0=650.0, f1=5600.0, q=1.5, curve=2.2, rev=0.2)
+    S.revcym(10.62, 0.38, amp=0.14, rev=0.3)
 
 
 def sec_workflow(S: Song):
-    """7.0-11.0 s (beats 14-22): bouncy bright groove + card ticks (filter/inspect/join/export)."""
-    chords = [(7.0, "Fmaj9"), (8.0, "Cadd9"), (9.0, "G6"), (10.0, "Am7")]
-    S.whoosh(6.96, 0.36, amp=0.13, fc0=900.0, fc1=3500.0, peak_pos=0.5)
+    """11.0-19.0 s (beats 22-38): four 2 s cards; card ticks at 11/13/15/17, mid-card lifts at 12/14/16/18."""
+    cards = [(11.0, "Fmaj9"), (13.0, "Cadd9"), (15.0, "G6"), (17.0, "Am7")]
     glass = [1174.66, 1318.51, 1567.98, 1760.00]   # D6 E6 G6 A6
     wood = [523.25, 587.33, 659.25, 783.99]        # C5  D5 E5 G5
-    for i, (t, ch) in enumerate(chords):
-        # ---- card tick accent (crisp click + wood knock + glass ping)
-        lvl = 1.0 + 0.06 * i
-        S.tick(t, 3200.0, amp=0.26 * lvl, decay=0.004, click=1.0, rev=0.30, dly=0.20)
-        S.tick(t, wood[i], amp=0.27 * lvl, decay=0.028, partial=0.2, click=0.35, pan=-0.12,
+    # mid-card breath: (chime pair, quick 16th run)
+    mids = [([81, 84], [72, 81, 84]),    # 12.0 Fmaj9: A5 + C6, run C5 A5 C6
+            ([79, 86], [74, 79, 86]),    # 14.0 Cadd9: G5 + D6, run D5 G5 D6
+            ([83, 86], [71, 83, 86]),    # 16.0 G6:    B5 + D6, run B4 B5 D6
+            ([84, 88], [76, 84, 88])]    # 18.0 Am7:   C6 + E6, run E5 C6 E6
+
+    for ci, (t0, ch) in enumerate(cards):
+        # ================= main card tick at t0 (identifies the card) =================
+        lvl = 1.0 + 0.06 * ci
+        S.tick(t0, 3200.0, amp=0.26 * lvl, decay=0.004, click=1.0, rev=0.30, dly=0.20)
+        S.tick(t0, wood[ci], amp=0.27 * lvl, decay=0.028, partial=0.2, click=0.35, pan=-0.12,
                rev=0.25, dly=0.18)
-        S.chime(t, midi_from_hz(glass[i]), amp=0.26 * lvl, dur=1.1, decay=0.20, pan=0.18,
-                rev=0.45, dly=0.30, bright=1.0, inharm=1.0)
-        S.thump(t, amp=0.19 * lvl, freq=float(hz(BASS[ch]) * 2.0), decay=0.045, rev=0.12)
-        # ---- bouncy drums
-        S.kick(t, 0.88, kind="main")
-        S.kick(t + 0.75, 0.72, kind="main")
-        S.clap(t + 0.5, amp=0.33, decay=0.06, rev=0.16, body=0.16)
-        hvs = [0.42, 0.24, 0.0, 0.28, 0.38, 0.23, 0.0, 0.30]
-        for k in range(8):
-            tt = t + k * 0.125
-            if k == 2:
-                S.open_hat(tt, amp=0.22, pan=-0.10, decay=0.06)
-            elif k == 6:
-                S.open_hat(tt, amp=0.18, pan=0.12, decay=0.055)
-            else:
-                S.closed_hat(tt, amp=0.20 * hvs[k] / 0.42, pan=(0.16 if k % 2 else -0.16))
-            S.shaker(tt, amp=(0.085 if k in (0, 4) else 0.062), pan=(-0.28 if k % 2 else 0.28))
-        for k in range(4):
-            S.tamb(t + k * 0.25, amp=0.075, pan=0.30)
-        # ---- bouncy pluck bass
-        root = BASS[ch]
-        for off, deg, dur, vel in ((0.0, 0, 0.15, 1.0), (0.25, 0, 0.085, 0.72),
-                                   (0.5, 0, 0.125, 0.86), (0.75, 12, 0.095, 0.80)):
-            S.bass(t + off, root + deg, dur, amp=0.43 * vel, drive=1.7, mid_mix=0.52,
-                   mid_cut=640.0, attack=0.005, release=0.045, decay=0.07, sustain=0.5)
-        # ---- bright pad
-        S.pad(ch, t, 0.95, rms=0.112, attack=0.04, release=0.20, cutoff=2800.0,
-              cutoff_end=3000.0, rev=0.18, air=0.16)
-        # ---- clean bright 16th plucks + syncopated lead plucks
+        S.chime(t0, midi_from_hz(glass[ci]), amp=0.26 * lvl, dur=1.1, decay=0.20, pan=0.18,
+                rev=0.45, dly=0.30, bright=1.12, inharm=1.0)
+        S.thump(t0, amp=0.19 * lvl, freq=float(hz(BASS[ch]) * 2.0), decay=0.045, rev=0.12)
+        # ================= mid-card breath at t0 + 1.0 (smaller than the card tick) =========
+        tm = t0 + 1.0
+        cm, run = mids[ci]
+        S.chime(tm, cm[0], amp=0.135, dur=1.4, decay=0.34, pan=-0.22, rev=0.48, dly=0.32, bright=1.05)
+        S.chime(tm + 0.010, cm[1], amp=0.120, dur=1.4, decay=0.32, pan=0.22, rev=0.48, dly=0.32, bright=1.08)
+        for j, (mm, aa) in enumerate(zip(run, (0.10, 0.105, 0.12))):
+            S.pluck(tm + j * 0.0625, mm, amp=aa, dur=0.30, decay=0.13, bright=0.95,
+                    pan=(-0.3, 0.0, 0.3)[j], rev=0.28, dly=0.36)
+        S.open_hat(tm, amp=0.10, pan=0.06, decay=0.05)
+        S.tamb(tm, amp=0.055, pan=-0.2)
+        # ================= 2 s groove (two 1 s bars) =================
         pool = ARP[ch]
         seq = [0, 2, 1, 3, 2, 4, 5, 3]
         vels = [0.85, 0.60, 0.72, 0.60, 0.78, 0.60, 0.75, 0.60]
-        for k in range(8):
-            S.pluck(t + k * 0.125, pool[seq[k]], amp=0.21 * vels[k], dur=0.20, decay=0.075,
-                    bright=1.12, pan=(-0.4 if k % 2 else 0.4), rev=0.17, dly=0.28)
-        for off, idx, vel, pan in ((0.25, 4, 0.95, 0.25), (0.625, 5, 0.85, -0.25),
-                                   (0.875, 3, 0.82, 0.30)):
-            S.pluck(t + off, pool[idx], amp=0.26 * vel, dur=0.36, decay=0.17, bright=1.0,
-                    pan=pan, rev=0.26, dly=0.34, stem="melody")
+        for h in range(2):
+            t = t0 + h * 1.0
+            S.kick(t, 0.88, kind="main")
+            S.kick(t + 0.75, 0.72, kind="main")
+            S.clap(t + 0.5, amp=0.33, decay=0.06, rev=0.16, body=0.16)
+            hvs = [0.42, 0.24, 0.0, 0.28, 0.38, 0.23, 0.0, 0.30]
+            for k in range(8):
+                tt = t + k * 0.125
+                if k == 2:
+                    S.open_hat(tt, amp=0.24, pan=-0.10, decay=0.06)
+                elif k == 6:
+                    S.open_hat(tt, amp=0.20, pan=0.12, decay=0.055)
+                else:
+                    S.closed_hat(tt, amp=0.21 * hvs[k] / 0.42, pan=(0.16 if k % 2 else -0.16))
+                S.shaker(tt, amp=(0.090 if k in (0, 4) else 0.066), pan=(-0.28 if k % 2 else 0.28))
+            for k in range(4):
+                S.tamb(t + k * 0.25, amp=0.085, pan=0.30)
+            # bouncy pluck bass
+            root = BASS[ch]
+            for off, deg, dur, vel in ((0.0, 0, 0.15, 1.0), (0.25, 0, 0.085, 0.72),
+                                       (0.5, 0, 0.125, 0.86), (0.75, 12, 0.095, 0.80)):
+                S.bass(t + off, root + deg, dur, amp=0.43 * vel, drive=1.7, mid_mix=0.52,
+                       mid_cut=640.0, attack=0.005, release=0.045, decay=0.07, sustain=0.5)
+            # bright pad
+            S.pad(ch, t, 0.95, rms=0.106, attack=0.04, release=0.20, cutoff=2950.0,
+                  cutoff_end=3200.0, rev=0.18, air=0.18)
+            # clean bright 16th plucks + syncopated lead plucks
+            for k in range(8):
+                S.pluck(t + k * 0.125, pool[seq[k]], amp=0.22 * vels[k], dur=0.20, decay=0.075,
+                        bright=1.15, pan=(-0.4 if k % 2 else 0.4), rev=0.17, dly=0.28)
+            for off, idx, vel, pan in ((0.25, 4, 0.95, 0.25), (0.625, 5, 0.85, -0.25),
+                                       (0.875, 3, 0.82, 0.30)):
+                S.pluck(t + off, pool[idx], amp=0.27 * vel, dur=0.36, decay=0.17, bright=1.02,
+                        pan=pan, rev=0.26, dly=0.34, stem="melody")
+    # riser 18.5-19.0 into the privacy strip
+    S.riser(18.5, 0.5, amp=0.20, f0=700.0, f1=4200.0, q=1.5, curve=2.2, rev=0.22)
+    S.revcym(18.64, 0.36, amp=0.12, rev=0.3)
 
 
 def sec_privacy(S: Song):
-    """11.0-15.0 s (beats 22-30): sparse tense pulse, sub, filtered arp, statement accents."""
-    chords = [(11.0, "Am9"), (12.0, "Fmaj9"), (13.0, "Dm9"), (14.0, "Esus4")]
-    S.whoosh(10.98, 0.36, amp=0.13, fc0=2800.0, fc1=600.0, peak_pos=0.45,
+    """19.0-26.0 s (beats 38-52): stripped section; accents 19/20/21 (1 s apart), CSP 22, offline 24, riser 25-26."""
+    blocks = [(19.0, 1.0, "Am9"), (20.0, 1.0, "Fmaj9"), (21.0, 1.0, "Dm9"),
+              (22.0, 2.0, "Esus4"), (24.0, 2.0, "Fmaj9")]
+    S.whoosh(18.98, 0.36, amp=0.13, fc0=2800.0, fc1=600.0, peak_pos=0.45,
              pan_from=0.3, pan_to=-0.3)
 
-    # --- sustained sub per chord + dark pad opening slightly
-    for i, (t, ch) in enumerate(chords):
+    # --- sustained sub + dark pad per block (pad slowly opens)
+    for i, (t, dur, ch) in enumerate(blocks):
         root = BASS[ch]
-        S.bass(t, root, 0.96, amp=0.245 + 0.012 * i, drive=1.45, mid_mix=0.32,
+        S.bass(t, root, dur - 0.04, amp=0.245 + 0.012 * i, drive=1.45, mid_mix=0.32,
                mid_cut=440.0, attack=0.035, release=0.16, decay=None, sustain=1.0)
-        S.pad(ch, t, 0.97, rms=0.074 + 0.007 * i, attack=0.12, release=0.30,
-              cutoff=850.0 + 100.0 * i, cutoff_end=1000.0 + 120.0 * i, rev=0.32, air=0.10)
+        S.pad(ch, t, dur - 0.03, rms=0.074 + 0.006 * i, attack=0.12, release=0.30,
+              cutoff=850.0 + 70.0 * i, cutoff_end=1000.0 + 90.0 * i, rev=0.32, air=0.10)
 
     # --- sparse heartbeat pulse (soft kicks)
-    pulse_times = [(11.0, 0.27), (11.5, 0.17), (12.0, 0.27), (12.5, 0.17),
-                   (13.0, 0.29), (13.5, 0.21), (14.0, 0.31), (14.25, 0.25),
-                   (14.5, 0.34), (14.75, 0.38)]
-    for t, a in pulse_times:
-        S.kick(t, a, kind="soft")
+    pulse_times = [(19.0, 0.27), (19.5, 0.17), (20.0, 0.27), (20.5, 0.17),
+                   (21.0, 0.28), (21.5, 0.17), (22.0, 0.29), (22.5, 0.18),
+                   (23.0, 0.21), (23.5, 0.18), (24.0, 0.29), (24.5, 0.20),
+                   (25.0, 0.30), (25.25, 0.25), (25.5, 0.32), (25.75, 0.36)]
+    for tt, a in pulse_times:
+        S.kick(tt, a, kind="soft")
 
-    # --- ticking pulse (8ths, switching to 16ths at 14.0) rising in pitch/level
-    tick_times = [11.0 + 0.25 * i for i in range(12)] + [14.0 + 0.125 * i for i in range(8)]
+    # --- ticking pulse: 8ths 19.0-25.0, 16ths 25.0-26.0; level and pitch creep up (E6 -> B6)
+    tick_times = [19.0 + 0.25 * i for i in range(24)] + [25.0 + 0.125 * i for i in range(8)]
     for i, tt in enumerate(tick_times):
-        if tt >= 15.0 - 1e-9:
+        if tt >= 26.0 - 1e-9:
             continue
-        frac = (tt - 11.0) / 4.0
-        freq = 1318.51 * (1.0 + 0.4983 * frac) * (1.0 if i % 2 == 0 else 1.5)  # E6 creeping toward B6
-        S.tick(tt, freq, amp=0.075 + 0.075 * frac, decay=0.007, pan=(0.28 if i % 2 else -0.28),
-               rev=0.28, dly=0.18, click=0.35)
+        frac = (tt - 19.0) / 7.0
+        freq = 1318.51 * (1.0 + 0.4983 * frac) * (1.0 if i % 2 == 0 else 1.5)
+        S.tick(tt, freq, amp=0.07 + 0.07 * frac, decay=0.007, pan=(0.28 if i % 2 else -0.28),
+               rev=0.26, dly=0.18, click=0.35)
 
-    # --- filtered arp: 8ths 11-14, 16ths 14-15, brightness/amp slowly opening
+    # --- filtered arp: 8ths 19.0-24.0, 16ths 24.0-26.0; brightness/amp open slowly
     seq = [0, 2, 1, 3, 2, 4, 3, 2]
-    for ci, (start, ch) in enumerate(chords):
+    for ci, (t0, dur, ch) in enumerate(blocks):
         pool = ARP_LOW[ch]
-        end = start + 1.0
-        step = 0.125 if start < 14.0 else 0.0625
-        nsteps = int(round((end - start) / step))
+        step = 0.0625 if t0 >= 24.0 else 0.125
+        nsteps = int(round(dur / step))
         for k in range(nsteps):
-            tt = start + k * step
-            frac = (tt - 11.0) / 4.0
-            bright = 0.28 + 0.80 * frac ** 1.35
-            amp = (0.105 + 0.10 * frac ** 1.3) * (1.0 if k % 4 == 0 else 0.78)
-            # opening slightly above the grid during 14.0-15.0
+            tt = t0 + k * step
+            if tt >= 25.9:
+                continue
+            frac = (tt - 19.0) / 7.0
+            bright = 0.28 + 0.80 * min(1.0, frac / 0.9) ** 1.35
+            amp = (0.105 + 0.095 * frac ** 1.25) * (1.0 if k % 4 == 0 else 0.78)
             idx = seq[(k + ci * 2) % len(seq)]
             S.pluck(tt, pool[idx], amp=amp, dur=0.24 if step > 0.1 else 0.14,
                     decay=0.10 if step > 0.1 else 0.065, bright=bright, fm_idx=1.5,
                     pan=(0.35 if (k + ci) % 2 else -0.35), rev=0.22, dly=0.30)
 
-    # --- statement accents
-    # (time, glass midis, wood hz, low thump hz, level, extra lock click)
+    # --- statement accents (clear and dry: crisp click + wood + glass + thump, short reverb)
     accents = [
-        (11.25, [79], 659.25, 110.0, 0.86, False),          # "No backend."  G5 (over Am9)
-        (11.75, [81], 698.46, 110.0, 0.90, False),          # "No account."  A5
-        (12.25, [84], 783.99, 87.31, 0.94, False),          # "No analytics." C6 (over Fmaj9)
-        (13.00, [86, 81], 440.00, 73.42, 1.08, True),       # "connect-src 'none'" D6+A5 (Dm9)
-        (14.00, [88, 83], 493.88, 82.41, 1.14, True),       # "Even offline." E6+B5 (Esus4)
+        # (t, glass midi(s), wood hz, thump hz, level, lock, double_lock)
+        (19.0, [81], 440.00, 110.00, 0.97, False, False),        # "No backend."   A5 (Am9)
+        (20.0, [84], 523.25, 87.31, 0.96, False, False),         # "No account."   C6 (Fmaj9)
+        (21.0, [86], 440.00, 73.42, 1.00, False, False),         # "No analytics." D6 (Dm9)
+        (22.0, [88, 83], 493.88, 82.41, 1.16, True, True),       # CSP reveal: E6+B5 (E7sus4) + double lock
+        (24.0, [77, 84, 88], 440.00, 87.31, 1.10, True, False),  # "Works offline." F5+C6+E6 (Fmaj9) + lock
     ]
-    for tt, gm, whz, lowhz, lvl, lock in accents:
-        S.thump(tt, amp=0.29 * lvl, freq=lowhz, decay=0.06, rev=0.15)
-        S.tick(tt, whz, amp=0.24 * lvl, decay=0.022, partial=0.25, click=0.7, pan=-0.08,
-               rev=0.28, dly=0.15)
-        S.tick(tt, 3100.0, amp=0.22 * lvl, decay=0.0035, click=1.0, rev=0.25)
+    for tt, gm, whz, lowhz, lvl, lock, double_lock in accents:
+        S.thump(tt, amp=0.27 * lvl, freq=lowhz, decay=0.06, rev=0.10)
+        S.tick(tt, whz, amp=0.24 * lvl, decay=0.022, partial=0.25, click=0.75, pan=-0.08,
+               rev=0.20, dly=0.10)
+        S.tick(tt, 3100.0, amp=0.23 * lvl, decay=0.0035, click=1.0, rev=0.16)
         for j, m in enumerate(gm):
             S.chime(tt + 0.004 * j, m, amp=0.20 * lvl, dur=1.2, decay=0.26, bright=0.95,
-                    pan=(-0.22 if j == 0 else 0.22), rev=0.45, dly=0.30)
+                    pan=(-0.22 if j == 0 else 0.22), rev=0.30, dly=0.22)
         if lock:
-            S.tick(tt + 0.065, 2600.0, amp=0.13 * lvl, decay=0.004, click=0.8, pan=0.1, rev=0.2)
-            S.tick(tt + 0.105, 2100.0, amp=0.10 * lvl, decay=0.004, click=0.8, pan=-0.1, rev=0.2)
-    # --- rising tension 13.5-15.0: air riser + pitched glide + reverse cymbal
-    S.riser(13.5, 1.5, amp=0.24, f0=500.0, f1=5200.0, q=1.5, curve=2.1,
-            pitch_from=float(hz(64)), pitch_to=float(hz(76)), pitch_amp=0.17,
-            pitch_trem=(5.0, 16.0), rev=0.25)
-    S.revcym(14.35, 0.65, amp=0.17, rev=0.3)
+            S.tick(tt + 0.065, 2600.0, amp=0.13 * lvl, decay=0.004, click=0.85, pan=0.10, rev=0.14)
+            S.tick(tt + 0.105, 2100.0, amp=0.10 * lvl, decay=0.004, click=0.85, pan=-0.10, rev=0.14)
+        if double_lock:
+            S.tick(tt + 0.165, 2400.0, amp=0.11 * lvl, decay=0.004, click=0.85, pan=0.12, rev=0.14)
+            S.tick(tt + 0.205, 1950.0, amp=0.085 * lvl, decay=0.004, click=0.85, pan=-0.12, rev=0.14)
+
+    # --- rising tension 25.0-26.0: air riser + fifth glide F4 -> C5 + reverse cymbal
+    S.riser(25.0, 1.0, amp=0.27, f0=520.0, f1=5600.0, q=1.5, curve=2.0,
+            pitch_from=float(hz(65)), pitch_to=float(hz(72)), pitch_amp=0.19,
+            pitch_trem=(6.0, 16.0), rev=0.25)
+    S.revcym(25.42, 0.58, amp=0.19, rev=0.3)
 
 
 def sec_theme(S: Song):
-    """15.0-19.0 s (beats 30-38): warm resolved chords, lighter optimistic groove, chimes."""
-    chords = [(15.0, "Fmaj9"), (16.0, "Cadd9"), (17.0, "G6"), (18.0, "Am7")]
-    S.whoosh(15.0, 0.42, amp=0.14, fc0=3400.0, fc1=750.0, peak_pos=0.35,
+    """26.0-34.0 s (beats 52-68): warm release 26.0, 'Still here.' lift 26.9, theme cuts 29/30/31/32.5, lift into 34."""
+    blocks = [(26.0, 1.0, "Fmaj9"), (27.0, 1.0, "Cadd9"), (28.0, 1.0, "G6"),
+              (29.0, 1.0, "Am7"), (30.0, 1.0, "Cadd9"), (31.0, 1.5, "G6"),
+              (32.5, 1.5, "Fmaj9")]
+    S.whoosh(26.0, 0.42, amp=0.12, fc0=3400.0, fc1=750.0, peak_pos=0.35,
              pan_from=-0.3, pan_to=0.3)
 
-    # ---- chimes: 15.0 (Fmaj9 cluster), 15.5 lift run, 16.0 (Cadd9), 17.0, 18.0
-    for i, m in enumerate([77, 81, 84, 88, 91]):     # F5 A5 C6 E6 G6
-        S.chime(15.0 + 0.010 * i, m, amp=0.155 - 0.012 * i, dur=2.2, decay=0.55,
-                pan=(-0.35 + 0.17 * i), rev=0.5, dly=0.30, bright=1.0, shimmer=0.12)
-    for i, (m, a) in enumerate([(84, 0.11), (88, 0.125), (91, 0.14), (93, 0.155)]):  # C6 E6 G6 A6
-        S.chime(15.5 + 0.125 * i, m, amp=a, dur=0.9, decay=0.26, pan=(-0.25 + 0.17 * i),
-                rev=0.5, dly=0.34, bright=1.05)
-    for i, m in enumerate([79, 84, 86, 88, 91]):     # G5 C6 D6 E6 G6
-        S.chime(16.0 + 0.008 * i, m, amp=0.155 - 0.013 * i, dur=2.0, decay=0.50,
-                pan=(-0.32 + 0.16 * i), rev=0.5, dly=0.30, shimmer=0.12)
-    for i, m in enumerate([83, 86, 91, 88]):         # B5 D6 G6 E6
-        S.chime(17.0 + 0.010 * i, m, amp=0.13 - 0.012 * i, dur=1.7, decay=0.45,
-                pan=(-0.3 + 0.2 * i), rev=0.5, dly=0.30)
-    for i, m in enumerate([81, 84, 88, 91]):         # A5 C6 E6 G6
-        S.chime(18.0 + 0.010 * i, m, amp=0.115 - 0.01 * i, dur=1.7, decay=0.45,
-                pan=(-0.3 + 0.2 * i), rev=0.5, dly=0.30)
+    # ---- chimes ------------------------------------------------------------
+    for i, m in enumerate([77, 81, 84, 88, 91]):     # 26.0 "Refresh." Fmaj9 cluster F5 A5 C6 E6 G6
+        S.chime(26.0 + 0.010 * i, m, amp=0.142 - 0.011 * i, dur=2.2, decay=0.55,
+                pan=(-0.35 + 0.17 * i), rev=0.44, dly=0.26, bright=1.12, shimmer=0.12)
+    # 26.9 "Still here." lift: chime triple + soft thump + quick upward glass flick
+    S.thump(26.9, amp=0.10, freq=87.31, decay=0.055, rev=0.12)
+    S.tick(26.9, 523.25, amp=0.095, decay=0.024, partial=0.2, click=0.4, pan=-0.06, rev=0.3, dly=0.2)
+    for j, (m, a) in enumerate([(81, 0.128), (84, 0.119), (88, 0.104)]):   # A5 C6 E6
+        S.chime(26.9 + 0.008 * j, m, amp=a, dur=1.7, decay=0.45, pan=(-0.24 + 0.24 * j),
+                rev=0.48, dly=0.32, bright=1.10, shimmer=0.06)
+    for j, (m, a) in enumerate([(72, 0.100), (76, 0.110), (81, 0.122)]):   # C5 E5 A5 quick flick
+        S.pluck(26.9 + j * 0.0625, m, amp=a, dur=0.30, decay=0.13, bright=0.98,
+                pan=(-0.3, 0.0, 0.3)[j], rev=0.28, dly=0.34)
+    # 27.0 Cadd9 soft cluster; 28.0 G6 soft cluster
+    for i, (m, a) in enumerate([(79, 0.105), (84, 0.097), (86, 0.083)]):
+        S.chime(27.0 + 0.010 * i, m, amp=a, dur=1.7, decay=0.44, pan=(-0.28 + 0.2 * i),
+                rev=0.44, dly=0.26, bright=1.10)
+    for i, (m, a) in enumerate([(83, 0.12), (86, 0.109), (91, 0.092), (88, 0.083)]):
+        S.chime(28.0 + 0.010 * i, m, amp=a, dur=1.7, decay=0.45, pan=(-0.3 + 0.2 * i),
+                rev=0.44, dly=0.26, bright=1.10)
+    # 29.0 "Dark." -> Am7; 30.0 "Light." -> Cadd9; 31.0 "Auto." -> G6; 32.5 "Desktop. Mobile." -> Fmaj9
+    theme_cuts = [
+        (29.0, [(81, 0.138), (84, 0.129), (88, 0.115), (91, 0.101)], 440.00, 110.00, 0.15, -0.05),
+        (30.0, [(84, 0.147), (86, 0.124), (88, 0.138), (91, 0.110)], 523.25, 130.81, 0.18, -0.02),
+        (31.0, [(83, 0.138), (86, 0.129), (91, 0.115), (88, 0.101)], 659.25, 98.00, 0.16, -0.04),
+        (32.5, [(77, 0.133), (81, 0.129), (84, 0.120), (88, 0.110), (91, 0.092)], 523.25, 87.31, 0.19, -0.02),
+    ]
+    for tt, notes, whz, lowhz, lvl, pn in theme_cuts:
+        S.thump(tt, amp=lvl, freq=lowhz, decay=0.055, rev=0.12)
+        S.tick(tt, whz, amp=lvl * 1.05, decay=0.026, partial=0.2, click=0.45, pan=pn, rev=0.28, dly=0.20)
+        S.tick(tt, 3200.0, amp=lvl * 0.85, decay=0.0035, click=0.9, rev=0.24)
+        for j, (m, a) in enumerate(notes):
+            S.chime(tt + 0.008 * j, m, amp=a, dur=2.0, decay=0.48, pan=(-0.32 + 0.16 * j),
+                    rev=0.44, dly=0.26, bright=1.12, shimmer=0.08)
+    # 32.5 lift run: C6 E6 G6 A6 in 16ths (after the chime cluster)
+    for j, (m, a) in enumerate([(84, 0.080), (88, 0.088), (91, 0.097), (93, 0.106)]):
+        S.chime(32.5 + 0.125 * j, m, amp=a, dur=0.9, decay=0.26, pan=(-0.25 + 0.17 * j),
+                rev=0.46, dly=0.30, bright=1.14)
 
-    for i, (t, ch) in enumerate(chords):
-        # lighter groove: kick on 1 & 2, soft clap on 2, offbeat open hats
-        S.kick(t, 0.77, kind="main")
-        S.kick(t + 0.5, 0.63, kind="main")
-        S.clap(t + 0.5, amp=0.28, decay=0.06, rev=0.18, body=0.16)
+    # ---- light optimistic groove: drums 26.0-34.0 (8 x 1 s) ----------------
+    for u in range(8):
+        t = 26.0 + u * 1.0
+        S.kick(t, 0.73, kind="main")
+        S.kick(t + 0.5, 0.59, kind="main")
+        S.clap(t + 0.5, amp=0.26, decay=0.06, rev=0.18, body=0.16)
         hvs = [0.40, 0.22, 0.0, 0.26, 0.36, 0.22, 0.0, 0.28]
         for k in range(8):
             tt = t + k * 0.125
@@ -1206,66 +1294,94 @@ def sec_theme(S: Song):
         for k in range(4):
             S.tamb(t + k * 0.25, amp=0.075, pan=0.28)
 
-        # warm bass: root (long), octave, fifth
+    # ---- warm pads, bass, arps per harmonic block ---------------------------
+    seq = [0, 2, 1, 3, 2, 4, 5, 4]
+    vels = [0.80, 0.58, 0.70, 0.58, 0.76, 0.58, 0.72, 0.58]
+    for bi, (t0, dur, ch) in enumerate(blocks):
+        lift = (t0 >= 32.5)
+        S.pad(ch, t0, dur - 0.06, rms=0.104 if lift else 0.098, attack=0.05, release=0.26,
+              cutoff=2400.0 if lift else 2200.0, cutoff_end=2850.0 if lift else 2500.0,
+              rev=0.20, air=0.17 if lift else 0.16, dly=0.05)
+        # warm bass: root (long) on each second, octave on x.5, fifth on x.75
         root = BASS[ch]
-        for off, deg, dur, vel in ((0.0, 0, 0.40, 1.0), (0.5, 12, 0.19, 0.76),
-                                   (0.75, 7, 0.19, 0.82)):
-            S.bass(t + off, root + deg, dur, amp=0.43 * vel, drive=1.65, mid_mix=0.46,
-                   mid_cut=520.0, attack=0.008, release=0.07, decay=0.16, sustain=0.8)
-        # warm pad
-        S.pad(ch, t, 0.94, rms=0.103, attack=0.05, release=0.26, cutoff=2150.0,
-              cutoff_end=2400.0, rev=0.20, air=0.15, dly=0.05)
-        # glassy arpeggio
+        nfull = int(dur)
+        for s in range(nfull):
+            tb = t0 + s
+            for off, deg, d, vel in ((0.0, 0, 0.40, 1.0), (0.5, 12, 0.19, 0.76), (0.75, 7, 0.19, 0.82)):
+                if off >= dur - s:
+                    continue
+                S.bass(tb + off, root + deg, d, amp=0.39 * vel, drive=1.65, mid_mix=0.48,
+                       mid_cut=540.0, attack=0.008, release=0.07, decay=0.16, sustain=0.8)
+        if dur - nfull >= 0.49:
+            tb = t0 + nfull
+            for off, deg, d, vel in ((0.0, 0, 0.40, 0.96), (0.25, 7, 0.18, 0.78)):
+                S.bass(tb + off, root + deg, d, amp=0.39 * vel, drive=1.65, mid_mix=0.48,
+                       mid_cut=540.0, attack=0.008, release=0.07, decay=0.16, sustain=0.8)
+        # glassy 16th arpeggio
         pool = ARP[ch]
-        seq = [0, 2, 1, 3, 2, 4, 5, 4]
-        vels = [0.80, 0.58, 0.70, 0.58, 0.76, 0.58, 0.72, 0.58]
-        for k in range(8):
-            S.pluck(t + k * 0.125, pool[seq[k]], amp=0.165 * vels[k], dur=0.32, decay=0.125,
-                    bright=1.0, pan=(-0.4 if k % 2 else 0.4), rev=0.26, dly=0.36)
+        n16 = int(round(dur / 0.125))
+        for k in range(n16):
+            tt = t0 + k * 0.125
+            S.pluck(tt, pool[seq[k % 8]], amp=(0.156 if lift else 0.148) * vels[k % 8],
+                    dur=0.32, decay=0.125, bright=1.02 if lift else 0.97,
+                    pan=(-0.4 if k % 2 else 0.4), rev=0.24, dly=0.32)
 
-    # gentle top-line answer 17.0-19.0 (glass pluck)
-    for tt, m, a, p in ((17.25, 74, 0.135, -0.2), (17.5, 79, 0.145, 0.2), (17.75, 83, 0.15, -0.1),
-                        (18.0, 84, 0.16, 0.2), (18.25, 88, 0.145, -0.25), (18.5, 86, 0.125, 0.2),
-                        (18.75, 83, 0.135, -0.15)):
-        S.pluck(tt, m, amp=a, dur=0.5, decay=0.26, bright=0.85, pan=p, rev=0.36, dly=0.36)
+    # gentle top-line answer 27.25-28.75
+    for tt, m, a, p in ((27.25, 74, 0.135, -0.2), (27.5, 79, 0.145, 0.2), (27.75, 83, 0.15, -0.1),
+                        (28.0, 84, 0.16, 0.2), (28.25, 88, 0.145, -0.25), (28.5, 86, 0.125, 0.2),
+                        (28.75, 83, 0.135, -0.15)):
+        S.pluck(tt, m, amp=a * 0.95, dur=0.5, decay=0.26, bright=0.9, pan=p, rev=0.34, dly=0.34)
+
+    # ---- subtle lift into 34.0 (riser 33.5-34.0 + reverse cymbal + soft snare pickups) ------
+    S.riser(33.5, 0.5, amp=0.21, f0=650.0, f1=5000.0, q=1.5, curve=2.2, rev=0.22)
+    S.revcym(33.68, 0.32, amp=0.14, rev=0.3)
+    for tt, a, pit in ((33.75, 0.14, 1.00), (33.875, 0.18, 1.05)):
+        S.add("drums", make_snare(S.pools, amp=a, decay=0.05, pitch=pit), tt, 1.0, rev=0.18)
 
 
 def sec_build(S: Song):
-    """19.0-22.0 s (beats 38-44): driving build with accelerating fill and riser."""
-    S.whoosh(18.97, 0.34, amp=0.13, fc0=700.0, fc1=3000.0, peak_pos=0.5)
+    """34.0-40.0 s (beats 68-80): 'Written in Blood' build; cuts 36.0 / 37.5; node ticks 37.7/38.0/38.3; roll+riser 39-40."""
+    S.whoosh(33.97, 0.34, amp=0.13, fc0=700.0, fc1=3000.0, peak_pos=0.5)
+    # ---- entry at 34.0: impact + chime cluster + pad
+    S.impact(34.0, amp=0.36, pitch=float(hz(33)), boom=0.58, air=0.40, air_dur=1.5,
+             air_decay=0.40, rev=0.30)
+    for i, (m, a) in enumerate([(81, 0.17), (84, 0.15), (88, 0.13), (91, 0.11)]):   # A5 C6 E6 G6 (Am7)
+        S.chime(34.0 + 0.010 * i, m, amp=a, dur=1.8, decay=0.48, pan=(-0.3 + 0.2 * i),
+                rev=0.5, dly=0.30, shimmer=0.08)
 
-    # pads
-    S.pad("Am7", 19.0, 0.97, rms=0.118, attack=0.05, release=0.22, cutoff=2050.0,
+    # ---- pads (Am7 -> Fmaj9 -> G6 -> G6 lift)
+    S.pad("Am7", 34.0, 1.97, rms=0.122, attack=0.04, release=0.24, cutoff=2050.0,
           cutoff_end=2300.0, rev=0.16, air=0.13)
-    S.pad("Fmaj9", 20.0, 0.97, rms=0.132, attack=0.05, release=0.22, cutoff=2400.0,
-          cutoff_end=2800.0, rev=0.16, air=0.14)
-    S.pad("G6", 21.0, 0.97, rms=0.155, attack=0.04, release=0.10, cutoff=2900.0,
+    S.pad("Fmaj9", 36.0, 1.47, rms=0.136, attack=0.05, release=0.22, cutoff=2250.0,
+          cutoff_end=2600.0, rev=0.16, air=0.14)
+    S.pad("G6", 37.5, 1.47, rms=0.148, attack=0.05, release=0.22, cutoff=2500.0,
+          cutoff_end=2850.0, rev=0.16, air=0.14)
+    S.pad("G6", 39.0, 0.95, rms=0.146, attack=0.04, release=0.10, cutoff=2900.0,
           cutoff_end=3500.0, rev=0.16, air=0.16)
 
-    # kicks accelerating 19.0 -> 21.75
-    for tt, a in ((19.0, 0.96), (19.5, 0.88), (20.0, 0.96), (20.5, 0.90),
-                  (21.0, 0.96), (21.25, 0.88), (21.5, 0.90), (21.75, 0.92)):
+    # ---- kicks: 4-on-floor 34.0-39.0, then 39.0/39.25/39.5/39.75
+    for i in range(10):
+        S.kick(34.0 + i * 0.5, 0.95 if i % 2 == 0 else 0.88, kind="main")
+    for tt, a in ((39.0, 0.95), (39.25, 0.90), (39.5, 0.92), (39.75, 0.94)):
         S.kick(tt, a, kind="main")
-    S.clap(19.5, amp=0.37, decay=0.06, rev=0.18)
-    S.clap(20.5, amp=0.39, decay=0.06, rev=0.18)
-    S.clap(21.5, amp=0.34, decay=0.055, rev=0.18)
+    for tt in (34.5, 35.5, 36.5, 37.5, 38.5):
+        S.clap(tt, amp=0.38, decay=0.06, rev=0.18)
 
-    # hats: 16ths 19.0-21.5, then 16ths + open lift
-    t = 19.0
-    while t < 21.5 - 1e-9:
-        phase = t - 19.0
-        step = int(round(phase / 0.125))
-        frac = (t - 19.0) / 2.5
+    # ---- hats / shakers: 16ths 34.0-39.5, 32nds 39.5-40.0
+    t = 34.0
+    while t < 39.5 - 1e-9:
+        step = int(round((t - 34.0) / 0.125))
+        frac = min(1.0, (t - 34.0) / 5.5)
         if step % 4 == 2:
-            S.open_hat(t, amp=0.20 + 0.03 * frac, pan=-0.08, decay=0.06)
+            S.open_hat(t, amp=0.20 + 0.035 * frac, pan=-0.08, decay=0.06)
         elif step % 4 != 0:
             S.closed_hat(t, amp=(0.11 + 0.04 * frac) * (1.15 if step % 2 else 1.0), pan=0.15)
         else:
             S.closed_hat(t, amp=0.17 + 0.03 * frac, pan=-0.14)
         S.shaker(t, amp=0.06 + 0.03 * frac, pan=(-0.26 if step % 2 else 0.26))
         t += 0.125
-    while t < 22.0 - 1e-9:
-        step = int(round((t - 21.5) / 0.0625))
+    while t < 40.0 - 1e-9:
+        step = int(round((t - 39.5) / 0.0625))
         if step % 2 == 0:
             S.closed_hat(t, amp=0.15 + 0.02 * step, pan=0.15)
         else:
@@ -1273,166 +1389,211 @@ def sec_build(S: Song):
         S.shaker(t, amp=0.055 + 0.008 * step, pan=0.1)
         t += 0.0625
 
-    # bass: 19-20 syncopated, 20-21 denser, 21-22 16th pulse on G
-    root = BASS["Am7"]
-    for off, deg, dur, vel in ((0.0, 0, 0.21, 1.0), (0.25, 0, 0.105, 0.78),
-                               (0.5, 0, 0.16, 0.88), (0.75, 7, 0.10, 0.80),
-                               (0.875, 0, 0.105, 0.74)):
-        S.bass(19.0 + off, root + deg, dur, amp=0.46 * vel, drive=1.9, mid_mix=0.52,
-               mid_cut=580.0, attack=0.005, release=0.05, decay=0.14, sustain=0.8)
-    root = BASS["Fmaj9"]
-    for off, deg, dur, vel in ((0.0, 0, 0.17, 1.0), (0.25, 0, 0.10, 0.80),
-                               (0.375, 0, 0.08, 0.70), (0.5, 0, 0.11, 0.87),
-                               (0.625, 12, 0.08, 0.72), (0.75, 0, 0.10, 0.83),
-                               (0.875, 0, 0.08, 0.77)):
-        S.bass(20.0 + off, root + deg, dur, amp=0.46 * vel, drive=1.9, mid_mix=0.52,
+    # ---- bass: Am7 34-36 (perf-style x2), Fmaj9 36-37.5, G6 37.5-38.5 dense, 38.5-40 16th pulse
+    perf_pat = ((0.0, 0, 0.21, 1.0), (0.25, 0, 0.105, 0.78), (0.5, 0, 0.16, 0.88),
+                (0.75, 7, 0.10, 0.80), (0.875, 0, 0.105, 0.74))
+    for tt in (34.0, 35.0):
+        for off, deg, dur, vel in perf_pat:
+            S.bass(tt + off, BASS["Am7"] + deg, dur, amp=0.46 * vel, drive=1.9, mid_mix=0.52,
+                   mid_cut=580.0, attack=0.005, release=0.05, decay=0.14, sustain=0.8)
+    dense_pat = ((0.0, 0, 0.17, 1.0), (0.25, 0, 0.10, 0.80), (0.375, 0, 0.08, 0.70),
+                 (0.5, 0, 0.11, 0.87), (0.625, 12, 0.08, 0.72), (0.75, 0, 0.10, 0.83),
+                 (0.875, 0, 0.08, 0.77))
+    for tt, ch in ((36.0, "Fmaj9"), (37.5, "G6")):
+        for off, deg, dur, vel in dense_pat:
+            S.bass(tt + off, BASS[ch] + deg, dur, amp=0.46 * vel, drive=1.9, mid_mix=0.52,
+                   mid_cut=580.0, attack=0.005, release=0.05, decay=0.12, sustain=0.8)
+    for off, dur, vel in ((0.0, 0.15, 0.95), (0.25, 0.10, 0.82), (0.375, 0.08, 0.86)):   # 37.0-37.5 F
+        S.bass(37.0 + off, BASS["Fmaj9"], dur, amp=0.46 * vel, drive=1.9, mid_mix=0.52,
                mid_cut=580.0, attack=0.005, release=0.05, decay=0.12, sustain=0.8)
-    root = BASS["G6"]
-    vels = [0.96, 0.70, 0.82, 0.70, 0.92, 0.72, 0.84, 0.80]
-    degs = [0, 0, 0, 12, 0, 0, 12, 12]
-    for k in range(8):
-        S.bass(21.0 + k * 0.125, root + degs[k], 0.105, amp=0.47 * vels[k], drive=1.95,
-               mid_mix=0.54, mid_cut=620.0, attack=0.005, release=0.045, decay=0.10,
-               sustain=0.82)
-    # sub swell under the last second for lift
-    S.sub_swell(21.0, float(hz(31)), 0.985, amp=0.16, attack=0.6, release=0.02,
+    root_g = BASS["G6"]
+    degs = [0, 0, 12, 0, 0, 12, 0, 0, 12, 0, 12, 12]
+    vels = [0.88, 0.72, 0.80, 0.74, 0.90, 0.76, 0.86, 0.80, 0.92, 0.86, 0.94, 0.96]
+    for k in range(12):
+        S.bass(38.5 + k * 0.125, root_g + degs[k], 0.105, amp=0.47 * vels[k], drive=1.95,
+               mid_mix=0.54, mid_cut=620.0, attack=0.005, release=0.045, decay=0.10, sustain=0.82)
+    S.sub_swell(39.0, float(hz(31)), 0.985, amp=0.15, attack=0.6, release=0.02,
                 pulse_hz=8.0, pulse_depth=0.12)
 
-    # arps: 16ths 19-21.5, 32nds 21.5-22.0
-    for (start, ch, seq, amp, bright, decay) in (
-        (19.0, "Am7", [0, 1, 2, 3, 4, 3, 2, 1], 0.26, 1.04, 0.10),
-        (20.0, "Fmaj9", [0, 2, 1, 3, 2, 5, 4, 3], 0.27, 1.09, 0.095),
-        (21.0, "G6", [0, 2, 1, 3, 2, 4, 5, 4], 0.275, 1.16, 0.085),
-    ):
+    # ---- arps: 16ths 34.0-39.5 (brightening, octave doubled), 32nds 39.5-40.0
+    arp_blocks = [
+        (34.0, 1.0, "Am7", [0, 1, 2, 3, 4, 3, 2, 1], 0.260, 1.04, 0.100),
+        (35.0, 1.0, "Am7", [0, 2, 1, 3, 4, 3, 2, 1], 0.265, 1.07, 0.100),
+        (36.0, 1.0, "Fmaj9", [0, 2, 1, 3, 2, 5, 4, 3], 0.282, 1.10, 0.095),
+        (37.0, 0.5, "Fmaj9", [0, 2, 1, 3], 0.282, 1.12, 0.090),
+        (37.5, 1.0, "G6", [0, 2, 1, 3, 2, 4, 5, 4], 0.282, 1.16, 0.085),
+        (38.5, 1.0, "G6", [5, 4, 3, 4, 5, 3, 4, 2], 0.285, 1.20, 0.080),
+    ]
+    for start, dur, ch, seq, amp, bright, decay in arp_blocks:
         pool = ARP[ch]
-        for k in range(8):
+        for k in range(len(seq)):
             tt = start + k * 0.125
-            frac = (tt - 19.0) / 2.5
-            a = amp * (0.72 + 0.28 * frac) * (1.0 if k % 4 == 0 else 0.84)
+            frac = min(1.0, max(0.0, (tt - 34.0) / 5.5))
+            a = amp * (0.74 + 0.26 * frac) * (1.0 if k % 4 == 0 else 0.84)
             S.pluck(tt, pool[seq[k]], amp=a, dur=0.24, decay=decay, bright=bright,
                     pan=(0.34 if k % 2 else -0.34), rev=0.16, dly=0.20)
-            if k in (1, 2, 3, 4, 5, 6, 7):
+            if k > 0:
                 S.pluck(tt, pool[seq[k]] + 12, amp=0.38 * a, dur=0.20, decay=0.07,
                         bright=min(1.25, bright + 0.05), pan=(-0.32 if k % 2 else 0.32),
                         rev=0.18, dly=0.20)
     pool = ARP["G6"]
     seq32 = [0, 2, 3, 4, 5, 4, 3, 2]
     for k in range(16):
-        tt = 21.5 + k * 0.0625
+        tt = 39.5 + k * 0.0625
         frac = k / 15.0
-        S.pluck(tt, pool[seq32[k % 8]], amp=0.175 + 0.10 * frac, dur=0.13, decay=0.055,
+        S.pluck(tt, pool[seq32[k % 8]], amp=0.160 + 0.092 * frac, dur=0.13, decay=0.055,
                 bright=1.15 + 0.15 * frac, pan=(0.4 if k % 2 else -0.4), rev=0.15, dly=0.16)
 
-    # accelerating snare/clap fill 21.0-22.0
-    hits = [(21.0, 0.30, 1.00), (21.25, 0.34, 1.02), (21.5, 0.40, 1.04),
-            (21.625, 0.44, 1.06), (21.75, 0.48, 1.08), (21.8125, 0.52, 1.10),
-            (21.875, 0.58, 1.13), (21.9375, 0.64, 1.16)]
+    # ---- 36.0 "Read-only by design." soft accent / chord change (Fmaj9)
+    S.thump(36.0, amp=0.17, freq=87.31, decay=0.055, rev=0.10)
+    S.tick(36.0, 440.0, amp=0.17, decay=0.022, partial=0.25, click=0.6, pan=-0.08, rev=0.26, dly=0.14)
+    S.tick(36.0, 3100.0, amp=0.14, decay=0.0035, click=0.9, rev=0.20)
+    for j, (m, a) in enumerate([(81, 0.16), (84, 0.135)]):    # A5 + C6
+        S.chime(36.0 + 0.004 * j, m, amp=a, dur=1.2, decay=0.28, pan=(-0.2 if j == 0 else 0.2),
+                rev=0.42, dly=0.26)
+    # ---- 37.5 "Engine + SQL validation in Blood." accent / chord change (G6)
+    S.thump(37.5, amp=0.20, freq=98.00, decay=0.06, rev=0.10)
+    S.tick(37.5, 493.88, amp=0.21, decay=0.024, partial=0.25, click=0.7, pan=-0.08, rev=0.28, dly=0.16)
+    S.tick(37.5, 3100.0, amp=0.18, decay=0.0035, click=0.9, rev=0.20)
+    for j, (m, a) in enumerate([(83, 0.19), (86, 0.16)]):     # B5 + D6
+        S.chime(37.5 + 0.004 * j, m, amp=a, dur=1.3, decay=0.30, pan=(-0.2 if j == 0 else 0.2),
+                rev=0.42, dly=0.26)
+    # ---- pipeline node ticks 37.7 / 38.0 / 38.3 (D, G, B clean ascending UI pings)
+    nodes = [(37.7, 587.33, 86, 0.18), (38.0, 783.99, 91, 0.185), (38.3, 987.77, 95, 0.19)]
+    for tt, whz, gm, a in nodes:
+        S.tick(tt, 3400.0, amp=a * 1.2, decay=0.0035, click=1.0, pan=0.05, rev=0.20, dly=0.14)
+        S.tick(tt, whz, amp=a * 1.25, decay=0.026, partial=0.2, click=0.4, pan=-0.12, rev=0.22, dly=0.16)
+        S.chime(tt, gm, amp=a * 1.05, dur=0.7, decay=0.14, bright=1.0, pan=0.16, rev=0.32, dly=0.24)
+
+    # ---- accelerating snare / clap roll 39.0-40.0 + strong riser + reverse cymbal
+    hits = [(39.0, 0.30, 1.00), (39.25, 0.34, 1.02), (39.5, 0.39, 1.04),
+            (39.625, 0.43, 1.06), (39.75, 0.46, 1.08), (39.8125, 0.49, 1.10),
+            (39.875, 0.53, 1.13), (39.9375, 0.58, 1.16)]
     for tt, a, pit in hits:
         dec = 0.05 - 0.012 * (pit - 1.0) / 0.16
-        sig = make_snare(S.pools, amp=a, decay=dec, pitch=pit)
-        S.add("drums", sig, tt, 1.0, rev=0.2)
-        S.clap(tt, amp=a * 0.55, decay=0.035, rev=0.15, body=0.10, pitch=pit)
-
-    # strong riser 21.0-22.0 + reverse cymbal
-    S.riser(21.0, 1.0, amp=0.42, f0=280.0, f1=6800.0, q=1.45, curve=2.0,
-            pitch_from=float(hz(55)), pitch_to=float(hz(74)), pitch_amp=0.26,
+        S.add("drums", make_snare(S.pools, amp=a, decay=dec, pitch=pit), tt, 1.0, rev=0.2)
+        S.clap(tt, amp=a * 0.45, decay=0.035, rev=0.15, body=0.10, pitch=pit)
+    S.riser(39.0, 1.0, amp=0.36, f0=280.0, f1=6800.0, q=1.45, curve=2.0,
+            pitch_from=float(hz(55)), pitch_to=float(hz(74)), pitch_amp=0.25,
             pitch_trem=(6.0, 16.0), rev=0.22)
-    S.revcym(21.2, 0.8, amp=0.23, rev=0.3)
+    S.revcym(39.2, 0.8, amp=0.20, rev=0.3)
 
 
 def sec_finale(S: Song):
-    """22.0-26.0 s (beats 44-52): resolved finale, arp tail, sparkle, fade."""
+    """40.0-44.0 s (beats 80-88): resolved landing 40.0; copy beats 40.5/41.0/41.5/42.0-42.16/42.5; final 43.0; fade."""
     rng = S.rng
-    # ---- big resolved impact at 22.0 (Cadd9)
-    S.impact(22.0, amp=0.42, pitch=float(hz(36)), boom=0.60, air=0.46, air_dur=2.1,
-             air_decay=0.55, rev=0.30)
-    S.kick(22.0, 0.86, kind="big")
-    # bass C2 long, then groove
-    S.bass(22.0, 36, 0.86, amp=0.43, drive=2.0, mid_mix=0.56, mid_cut=600.0,
+    # ---- big resolved impact at 40.0 (Cadd9)
+    S.impact(40.0, amp=0.31, pitch=float(hz(36)), boom=0.60, air=0.46, air_dur=2.1,
+             air_decay=0.55, rev=0.26)
+    S.kick(40.0, 0.76, kind="big")
+    S.bass(40.0, 36, 0.86, amp=0.40, drive=2.0, mid_mix=0.56, mid_cut=600.0,
            attack=0.008, release=0.22, decay=0.30, sustain=0.78)
-    S.pad("Cadd9", 22.0, 1.98, rms=0.138, attack=0.03, release=0.36, cutoff=2500.0,
-          cutoff_end=3000.0, rev=0.26, air=0.17, dly=0.04)
-    # chime cluster: C6 D6 E6 G6 C7 (Cadd9, raised 9th)
-    for i, (m, a) in enumerate([(84, 0.215), (86, 0.15), (88, 0.195), (91, 0.18), (96, 0.12)]):
-        S.chime(22.0 + 0.010 * i, m, amp=a, dur=2.6, decay=0.62, pan=(-0.36 + 0.18 * i),
-                rev=0.55, dly=0.36, bright=1.05, shimmer=0.15)
+    S.pad("Cadd9", 40.0, 1.98, rms=0.126, attack=0.03, release=0.36, cutoff=2500.0,
+          cutoff_end=3000.0, rev=0.24, air=0.17, dly=0.04)
+    # wordmark chime cluster: C6 D6 E6 G6 C7
+    for i, (m, a) in enumerate([(84, 0.195), (86, 0.138), (88, 0.176), (91, 0.164), (96, 0.110)]):
+        S.chime(40.0 + 0.010 * i, m, amp=a, dur=2.6, decay=0.62, pan=(-0.36 + 0.18 * i),
+                rev=0.50, dly=0.32, bright=1.10, shimmer=0.15)
 
-    # ---- groove 22.0-24.0 (lighter than perf, festive)
-    for tt, a in ((22.5, 0.78), (23.0, 0.82), (23.5, 0.74)):
+    # ---- lifted groove 40.0-42.0
+    for tt, a in ((40.5, 0.78), (41.0, 0.82), (41.5, 0.74)):
         S.kick(tt, a, kind="main")
-    for tt, a in ((22.5, 0.34), (23.5, 0.32)):
-        S.clap(tt, amp=a, decay=0.065, rev=0.2, body=0.18)
-    t = 22.0
-    while t < 24.0 - 1e-9:
-        step = int(round((t - 22.0) / 0.125))
+    for tt, a in ((40.5, 0.34), (41.5, 0.32)):
+        S.clap(tt, amp=a, decay=0.065, rev=0.20, body=0.18)
+    t = 40.0
+    while t < 42.0 - 1e-9:
+        step = int(round((t - 40.0) / 0.125))
         s8 = step % 8
         if s8 == 2:
             S.open_hat(t, amp=0.21, pan=-0.10, decay=0.062)
         elif s8 == 6:
             S.open_hat(t, amp=0.18, pan=0.12, decay=0.058)
         else:
-            S.closed_hat(t, amp=0.18 * (1.0 if s8 % 4 == 0 else 0.68), pan=(0.15 if step % 2 else -0.15))
+            S.closed_hat(t, amp=0.18 * (1.0 if s8 % 4 == 0 else 0.68),
+                         pan=(0.15 if step % 2 else -0.15))
         S.shaker(t, amp=0.085 if s8 in (0, 4) else 0.06, pan=(-0.26 if step % 2 else 0.26))
         if step % 2 == 0:
             S.tamb(t, amp=0.075, pan=0.28)
         t += 0.125
-    for tt, m, dur, a in ((22.5, 36, 0.2, 0.40), (22.75, 43, 0.11, 0.34),
-                          (23.0, 36, 0.22, 0.41), (23.5, 36, 0.2, 0.38),
-                          (23.75, 43, 0.11, 0.34)):
+    for tt, m, dur, a in ((40.5, 36, 0.20, 0.40), (40.75, 43, 0.11, 0.34), (41.0, 36, 0.22, 0.41),
+                          (41.5, 36, 0.20, 0.38), (41.75, 43, 0.11, 0.34)):
         S.bass(tt, m, dur, amp=a, drive=1.85, mid_mix=0.52, mid_cut=580.0, attack=0.006,
                release=0.06, decay=0.11, sustain=0.72)
-    # bright arp 22-24
     pool = ARP["Cadd9"]
     seq = [0, 2, 1, 3, 2, 4, 5, 4]
-    vels = [0.95, 0.62, 0.78, 0.64, 0.9, 0.64, 0.8, 0.62]
+    vels = [0.95, 0.62, 0.78, 0.64, 0.90, 0.64, 0.80, 0.62]
     for k in range(16):
-        tt = 22.0 + k * 0.125
+        tt = 40.0 + k * 0.125
         frac = k / 15.0
-        S.pluck(tt, pool[seq[k % 8]], amp=0.235 * vels[k % 8] * (1.0 - 0.15 * frac),
-                dur=0.28, decay=0.105, bright=1.08, pan=(0.36 if k % 2 else -0.36),
+        S.pluck(tt, pool[seq[k % 8]], amp=0.222 * vels[k % 8] * (1.0 - 0.15 * frac),
+                dur=0.28, decay=0.105, bright=1.10, pan=(0.36 if k % 2 else -0.36),
                 rev=0.22, dly=0.28)
 
-    # ---- 24.0-25.0: Fmaj9 colour, sparser arp, warmer
-    S.whoosh(23.98, 0.3, amp=0.10, fc0=2800.0, fc1=900.0, peak_pos=0.4)
-    S.pad("Fmaj9", 24.0, 1.0, rms=0.115, attack=0.06, release=0.5, cutoff=2000.0,
-          cutoff_end=1600.0, rev=0.3, air=0.12, dly=0.05)
-    S.bass(24.0, 29, 0.86, amp=0.40, drive=1.65, mid_mix=0.46, mid_cut=500.0,
-           attack=0.01, release=0.22, decay=0.26, sustain=0.75)
-    for i, m in enumerate([77, 81, 84, 88]):   # F5 A5 C6 E6
-        S.chime(24.0 + 0.012 * i, m, amp=0.17 - 0.017 * i, dur=2.2, decay=0.55,
-                pan=(-0.3 + 0.2 * i), rev=0.55, dly=0.36, shimmer=0.10)
-    pool = ARP["Fmaj9"]
-    for k in range(8):
-        tt = 24.0 + k * 0.125
-        frac = k / 7.0
-        S.pluck(tt, pool[seq[k]], amp=0.16 * (1.0 - 0.3 * frac), dur=0.34, decay=0.15,
-                bright=0.95 - 0.15 * frac, pan=(0.35 if k % 2 else -0.35), rev=0.28, dly=0.40)
+    # ---- copy-beat accents 40.5-41.5 (light, over the groove)
+    # 40.5-40.56 tagline
+    S.chime(40.52, 86, amp=0.125, dur=1.0, decay=0.30, pan=-0.22, rev=0.50, dly=0.34, bright=0.95)   # D6
+    S.chime(40.53, 91, amp=0.110, dur=1.0, decay=0.28, pan=0.22, rev=0.50, dly=0.34, bright=0.95)    # G6
+    # 41.0 URL + kick
+    S.tick(41.0, 1567.98, amp=0.13, decay=0.012, partial=0.2, click=0.5, pan=0.14, rev=0.32, dly=0.22)
+    S.chime(41.0, 84, amp=0.130, dur=1.0, decay=0.28, pan=-0.20, rev=0.50, dly=0.34, bright=1.0)     # C6
+    S.chime(41.01, 88, amp=0.115, dur=1.0, decay=0.26, pan=0.20, rev=0.50, dly=0.34, bright=1.0)     # E6
+    # 41.5 GitHub line
+    S.chime(41.52, 81, amp=0.120, dur=1.0, decay=0.30, pan=-0.22, rev=0.50, dly=0.34, bright=0.95)   # A5
+    S.chime(41.53, 84, amp=0.100, dur=1.0, decay=0.28, pan=0.22, rev=0.50, dly=0.34, bright=0.95)    # C6
 
-    # ---- 25.0-26.0: final Cadd9 resolution, slow arp, fade
-    S.pad("Cadd9", 25.0, 0.72, rms=0.092, attack=0.07, release=0.27, cutoff=1950.0,
-          cutoff_end=1550.0, rev=0.35, air=0.12, dly=0.04)
-    S.bass(25.0, 36, 0.66, amp=0.31, drive=1.6, mid_mix=0.44, mid_cut=480.0,
-           attack=0.012, release=0.24, decay=0.28, sustain=0.72)
-    for i, (m, a) in enumerate([(79, 0.115), (84, 0.105), (88, 0.09), (91, 0.08)]):
-        S.chime(25.0 + 0.011 * i, m, amp=a, dur=1.9, decay=0.50, pan=(-0.28 + 0.18 * i),
-                rev=0.55, dly=0.36, shimmer=0.10)
+    # ---- 42.0-43.0: Fmaj9 colour + three proof chips (42.0 / 42.08 / 42.16) + credit (42.5)
+    S.whoosh(41.98, 0.30, amp=0.10, fc0=2800.0, fc1=900.0, peak_pos=0.4)
+    S.pad("Fmaj9", 42.0, 1.0, rms=0.104, attack=0.06, release=0.34, cutoff=2000.0,
+          cutoff_end=1600.0, rev=0.22, air=0.12, dly=0.04)
+    S.bass(42.0, 29, 0.86, amp=0.38, drive=1.65, mid_mix=0.46, mid_cut=500.0,
+           attack=0.01, release=0.18, decay=0.26, sustain=0.75)
+    for i, m in enumerate([77, 81, 84, 88]):   # F5 A5 C6 E6
+        S.chime(42.0 + 0.012 * i, m, amp=0.15 - 0.015 * i, dur=1.7, decay=0.44,
+                pan=(-0.3 + 0.2 * i), rev=0.44, dly=0.26, shimmer=0.10)
+    pool_f = ARP["Fmaj9"]
+    for k in range(8):
+        tt = 42.0 + k * 0.125
+        frac = k / 7.0
+        S.pluck(tt, pool_f[seq[k]], amp=0.145 * (1.0 - 0.3 * frac), dur=0.34, decay=0.15,
+                bright=0.95 - 0.15 * frac, pan=(0.35 if k % 2 else -0.35), rev=0.20, dly=0.28)
+    # three proof chips at 42.0, 42.08, 42.16 (ascending UI pings C6 -> D6 -> E6)
+    for j, (tt, cz, gm) in enumerate(((42.0, 1046.50, 84), (42.08, 1174.66, 86), (42.16, 1318.51, 88))):
+        lvl = 0.85 + 0.15 * j
+        S.tick(tt, 3400.0, amp=0.15 * lvl, decay=0.0035, click=1.0, pan=(-0.12 + 0.12 * j), rev=0.20, dly=0.14)
+        S.tick(tt, cz, amp=0.18 * lvl, decay=0.022, partial=0.25, click=0.5, pan=(0.16 - 0.12 * j), rev=0.20, dly=0.16)
+        S.chime(tt, gm, amp=0.11 * lvl, dur=0.8, decay=0.15, bright=1.0, pan=(-0.25 + 0.25 * j), rev=0.28, dly=0.20)
+    # 42.5 credit
+    S.kick(42.5, 0.50, kind="main")
+    S.chime(42.5, 81, amp=0.10, dur=1.2, decay=0.28, pan=-0.22, rev=0.42, dly=0.26, bright=0.95)   # A5
+    S.chime(42.51, 84, amp=0.085, dur=1.2, decay=0.26, pan=0.22, rev=0.42, dly=0.26, bright=0.95)  # C6
+    S.tick(42.5, 523.25, amp=0.085, decay=0.020, partial=0.2, click=0.4, pan=-0.10, rev=0.24, dly=0.16)
+
+    # ---- 43.0 final Cadd9 resolution (breathing 43.0-43.5, master fade 43.42-43.985)
+    S.whoosh(42.98, 0.28, amp=0.09, fc0=2600.0, fc1=850.0, peak_pos=0.4)
+    S.pad("Cadd9", 43.0, 0.72, rms=0.086, attack=0.07, release=0.27, cutoff=1900.0,
+          cutoff_end=1500.0, rev=0.30, air=0.12, dly=0.04)
+    S.bass(43.0, 36, 0.66, amp=0.27, drive=1.6, mid_mix=0.44, mid_cut=480.0,
+           attack=0.012, release=0.20, decay=0.28, sustain=0.72)
+    for i, (m, a) in enumerate([(79, 0.100), (84, 0.090), (88, 0.078), (91, 0.068)]):
+        S.chime(43.0 + 0.011 * i, m, amp=a, dur=1.9, decay=0.48, pan=(-0.28 + 0.18 * i),
+                rev=0.46, dly=0.27, shimmer=0.10)
     pool_final = ARP["Cadd9"]
-    for k, (off, idx, a) in enumerate(((0.0, 0, 0.115), (0.125, 4, 0.105), (0.25, 2, 0.095),
-                                       (0.375, 5, 0.088), (0.5, 3, 0.075))):
-        S.pluck(25.0 + off, pool_final[idx], amp=a, dur=0.5, decay=0.22, bright=0.9,
-                pan=(0.3 if k % 2 else -0.3), rev=0.3, dly=0.45)
+    for k, (off, idx, a) in enumerate(((0.0, 0, 0.100), (0.125, 4, 0.092), (0.25, 2, 0.083),
+                                       (0.375, 5, 0.076), (0.5, 3, 0.065))):
+        S.pluck(43.0 + off, pool_final[idx], amp=a, dur=0.5, decay=0.20, bright=0.9,
+                pan=(0.3 if k % 2 else -0.3), rev=0.24, dly=0.34)
 
     # ---- sparkle grains across the finale, thinning out
     sp_notes = [96, 98, 100, 103, 105, 91, 108, 93]   # C7 D7 E7 G7 A7 G6 C8 A6
-    sp_times = [22.16, 22.33, 22.47, 22.63, 22.80, 22.98, 23.20, 23.42, 23.67,
-                23.89, 24.14, 24.38, 24.62, 24.87, 25.10, 25.28]
+    sp_times = [40.16, 40.33, 40.47, 40.63, 40.80, 40.98, 41.20, 41.42,
+                41.67, 41.89, 42.14, 42.38, 42.62, 42.87, 43.10, 43.28]
     for i, tt in enumerate(sp_times):
         frac = i / (len(sp_times) - 1)
         m = sp_notes[int(rng.integers(0, len(sp_notes)))]
-        if tt >= 24.0 and m in (103, 105, 108):
+        if tt >= 42.0 and m in (103, 105, 108):
             m -= 12
-        S.sparkle(tt, m, amp=0.125 * (1.0 - 0.55 * frac), decay=0.26, pan=float(rng.uniform(-0.65, 0.65)),
-                  rev=0.65, dly=0.38)
+        S.sparkle(tt, m, amp=0.105 * (1.0 - 0.55 * frac), decay=0.26,
+                  pan=float(rng.uniform(-0.65, 0.65)), rev=0.56, dly=0.32)
 
 
 def midi_from_hz(f):
@@ -1470,12 +1631,12 @@ def build_song(seed=SEED):
     for ch in range(2):
         wet[ch] = signal.fftconvolve(S.rev[ch], ir[ch], mode="full")[:N]
     delay_out = apply_delay(S.dly, S.rng)
-    S.stems["fx"] += wet * 1.35 + delay_out
+    S.stems["fx"] += wet * 1.20 + delay_out
 
-    # ---- musical end fade (25.2 -> 25.985), exact zeros at the end
+    # ---- musical end fade (43.42 -> 43.985), exact zeros at the end
     fade = np.ones(N)
-    i0 = int(25.18 * SR)
-    i1 = int(25.985 * SR)
+    i0 = int(43.42 * SR)
+    i1 = int(43.985 * SR)
     x = np.linspace(0.0, 1.0, i1 - i0)
     fade[i0:i1] = (0.5 + 0.5 * np.cos(np.pi * x)) ** 1.15
     fade[i1:] = 0.0
@@ -1532,12 +1693,15 @@ def _rbj_shelf(f0, gain_db, kind="high", slope=0.75):
 
 
 def master_tone_eq(x):
-    """Gentle mastering tilt: tame sub weight, open the presence / air band."""
-    # low shelf -2.2 dB @ 100 Hz, presence bell +2.8 dB @ 2.6 kHz, high shelf +1.8 dB @ 6.5 kHz
+    """Gentle mastering tilt: tame sub weight and low-mid build-up, open presence / air."""
+    # low shelf -2.2 dB @ 100 Hz, low-mid dip -1.2 dB @ 330 Hz (Q 0.8),
+    # presence bell +3.8 dB @ 2.8 kHz (Q 0.65), high shelf +2.2 dB @ 6.0 kHz
     lsf = _rbj_shelf(100.0, -2.2, "low", 0.75)
-    pk = _rbj_peak(2600.0, 2.8, 0.70)
-    hsf = _rbj_shelf(6500.0, 1.8, "high", 0.75)
+    mid = _rbj_peak(330.0, -1.2, 0.80)
+    pk = _rbj_peak(2800.0, 3.8, 0.65)
+    hsf = _rbj_shelf(6000.0, 2.2, "high", 0.75)
     y = signal.lfilter(lsf[:3], lsf[3:], x, axis=-1)
+    y = signal.lfilter(mid[:3], mid[3:], y, axis=-1)
     y = signal.lfilter(pk[:3], pk[3:], y, axis=-1)
     y = signal.lfilter(hsf[:3], hsf[3:], y, axis=-1)
     return y
@@ -1756,10 +1920,13 @@ def analyze_mix(stems, out, pre_stats):
     rep["last_above_-60dB_s"] = float(above[-1] / SR) if len(above) else 0.0
     # per-section momentary loudness snapshots and stem RMS share
     snaps = {}
-    for name, tc in (("0.9", 0.9), ("2.7", 2.7), ("3.5", 3.5), ("5.0", 5.0), ("7.6", 7.6),
-                     ("9.6", 9.6), ("11.6", 11.6), ("13.5", 13.5), ("14.6", 14.6),
-                     ("15.6", 15.6), ("17.6", 17.6), ("19.8", 19.8), ("21.5", 21.5),
-                     ("22.2", 22.2), ("23.4", 23.4), ("24.6", 24.6), ("25.5", 25.5)):
+    for name, tc in (("0.9", 0.9), ("2.7", 2.7), ("4.6", 4.6), ("5.4", 5.4), ("6.8", 6.8),
+                     ("8.3", 8.3), ("9.8", 9.8), ("11.6", 11.6), ("12.6", 12.6), ("14.6", 14.6),
+                     ("16.6", 16.6), ("18.6", 18.6), ("19.6", 19.6), ("21.2", 21.2),
+                     ("22.4", 22.4), ("24.4", 24.4), ("25.6", 25.6), ("26.6", 26.6),
+                     ("28.6", 28.6), ("29.6", 29.6), ("31.6", 31.6), ("33.4", 33.4),
+                     ("34.6", 34.6), ("36.6", 36.6), ("38.4", 38.4), ("39.6", 39.6),
+                     ("40.6", 40.6), ("41.6", 41.6), ("42.6", 42.6), ("43.4", 43.4), ("43.8", 43.8)):
         snaps[name] = momentary_lufs_at(out, tc)
     rep["momentary"] = snaps
     ts, st = short_term_series(out)
@@ -1804,10 +1971,10 @@ def write_analysis_png(path, x):
     axes[2].grid(alpha=0.3)
     axes[2].set_ylabel("LUFS (3 s short-term)")
     for ax in axes:
-        for bx in (0, 3, 7, 11, 15, 19, 22, 26):
+        for bx in (0, 5, 11, 19, 26, 34, 40, 44):
             ax.axvline(bx, color="#0066cc", lw=0.8, ls="--", alpha=0.6)
-        ax.set_xlim(0, 26)
-    axes[2].set_xticks(np.arange(0, 26.5, 1))
+        ax.set_xlim(0, DUR)
+    axes[2].set_xticks(np.arange(0, DUR + 0.5, 2))
     plt.tight_layout()
     plt.savefig(path, dpi=95)
     plt.close(fig)
@@ -1821,6 +1988,7 @@ def main():
     ap = argparse.ArgumentParser(description="Generate the Bloodlite launch soundtrack.")
     ap.add_argument("--no-stems", action="store_true", help="skip writing stem WAVs")
     ap.add_argument("--no-mp3", action="store_true", help="skip writing the preview MP3")
+    ap.add_argument("--no-aac", action="store_true", help="skip writing the AAC-LC .m4a")
     ap.add_argument("--bits", type=int, default=24, choices=(16, 24), help="master bit depth")
     ap.add_argument("--png", action="store_true", help="also write bloodlite-launch-analysis.png (needs matplotlib)")
     ap.add_argument("--seed", type=int, default=SEED)
@@ -1888,6 +2056,21 @@ def main():
             print(f"  wrote {OUT_MP3} ({os.path.getsize(OUT_MP3) / 1e6:.2f} MB, 320 kbps)")
         else:
             print("  mp3 encode failed:", e[-300:])
+
+    # ---- AAC-LC 256 kbps .m4a (48 kHz stereo, faststart) ----
+    if not args.no_aac and shutil.which("ffmpeg"):
+        rc, o, e = run_cmd(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", OUT_WAV,
+                            "-c:a", "aac", "-profile:a", "aac_low", "-b:a", "256k",
+                            "-ar", "48000", "-ac", "2", "-movflags", "+faststart", OUT_M4A])
+        if rc == 0:
+            print(f"  wrote {OUT_M4A} ({os.path.getsize(OUT_M4A) / 1e6:.2f} MB, AAC-LC 256 kbps faststart)")
+            rc2, o2, e2 = run_cmd(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                                   "stream=codec_name,profile,sample_rate,channels,bit_rate,duration:format=duration,size,bit_rate",
+                                   "-of", "default=nw=1", OUT_M4A])
+            if rc2 == 0:
+                print("  m4a ffprobe:", " | ".join(line.strip() for line in o2.splitlines() if line.strip()))
+        else:
+            print("  aac encode failed:", e[-300:])
 
     # ---- external QA: ffprobe + ffmpeg ebur128 ----
     rc, probe, err = ffprobe_info(OUT_WAV)

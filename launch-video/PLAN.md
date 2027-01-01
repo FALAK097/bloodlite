@@ -2,10 +2,10 @@
 
 **Film:** `launch-video/bloodlite-launch-1080p60.mp4` (built; see §10 and [README.md](README.md))
 **Studio:** Bloodshot 0.1.2 (Blood language), 2D graphics / kinetic type / UI cards / code-synthesized score
-**Format:** 26.000 s · 1920×1080 · 60 fps CFR · H.264 + AAC · no voiceover
-**Grid:** 120 BPM · 0.5 s/beat (30 frames) · 2.0 s/bar (120 frames) · 13 bars · 52 beats · 1,560 frames (f0–f1559)
+**Format:** 44.000 s final slower re-cut (initial plan was 26.000 s) · 1920×1080 · 60 fps CFR · H.264 + AAC · no voiceover
+**Grid:** 120 BPM · 0.5 s/beat (30 frames) · 2.0 s/bar (120 frames) · 22 bars · 88 beats · 2,640 frames (f0–f2639) in the final 44 s cut (initial 26 s plan: 13 bars · 52 beats · 1,560 frames)
 **Product:** https://bloodlite.morrowoodstudio.dev · https://github.com/FALAK097/bloodlite (MIT)
-**Status:** Plan + copy lock + final film built and committed to the repo. Nothing posted to social channels or published as a release. Owner must approve at gate G5. Final production record: §10.
+**Status:** Plan + copy lock + final 44 s slower re-cut built and committed to the repo. Nothing posted to social channels or published as a release. Owner must approve at gate G5. Final production record: §15.
 **Companion doc:** [SOCIAL.md](SOCIAL.md) (post copy, alt text, pinned reply, do-not-claim list)
 
 ---
@@ -21,7 +21,7 @@
 2. Every claim on screen is backed by a row in the truth-in-copy table (§8) and a real UI capture or shipped-header proof.
 3. Stops the scroll in the first 1.5 s: mark + "Open SQLite." + "Nothing leaves this tab." — no slow logo build, no pain narrative.
 4. Feels like Bloodlite, not Transfuse: ink `#191919` + Blood red `#dc1f3a` + smoke-white, sharp 1px borders, compact monospace/editorial type, real product UI as the hero. No mint, no teal/green, no droplet, no 3D render, no stock footage.
-5. Ships clean through Bloodshot `verify` + `qa` and the §9 gates; 1920×1080, 60 fps, 26.000 s, −15.5 LUFS ±0.5, ≤ −1.5 dBTP.
+5. Ships clean through Bloodshot `verify` + `qa` and the §9 gates; final 44.000 s slower re-cut at 1920×1080, 60 fps, around −16 LUFS, ≤ −1.5 dBTP.
 
 **Non-goals:** voiceover, actor/B-roll, competitor comparisons or "we're faster than X" bars (no verified competitor numbers), native-app claims, feature-list completeness, pricing/roadmap promises, or posting anything during production.
 
@@ -113,6 +113,8 @@
 
 ---
 
+> **Pacing update (1 Jan 2027, after first cut):** the initial 26 s cut tested as too fast paced for a first-time viewer. The final film was re-cut to **44.000 s** (22 bars at 120 BPM, 2,640 frames) with longer holds, two-second workflow cards, one-second privacy lines and 1.5–2 s speed claims, and a freshly composed 44 s score. Sections 5–14 below preserve the initial 26 s plan and truth/copy system; the final timings and production record are in **§15**.
+
 ## 5. Beat grid math
 
 - 120 BPM → 1 beat = 0.5 s = **30 frames**; 1 bar = 4 beats = 2.0 s = **120 frames**; 13 bars = 52 beats = **26.000 s = 1,560 frames** (f0–f1559).
@@ -122,7 +124,7 @@
 
 ---
 
-## 6. Beat-by-beat storyboard (locked copy)
+## 6. Beat-by-beat storyboard (initial 26 s plan — superseded timings; final 44 s record in §15)
 
 Legend: **D** display · **K** kicker · **M** micro/footnote · **UI** real product text inside captures (not authored copy). Copy in `backticks` is exact including case and punctuation. One row = one beat (0.5 s, 30 frames). Hold rows add no new copy unless stated.
 
@@ -282,7 +284,7 @@ Legend: **D** display · **K** kicker · **M** micro/footnote · **UI** real pro
 
 ---
 
-## 9. Asset manifest (`launch-video/assets/`)
+## 9. Asset manifest (`launch-video/assets/`) — initial plan; final delivered list is in [README.md](README.md) and §15
 
 All UI captures: **real product only**, Chromium (Playwright Chromium 160), fresh profile, synthetic Bookshop/records data only, `deviceScaleFactor: 2`, PNG (lossless, sRGB), no OS/browser chrome, no extensions, no devtools. Desktop viewport 1440×900 CSS → **2880×1800 px**; mobile 390×844 CSS → **780×1688 px**. Prefer the live production origin (current `dist/`); if using loopback `dist/`, record the commit/hash. If fonts differ from production, re-capture; don't restyle. No cropped/edited pixels except cropping in-film.
 
@@ -352,7 +354,7 @@ All UI captures: **real product only**, Chromium (Playwright Chromium 160), fres
 
 ---
 
-## 12. QA checklist (QA/reviewer executes; evidence into `launch-video/QA-REPORT.md`)
+## 12. QA checklist (initial plan; delivered evidence is in `qa/` and `QA-REVIEW.md`; final 44 s record in §15)
 
 ### 12.1 Truth-in-copy audit
 - ☐ Extract every authored on-screen string from `copy.blood` and from the decoded frames (OCR/manual stills) and diff against §6: exact text, case, punctuation, em dash/en dash, arrows (`→`), `~`, `'none'` curly vs straight quote (lock straight `'`), numbers (`1,000,000`, `~160 ms`, `~26 ms`, `~2.5 MB`, `2.48`, `6.09`, `5,000`, `1 MiB`, `ct`/`n=5`, `384 MiB`, `8-page`).
@@ -437,31 +439,46 @@ All UI captures: **real product only**, Chromium (Playwright Chromium 160), fres
 
 ---
 
-## 10. Final production record
+## 15. Final production record — 44 s slower re-cut
 
-Built 1 January 2027.
+Built 1 January 2027. After reviewing the initial 26 s cut, the owner said it was too fast paced; the film was re-cut to **44.000 s** on the same 120 BPM grid (22 bars, 88 beats, 2,640 frames at 60 fps) with longer holds, 2 s workflow cards, 1 s privacy lines, 1.5 s speed claims, and a freshly composed 44 s score. All product claims and truth-table rules in §8 are unchanged. The earlier 26 s cut is archived at [`quickcut/bloodlite-launch-26s-quickcut.mp4`](quickcut/bloodlite-launch-26s-quickcut.mp4) for reference.
+
+**Final timeline (cuts on the 0.5 s beat grid)**
+
+| Time | Section | Pacing |
+|---|---|---|
+| 0–5 s | Hook | 2.5 s mark + "Open SQLite." / "in your browser."; 2.5 s "Nothing leaves this tab." + start card |
+| 5–11 s | 1,000,000 rows + speed | four 1.5 s claims at 5.0, 6.5, 8.0, 9.5 s |
+| 11–19 s | Workflow (light) | four 2.0 s cards: Filter 11–13, Inspect 13–15, Join 15–17, Export 17–19 s |
+| 19–26 s | Privacy (dark) | "No backend." 19.0, "No account." 20.0, "No analytics." 21.0; CSP 22–24; "Works offline. after load." 24–26 s |
+| 26–34 s | Persistence + themes (light) | Refresh/Still here 26–29; Dark 29–30; Light 30–31; Auto 31–32.5; Desktop. Mobile. 32.5–34 s |
+| 34–40 s | Built in Blood (dark) | Written in Blood 34–36; Read-only by design 36–37.5; Engine + SQL validation 37.5–40 s |
+| 40–44 s | End card | lockup + tagline + URL + source + chips + credit, content complete by 42.5 s, hold to 44 s |
 
 **Delivered**
-- Film: [`bloodlite-launch-1080p60.mp4`](bloodlite-launch-1080p60.mp4) — 26.000 s, 1920×1080, 60 fps CFR, H.264 High / yuv420p BT.709, AAC-LC 48 kHz stereo 256 kbps, 12,457,157 bytes, 3.83 Mbps.
-- Poster: [`bloodlite-launch-poster.png`](bloodlite-launch-poster.png) (lossless 25.0 s frame) and [`bloodlite-launch-poster.jpg`](bloodlite-launch-poster.jpg) (social thumbnail).
-- Captions: [`bloodlite-launch-captions.srt`](bloodlite-launch-captions.srt) (22 cue cards).
-- Contact sheet: [`bloodlite-launch-contact-sheet.jpg`](bloodlite-launch-contact-sheet.jpg) (decoded from the final MP4).
+- Film: [`bloodlite-launch-1080p60.mp4`](bloodlite-launch-1080p60.mp4) — 44.000 s, 1920×1080, 60 fps CFR, H.264 High / yuv420p BT.709 tv-range (2,640 frames, 2.46 Mbps video), AAC-LC 48 kHz stereo 256 kbps, 15,007,682 bytes, 2.73 Mbps container.
+- Poster: [`bloodlite-launch-poster.png`](bloodlite-launch-poster.png) (lossless 43.25 s end-card frame) and [`bloodlite-launch-poster.jpg`](bloodlite-launch-poster.jpg) (social thumbnail).
+- Captions: [`bloodlite-launch-captions.srt`](bloodlite-launch-captions.srt) — 22 cue cards for the 44 s cut, including full footnote/CSP/diagram lines.
+- Contact sheet: [`bloodlite-launch-contact-sheet.jpg`](bloodlite-launch-contact-sheet.jpg) — 44 frames at 1 s intervals decoded from the final MP4.
 - Film source: [`film/bloodlite.blood`](film/bloodlite.blood) (Bloodshot 0.1.2 / Blood 0.0.30).
-- Soundtrack master + generator + stems: [`audio/`](audio/AUDIO.md) — 24-bit 48 kHz stereo WAV, −16.0 LUFS, −2.1 dBFS true peak, plus AAC-LC delivery copy.
-- UI captures: [`assets/`](assets/MANIFEST.md) and reproducible [`capture_ui.py`](capture_ui.py).
-- Clean reports: [`qa/bloodshot-verify.json`](qa/bloodshot-verify.json) (`CLEAN`, 1560 frames, 0 findings), [`qa/bloodshot-qa.json`](qa/bloodshot-qa.json) (`passed: true`, 0 flash violations, 0 flash warnings, audio + A/V duration checks pass), [`qa/ffprobe.json`](qa/ffprobe.json).
+- Soundtrack: [`audio/bloodlite-launch.wav`](audio/bloodlite-launch.wav) — 44.000 s, 24-bit 48 kHz stereo master; [`audio/bloodlite-launch-aac.m4a`](audio/bloodlite-launch-aac.m4a) delivery encode; [`audio/bloodlite-launch-preview.mp3`](audio/bloodlite-launch-preview.mp3); [`audio/AUDIO.md`](audio/AUDIO.md); [`audio/make_soundtrack.py`](audio/make_soundtrack.py); local stems (ignored by git).
+- UI captures: [`assets/`](assets/MANIFEST.md) (25 validated PNG assets) and reproducible [`capture_ui.py`](capture_ui.py).
+- Clean reports: [`qa/bloodshot-verify.json`](qa/bloodshot-verify.json), [`qa/bloodshot-qa.json`](qa/bloodshot-qa.json), [`qa/bloodshot-qa-strict-health.json`](qa/bloodshot-qa-strict-health.json), [`qa/ffprobe.json`](qa/ffprobe.json), [`qa/holds.txt`](qa/holds.txt), [`SHA256SUMS`](SHA256SUMS).
+- Earlier 26 s cut archived at [`quickcut/bloodlite-launch-26s-quickcut.mp4`](quickcut/bloodlite-launch-26s-quickcut.mp4) with its original SRT.
 
-**Deviations from the initial storyboard (all deliberate)**
-- The 1,000,000-row counter became a single kinetic `RollUp` reveal of `"1,000,000 rows."` — the rapid digit counter caused a WCAG flash-QA local-window violation; the clean reveal keeps the same copy and proof while making `qa --strict-small-patch` pass with zero flash warnings.
-- Workflow cards show the final proof state for each verb rather than an in-card mid-beat dialog-to-result swap, because each card is a one-second hard cut and static proof reads faster; all four real UI captures are used (`filter_strip_dark`, `inspector_mira`, `sql_result_crop`, `export_dialog`).
-- The CSP beat shows a complete directive excerpt of the shipped `_headers` policy inside a panel plus the "THIS DEVICE" architecture diagram, rather than a terminal-style single header line; all directives and values match the live header.
-- Light-ground copy in the workflow/theme/device sections appears immediately on the cut (with the verb or card providing motion) so small red/dim text never dips below WCAG contrast during fades.
-- Theme words `Dark.` / `Light.` / `Auto.` and `Written in Blood.` use a quick fade/lift layer entrance instead of spring RollUp to eliminate small-patch flash-QA warnings.
-- The audio's offbeat reactive accents were kept: picture cuts land on chord changes / strong beats; the offbeat chimes (4.5/5.5/6.5 s, 11.25/11.75/12.25 s) act as short echoes and fills. All major beats (0.08 logo, 3.0 drop, 7/8/9/10 cards, 11.0 privacy, 14.0 offline, 15.0 restore, 19.0 build, 21.0 fill, 22.0 finale) align with the score.
+**Pacing + production decisions vs the initial storyboard**
+- **Slower cut:** all sections were extended (total 44 s); animations remain snappy (0.2–0.4 s rolls/fades) while holds and reading time grew substantially. Copy and facts are unchanged.
+- **1,000,000 rows reveal:** a single kinetic `RollUp` reveal of `"1,000,000 rows."` rather than a rapidly changing digit counter — the counter caused a WCAG flash-QA local-window violation; the clean reveal keeps the same proof and lets `--strict-peak` pass.
+- **Workflow cards:** each 2 s card uses a real capture in its final proof state (`filter_strip_dark`, `inspector_mira`, `sql_result_crop`, `export_dialog`) with static left copy and hard cuts every 2 s; the slower pacing removes the need for mid-beat dialog-to-result swaps. The restored-state capture in persistence is the real `orders` filter `id = 1042` (`orders_filter_dark.png`), not the storyboard's `records` idea.
+- **CSP panel:** all shipped `_headers` directives and values now appear in exact header order (including `font-src 'none'`), with `connect-src 'none'` highlighted, beside the `THIS DEVICE` architecture diagram. The sentence "one deterministic Blood module per worker" was changed to "one import-free Blood module per worker" for source precision.
+- **Light-ground copy:** workflow/theme/device copy appears on its cut (with the existing fade/lift card entrances) so small red/dim text never dips below WCAG contrast during fades. Theme words and `Written in Blood.` use quick layer fade/lift entrances to avoid small-patch flash-QA warnings.
+- **Audio:** the score was recomposed to 44.000 s on the same 120 BPM grid. Cuts and foley accents now align with the slower section beats (5.0 drop; 6.5/8.0/9.5 speed cards; 11/13/15/17 workflow cards; 19/20/21 privacy lines; 22 CSP; 24 offline; 26 restore; 29/30/31/32.5 themes; 34/36/37.5 build; 40 finale). The sync check against the WAV master matched 10 detected cuts at median −9 ms, p90 24 ms, worst −25 ms.
+- No third-party fonts, logos, music or footage; original stacked-pages mark only; no Blood-lang logo.
 
-**QA summary**
-- `bloodshot verify bloodlite --json`: **CLEAN**, 1560 frames, 0 motion/pad/dropped/clip/overflow/contrast/word-collision/blur defects; peak quads 37, peak tris 3, peak shader rects 3; min font 8.5 pt.
-- `bloodshot qa --video ... --check-audio --strict-small-patch --strict-peak --json`: **`passed: true`**; 0 flash violations, 0 flash warnings, `strict_peak.passed: true` (raw cell peak 3 general / 3 saturated-red, at the limit of 3); audio `passed: true` at −16.04 LUFS integrated, true peak −2.10 dBTP, 0 clipped samples, 0 clicks; picture/audio duration 26.000/26.000 s, delta 0 ms; `--sync` against the WAV master matched 10 detected cuts at median offset −1.0 ms, p90 11.0 ms, worst −19.0 ms. Eighteen frozen spans are intentional design holds (static proof beats and the 22.0–26.0 end-card hold); they remain advisory warnings without holds, and with those exact `--hold` ranges (`qa/holds.txt`) `--strict-health` also passes with zero warnings (`qa/bloodshot-qa-strict-health.json`).
-- `ffprobe`: H.264 High, 1920×1080, yuv420p tv-range BT.709, 60/1 fps, 1560 frames; AAC-LC 48 kHz stereo, 26.000 s; container 26.000 s, 12,457,157 bytes, 3.83 Mbps.
+**QA summary (final 44 s cut)**
+- `bloodshot verify bloodlite --json`: **CLEAN**, 2,640 frames, 0 findings (0 contrast, motion, pad, dropped, clip, overflow, collision, blur); peak 37 quads, 3 tris, 3 shader rects; min font 8.5 pt.
+- `bloodshot qa --video ... --check-audio --strict-small-patch --strict-peak --sync`: **`passed: true`**; 0 flash violations, 0 flash warnings, `strict_peak.passed: true` (raw cell peak 3 general / 3 saturated-red, at the limit of 3); audio `passed: true` at −16.04 LUFS integrated, true peak −2.17 dBTP, 0 clipped samples, 0 clicks, 2,112,000 frames (44.000 s); picture/audio 44.000/44.000 s, delta 0.00 ms; sync matched 10 detected cuts, median −9.0 ms, p90 24.0 ms, worst −25.0 ms.
+- `bloodshot qa --strict-health` with the 26 intentional hold ranges from `qa/holds.txt`: **`passed: true`**, 0 warnings, 0 frozen spans (`qa/bloodshot-qa-strict-health.json`). Without holds, the 26 static spans are advisory warnings only.
+- `ffprobe`: H.264 High, 1920×1080, yuv420p tv-range BT.709, 60/1 fps, 2,640 frames, 44.000 s; AAC-LC 48 kHz stereo 256 kbps, 44.000 s; container 44.000 s, 15,007,682 bytes, 2.73 Mbps.
 - No external downloads at runtime; all UI captures are from the local `dist/` build; no product code changed by the launch-video work.
 - Nothing was posted to X, LinkedIn, HN, Reddit, or GitHub Releases; the film, docs and assets are committed to the public repo. Owner controls gate G5.

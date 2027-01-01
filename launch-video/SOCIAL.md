@@ -7,8 +7,8 @@
 **Character counts (raw, including spaces):** thread posts 243 / 272 / 276 / 249 / 266 / 259 / 267 (all ≤ 280; X shortens URL counting, so raw counts are conservative). Single post: 272. Show HN title: 76. Recount after any edit.
 
 **Media to attach:**
-- `launch-video/bloodlite-launch-1080p60.mp4` — 26.000 s, 1920×1080, 60 fps, no voiceover, burned-in kinetic copy.
-- `launch-video/bloodlite-launch-poster.png` (or `.jpg`) — end card, f1500 (25.000 s).
+- `launch-video/bloodlite-launch-1080p60.mp4` — 44.000 s, 1920×1080, 60 fps, no voiceover, burned-in kinetic copy. (The earlier 26 s faster cut is archived in `launch-video/quickcut/` for reference.)
+- `launch-video/bloodlite-launch-poster.png` (or `.jpg`) — end card, 43.25 s on the 44 s cut.
 - Optional: `/Users/falakgala/Downloads/bloodlite-million-records.sqlite` (82.58 MiB, local only, **not in the repo**) — see §7.
 - SRT captions: `launch-video/bloodlite-launch-captions.srt` (22 cue cards; the film also has burned-in on-screen copy).
 
@@ -28,7 +28,7 @@ No upload. No backend. No account. Open a snapshot, browse 1,000,000 rows, run r
 Bloodlite — built in Blood → WebAssembly.
 Live: bloodlite.morrowoodstudio.dev
 
-26s, sound on.
+44s, sound on.
 ```
 
 **Attach:** native MP4 (`bloodlite-launch-1080p60.mp4`), poster/thumbnail if the uploader allows, captions/SRT if available. **Do not** add external link card (keep the video native).
@@ -159,9 +159,9 @@ Alt text is written against the locked shot list; re-check against the final pos
 
 > Dark charcoal (#191919) end card for Bloodlite. At top centre, a red stacked-pages logo sits beside the white wordmark "Bloodlite" and a small red-bordered tag reading "READ-ONLY PREVIEW". Under it, the line "A local SQLite viewer, written in Blood." Above a red rule, the URL "bloodlite.morrowoodstudio.dev" and the source line "github.com/FALAK097/bloodlite" with a "SOURCE · MIT" chip. A row of three outlined chips reads "No upload." "No account." "No backend." At the bottom, a small credit line: "Made by MorrowoodStudio". A thin smoke-white border frames the card.
 
-### Video alt text (26 s, 1920×1080, 60 fps, no voiceover)
+### Video alt text (44 s, 1920×1080, 60 fps, no voiceover)
 
-> 26-second no-voiceover launch film on a black-charcoal and white editorial palette with Blood red accents. 0–3 s: the red stacked-pages mark lands, then huge kinetic type "Open SQLite.", "in your browser.", and "Nothing leaves this tab.", followed by the real dark start screen of the Bloodlite app. 3–7 s: the real records table appears beside large kinetic type "1,000,000 rows.", then "Opens in ~160 ms.", "COUNT(*) in ~26 ms." beside a SQL query return 1000000, and "The whole app: ~2.5 MB gzipped." with small source footnotes. 7–11 s: hard cut to a white section; four cards, one per second: "Filter." with an id = 1042 filter returning 1 row; "Inspect." with the record inspector and "View related record → Mira Shah"; "Join." with a SQL join result "Mira Shah · 2 · 3749"; "Export." with typed JSON, protected CSV and JSONL. 11–15 s: cut to dark; "No backend." "No account." "No analytics." stack on the beat; a strict-CSP panel reproduces the shipped header directives with "connect-src 'none'" highlighted beside a "THIS DEVICE" diagram; "Works offline. after load." with the same diagram. 15–19 s: cut to white; "Refresh." then "Still here." with a restored-state records screenshot; "Dark." "Light." "Auto." with real dark/light app screenshots; "Desktop. Mobile." with a phone-sized grid. 19–22 s: dark; "Written in Blood.", "Read-only by design.", then "Engine + SQL validation in Blood." with viewer.blood → engine.wasm → Web Worker nodes. 22–26 s: end card with logo, wordmark, "READ-ONLY PREVIEW", "A local SQLite viewer, written in Blood.", the live URL, the GitHub line, chips "No upload." "No account." "No backend.", and "Made by MorrowoodStudio"; holds to the end.
+> 44-second no-voiceover launch film on a black-charcoal and white editorial palette with Blood red accents. 0–5 s: the red stacked-pages mark lands, "Open SQLite." and "in your browser." appear, then "Nothing leaves this tab." beside the real dark start screen of the Bloodlite app. 5–11 s: the real records table appears beside large kinetic type "1,000,000 rows.", then "Opens in ~160 ms.", "COUNT(*) in ~26 ms." beside a SQL query return 1000000, and "The whole app: ~2.5 MB gzipped." with small source footnotes. 11–19 s: hard cut to a white section; four two-second cards: "Filter." with an id = 1042 filter returning 1 row; "Inspect." with the record inspector and "View related record → Mira Shah"; "Join." with a SQL join result "Mira Shah · 2 · 3749"; "Export." with typed JSON, protected CSV and JSONL. 19–26 s: cut to dark; "No backend." "No account." "No analytics." stack one second apart; a strict-CSP panel reproduces the shipped header directives with "connect-src 'none'" highlighted beside a "THIS DEVICE" diagram; "Works offline. after load." with the same diagram. 26–34 s: cut to white; "Refresh." then "Still here." with a restored-state orders-table screenshot; "Dark." "Light." "Auto." with real dark/light app screenshots; "Desktop. Mobile." with a phone-sized grid. 34–40 s: dark; "Written in Blood.", "Read-only by design.", then "Engine + SQL validation in Blood." with viewer.blood → engine.wasm → Web Worker nodes. 40–44 s: end card with logo, wordmark, "READ-ONLY PREVIEW", "A local SQLite viewer, written in Blood.", the live URL, the GitHub line, chips "No upload." "No account." "No backend.", and "Made by MorrowoodStudio"; holds to the end.
 
 ### Optional test-DB attachment alt text (if attached)
 
@@ -178,14 +178,14 @@ Add near the top of `README.md`, under the intro/links block. Paths are relative
 
 [![Bloodlite launch poster — end card](launch-video/bloodlite-launch-poster.png)](launch-video/bloodlite-launch-1080p60.mp4)
 
-**26 s · 1080p60 · no voiceover · [watch the film (MP4)](launch-video/bloodlite-launch-1080p60.mp4)**
+**44 s · 1080p60 · no voiceover · [watch the film (MP4)](launch-video/bloodlite-launch-1080p60.mp4)**
 
 What it shows: the bundled **1,000,000-row** demo opening in **~160 ms**, `COUNT(*)` over 1,000,000 rows in **~26 ms**, and the whole app at **~2.5 MB gzipped** (production spot sample, 5 fresh contexts, 1 Jan 2027 — see [benchmarks/launch-2027-01-01.md](benchmarks/launch-2027-01-01.md)); filter → inspect → join → export; strict CSP (`connect-src 'none'`); local restore and dark/light/auto themes; and the Blood → WebAssembly engine running in a Web Worker.
 
 Read-only preview · Chromium-tested · not independently security audited. Planning and post copy: [launch-video/PLAN.md](launch-video/PLAN.md) · [launch-video/SOCIAL.md](launch-video/SOCIAL.md).
 ```
 
-**Release note (optional, short):** "Adds the 26 s Bloodlite launch film (1080p60, no voiceover), poster, production plan and launch copy. No product behavior changes." Attach `bloodlite-launch-1080p60.mp4`, poster and SRT to the release if creating one. Never commit the 82.58 MiB test DB.
+**Release note (optional, short):** "Adds the 44 s Bloodlite launch film (1080p60, no voiceover), poster, production plan and launch copy. No product behavior changes." Attach `bloodlite-launch-1080p60.mp4`, poster and SRT to the release if creating one. Never commit the 82.58 MiB test DB.
 
 ---
 
@@ -204,7 +204,7 @@ It's a read-only preview: no edits or writes, a restricted SELECT grammar, Chrom
 
 Live: https://bloodlite.morrowoodstudio.dev
 Source (MIT): https://github.com/FALAK097/bloodlite
-26 s launch film: in the repo under launch-video/
+44 s launch film: in the repo under launch-video/
 ```
 
 **Attach:** video or poster.
@@ -249,7 +249,7 @@ Limits I'd rather state up front: it's read-only (no writes/edits), it's a restr
 
 Live demo: https://bloodlite.morrowoodstudio.dev
 Source (MIT): https://github.com/FALAK097/bloodlite
-26 s film: in the repo under launch-video/
+44 s film: in the repo under launch-video/
 
 The 1,000,000-row demo opens in ~160 ms and COUNT(*) over it in ~26 ms on a production spot sample (5 fresh contexts, one host, 1 Jan 2027) — footnoteing that because benchmark numbers are easy to overread. Curious what SQLite users here would need first: larger files, broader read-only SQL, or export beyond the 5,000-row cap.
 ```

@@ -10,6 +10,91 @@ let fileInfo,
 const quoteId = (s) => '"' + s.replaceAll('"', '""') + '"'
 const literal = (s) => "'" + s.replaceAll("'", "''") + "'"
 const selectedTable = () => catalog[current]?.[0]
+function snapshotWorkspace() {
+  if (!active || !catalog.length) return null
+  const savedStates = {}
+  for (const [index, state] of states) {
+    const name = state.table || catalog[index]?.[0]
+    if (!name) continue
+    const layout = state.layout
+      ? {
+          order: Array.isArray(state.layout.order) ? [...state.layout.order] : undefined,
+          hidden: [...(state.layout.hidden || [])],
+          pin: Number.isInteger(state.layout.pin) ? state.layout.pin : -1,
+          widths: state.layout.widths ? { ...state.layout.widths } : undefined,
+          windowed: typeof state.layout.windowed === 'boolean' ? state.layout.windowed : undefined,
+          x: Number.isFinite(state.layout.x) ? state.layout.x : 0,
+          y: Number.isFinite(state.layout.y) ? state.layout.y : 0,
+        }
+      : undefined
+    savedStates[name] = {
+      table: name,
+      skip: Number.isInteger(state.skip) && state.skip >= 0 ? state.skip : 0,
+      field: typeof state.field === 'string' ? state.field : '',
+      op: Number.isInteger(state.op) ? state.op : 0,
+      value: typeof state.value === 'string' ? state.value.slice(0, 1024) : '',
+      sort: typeof state.sort === 'string' ? state.sort : '',
+      dir: [0, 1, 2].includes(state.dir) ? state.dir : 0,
+      layout,
+    }
+  }
+  return {
+    version: 1,
+    currentTable: selectedTable(),
+    tab,
+    drafts: drafts.map((d) => String(d ?? '').slice(0, 8192)).slice(0, 12),
+    historyList: historyList.map((d) => String(d ?? '').slice(0, 8192)).slice(0, 20),
+    draft,
+    sidebarCollapsed,
+    states: savedStates,
+  }
+}
+function restoreWorkspaceState(data) {
+  if (!data || data.version !== 1) return false
+  if (Array.isArray(data.drafts)) {
+    const saved = data.drafts.filter((d) => typeof d === 'string').map((d) => d.slice(0, 8192)).slice(0, 12)
+    drafts = saved.length ? saved : ['']
+  }
+  if (Array.isArray(data.historyList))
+    historyList = data.historyList.filter((d) => typeof d === 'string').map((d) => d.slice(0, 8192)).slice(0, 20)
+  draft = Number.isInteger(data.draft) ? Math.max(0, Math.min(drafts.length - 1, data.draft)) : 0
+  if (typeof data.sidebarCollapsed === 'boolean') toggleSidebar(data.sidebarCollapsed)
+  states = new Map()
+  if (data.states && typeof data.states === 'object') {
+    for (const [name, saved] of Object.entries(data.states)) {
+      const index = catalog.findIndex((row) => row[0] === name)
+      if (index < 0 || !saved || typeof saved !== 'object') continue
+      let layout
+      if (saved.layout && typeof saved.layout === 'object') {
+        layout = {
+          hidden: new Set(Array.isArray(saved.layout.hidden) ? saved.layout.hidden.filter(Number.isInteger) : []),
+          pin: Number.isInteger(saved.layout.pin) ? saved.layout.pin : -1,
+          x: Number.isFinite(saved.layout.x) ? saved.layout.x : 0,
+          y: Number.isFinite(saved.layout.y) ? saved.layout.y : 0,
+        }
+        if (Array.isArray(saved.layout.order)) layout.order = saved.layout.order.filter(Number.isInteger)
+        if (saved.layout.widths && typeof saved.layout.widths === 'object') layout.widths = saved.layout.widths
+        if (typeof saved.layout.windowed === 'boolean') layout.windowed = saved.layout.windowed
+      }
+      states.set(index, {
+        table: name,
+        skip: Number.isInteger(saved.skip) && saved.skip >= 0 ? saved.skip : 0,
+        field: typeof saved.field === 'string' ? saved.field : '',
+        op: Number.isInteger(saved.op) && saved.op >= 0 && saved.op <= 8 ? saved.op : 0,
+        value: typeof saved.value === 'string' ? saved.value.slice(0, 1024) : '',
+        sort: typeof saved.sort === 'string' ? saved.sort : '',
+        dir: [0, 1, 2].includes(saved.dir) ? saved.dir : 0,
+        layout,
+      })
+    }
+  }
+  let index = catalog.findIndex((row) => row[0] === data.currentTable)
+  if (index < 0) index = 0
+  select(index)
+  if (data.tab === 'structure' || data.tab === 'sql') switchTab(data.tab)
+  if (typeof scheduleSaveUi === 'function') scheduleSaveUi()
+  return true
+}
 function field(labelText, control) {
   const label = make('label', '', 'field')
   label.append(make('span', labelText, 'field-label'), control)

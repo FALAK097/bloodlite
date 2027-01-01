@@ -37,6 +37,10 @@ with sync_playwright() as pw:
     assert page.locator("#mobileFind").count() == 0
     assert page.locator(".rail").count() == 0
     assert page.locator("header .brand .icon, header .brand svg").count() >= 1
+    github = page.locator("#github")
+    assert github.get_attribute("href") == "https://github.com/FALAK097/bloodlite"
+    assert "noopener" in (github.get_attribute("rel") or "")
+    assert github.locator("svg").count() == 1
     credit = page.locator(".made-by a")
     assert credit.get_attribute("href") == "https://morrowoodstudio.dev"
     assert "noopener" in (credit.get_attribute("rel") or "")
@@ -142,7 +146,10 @@ with sync_playwright() as pw:
     click("text=Close database")
     assert "Mira Shah" not in page.content()
     assert "synthetic.db" not in page.content()
-    assert page.evaluate("localStorage.length+sessionStorage.length") == 0
+    assert page.evaluate("localStorage.getItem('bloodlite.workspace') === null")
+    assert page.evaluate("sessionStorage.length") == 0
+    assert page.evaluate("Object.keys(localStorage).every(k => k === 'bloodlite.theme')")
+    page.wait_for_function("() => new Promise(resolve => { const q = indexedDB.open('bloodlite-local'); q.onsuccess = () => { const g = q.result.transaction('kv').objectStore('kv').get('snapshot'); g.onsuccess = () => resolve(!g.result) } })")
     page.set_viewport_size({"width": 375, "height": 812})
     click("#chrome button:first-child")
     assert page.locator("#chrome .dark").count() == 1

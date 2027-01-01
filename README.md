@@ -18,7 +18,7 @@ Screenshot gallery: [docs/screenshots](docs/screenshots/README.md) · [FEATURES.
 
 ## Theme
 
-Bloodlite uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: a near-black `#090909` ground, Blood red `#dc1f3a` and `#ff4258` accents, monospace typography, sharp borders and the Blood drop favicon mark in `icon.svg`. An optional light theme is available and there are no green/teal accents. Tokens and styles live in `style.css`; the header theme control is the Blood Web chrome island.
+Bloodlite uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: a near-black `#090909` ground, Blood red `#dc1f3a` and `#ff4258` accents, monospace typography, sharp borders and the original stacked-pages mark recolored Blood red in `icon.svg`. An optional light theme is available and there are no green/teal accents. Tokens and styles live in `style.css`; the header theme control is the Blood Web chrome island.
 
 ## Try it
 

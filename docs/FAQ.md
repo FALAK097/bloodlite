@@ -21,7 +21,7 @@ All engine and data-policy work is in Blood compiled to WebAssembly: SQLite engi
 
 A small audited JavaScript host adapter remains (`host.js`, `workspace.js`, `worker.js`, `bridge.js`, plus the generated trimmed Blood Web DOM patcher `patcher.js`) because browser capabilities — `File.slice()`, Web Workers, `postMessage`, `<dialog>`, clipboard, downloads, focus/scroll and DOM event dispatch — are not directly callable from freestanding WASM. **Zero JavaScript in a browser is not physically possible** without a host runtime; Blood Web itself ships a JS runtime/patcher. The goal is to keep moving product decisions/state into Blood and shrink the host adapter to transport only. Full UI migration to Blood Web v4 is tracked in [BLOOD-OWNERSHIP.md](../BLOOD-OWNERSHIP.md) and [ROADMAP.md](../ROADMAP.md).
 
-The worker keeps an 8-page LRU result cache that includes browse and SQL pages; metadata, exports and sample joins bypass or sit outside the page cache. In the browser, Hugeicons ship locally in `icons.svg` (no remote icon CDN), and the Blood drop favicon is `icon.svg`.
+The worker keeps an 8-page LRU result cache that includes browse and SQL pages; metadata, exports and sample joins bypass or sit outside the page cache. In the browser, Hugeicons ship locally in `icons.svg` (no remote icon CDN), and the original stacked-pages favicon is `icon.svg`.
 
 ## What is the database size limit?
 
@@ -29,7 +29,7 @@ Snapshots up to **100 MiB** are accepted (WASM linear memory capped at 384 MiB; 
 
 ## What theme and favicon does Bloodlite use?
 
-A Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a` and `#ff4258`, monospace typography, sharp borders and the Blood drop favicon mark in `icon.svg`. An optional light theme is available; there are no green/teal accents. Theme tokens live in `style.css`.
+A Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a` and `#ff4258`, monospace typography, sharp borders and the original stacked-pages mark recolored Blood red in `icon.svg`. An optional light theme is available; there are no green/teal accents. Theme tokens live in `style.css`.
 
 ## What is the bundled demo database?
 

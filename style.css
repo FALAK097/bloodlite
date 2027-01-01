@@ -3079,3 +3079,22 @@ dialog.palette {
 .page-bar {
   min-height: 42px;
 }
+
+
+/* GitHub repository link */
+.header-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 28px;
+  min-height: 28px;
+  border-radius: var(--radius-sm);
+  color: var(--sub);
+  text-decoration: none;
+}
+.header-link:hover {
+  color: var(--accent);
+  background: var(--hover);
+}

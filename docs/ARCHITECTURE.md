@@ -56,7 +56,7 @@ The worker keeps a bounded 8-page LRU result cache covering both browse and SQL 
 
 ## Appearance
 
-The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the Blood drop favicon mark in `icon.svg`, with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and Hugeicons load from the local `icons.svg` sprite plus inline symbols.
+The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the original stacked-pages mark recolored Blood red in `icon.svg`, with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and Hugeicons load from the local `icons.svg` sprite plus inline symbols.
 
 ## Value handling
 

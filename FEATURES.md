@@ -6,7 +6,7 @@
 
 Bloodlite is a local, offline-capable SQLite viewer built on [Blood](https://blood-lang.org/), `bsqlite` and WebAssembly. A synthetic Bookshop database is bundled so the complete workflow works without an account, backend, installation or network connection after the app has loaded.
 
-Live: https://bloodlite.morrowoodstudio.dev · Screenshot gallery: [docs/screenshots](screenshots/README.md). The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/ (ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace type, sharp borders, Blood drop favicon mark in `icon.svg`, optional light theme, no green/teal accents). See `style.css`.
+Live: https://bloodlite.morrowoodstudio.dev · Screenshot gallery: [docs/screenshots](screenshots/README.md). The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/ (ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace type, sharp borders, original stacked-pages mark recolored Blood red in `icon.svg`, optional light theme, no green/teal accents). See `style.css`.
 
 ## Privacy and locality
 
@@ -70,7 +70,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Accessibility, responsive design and appearance
 
-- Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the Blood drop favicon mark (`icon.svg`), with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header control uses the Blood Web chrome island.
+- Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the original stacked-pages mark recolored Blood red (`icon.svg`), with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header control uses the Blood Web chrome island.
 - Responsive layout: docked sidebar on desktop, collapsible compact navigation and mobile drawer, mobile table picker with keyboard navigation, SQL editor collapse toggle on short screens.
 - Roving grid tab stop, `aria-sort`, `aria-rowcount`, labelled dialogs, live status region, visible focus rings, forced-colors support and keyboard alternatives for column controls.
 - Touch target sizing on coarse pointers and reduced-motion-safe interactions.

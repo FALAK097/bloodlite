@@ -388,16 +388,116 @@ function decorateChrome() {
           use.setAttribute('href', '#i-' + kind)
       }
     }
+    const themeRoot = el('chrome')?.firstElementChild
+    if (themeRoot?.classList.contains('light')) writeStoredTheme('light')
+    else if (themeRoot?.classList.contains('dark')) writeStoredTheme('dark')
+    else if (themeRoot?.classList.contains('auto')) writeStoredTheme('auto')
   } finally {
     decoratingChrome = false
   }
+}
+const LOCAL_DB = 'bloodlite-local'
+const LOCAL_STORE = 'kv'
+const SNAPSHOT_KEY = 'snapshot'
+const THEME_KEY = 'bloodlite.theme'
+const WORKSPACE_KEY = 'bloodlite.workspace'
+function readStoredTheme() {
+  try {
+    const value = localStorage.getItem(THEME_KEY)
+    return ['auto', 'dark', 'light'].includes(value) ? value : 'auto'
+  } catch { return 'auto' }
+}
+function writeStoredTheme(value) {
+  try { localStorage.setItem(THEME_KEY, value) } catch {}
+}
+function themeCount(value) { return value === 'dark' ? 1 : value === 'light' ? 2 : 0 }
+function readStoredWorkspace() {
+  try {
+    const value = JSON.parse(localStorage.getItem(WORKSPACE_KEY) || 'null')
+    return value && typeof value === 'object' ? value : null
+  } catch { return null }
+}
+let uiSaveTimer = null
+function saveUiNow() {
+  clearTimeout(uiSaveTimer); uiSaveTimer = null
+  try {
+    if (typeof snapshotWorkspace !== 'function') return
+    const value = snapshotWorkspace()
+    if (value) localStorage.setItem(WORKSPACE_KEY, JSON.stringify(value))
+  } catch {}
+}
+function scheduleSaveUi() {
+  clearTimeout(uiSaveTimer)
+  uiSaveTimer = setTimeout(saveUiNow, 180)
+}
+function localDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(Error('indexedDB'))
+    const request = indexedDB.open(LOCAL_DB, 1)
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(LOCAL_STORE))
+        request.result.createObjectStore(LOCAL_STORE)
+    }
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
+async function saveSnapshot(file, demo) {
+  try {
+    const db = await localDb()
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(LOCAL_STORE, 'readwrite')
+      tx.objectStore(LOCAL_STORE).put(
+        demo
+          ? { demo: true, name: file.name, size: file.size }
+          : { demo: false, file, name: file.name, size: file.size, type: file.type, lastModified: file.lastModified },
+        SNAPSHOT_KEY,
+      )
+      tx.oncomplete = resolve
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    })
+    db.close()
+  } catch {}
+}
+async function loadSnapshot() {
+  try {
+    const db = await localDb()
+    const record = await new Promise((resolve, reject) => {
+      const tx = db.transaction(LOCAL_STORE, 'readonly')
+      const request = tx.objectStore(LOCAL_STORE).get(SNAPSHOT_KEY)
+      request.onsuccess = () => resolve(request.result || null)
+      request.onerror = () => reject(request.error)
+    })
+    db.close()
+    if (!record) return null
+    if (record.demo) return { demo: true }
+    if (!(record.file instanceof Blob)) return null
+    const file = record.file instanceof File ? record.file : new File([record.file], record.name || 'database.sqlite', { type: record.type || 'application/octet-stream', lastModified: record.lastModified || Date.now() })
+    return { demo: false, file }
+  } catch { return null }
+}
+async function clearPersistedSession() {
+  clearTimeout(uiSaveTimer); uiSaveTimer = null
+  try { localStorage.removeItem(WORKSPACE_KEY) } catch {}
+  try {
+    const db = await localDb()
+    await new Promise((resolve) => {
+      const tx = db.transaction(LOCAL_STORE, 'readwrite')
+      tx.objectStore(LOCAL_STORE).delete(SNAPSHOT_KEY)
+      tx.oncomplete = tx.onerror = tx.onabort = resolve
+    })
+    db.close()
+  } catch {}
 }
 async function mountChrome() {
   const { instance } = await WebAssembly.instantiate(bytes(chromeBytes), {})
   const w = instance.exports
   w.__wasm_call_ctors?.()
-  const p = w.blood_alloc(8192, 16),
-    h = w.bw_open(p, 0)
+  const p = w.blood_alloc(8192, 16)
+  const initial = new TextEncoder().encode(String(themeCount(readStoredTheme())))
+  new Uint8Array(w.memory.buffer, p, initial.length).set(initial)
+  const h = w.bw_open(p, initial.length)
   const apply = (n) => host.apply(new Uint8Array(w.memory.buffer, p, n))
   const host = createHost(el('chrome'), (slot) =>
     apply(w.bw_event(h, slot, p, 0, p, 8192)),
@@ -489,6 +589,7 @@ function reset(keepSession = false) {
   show('start')
 }
 function fail(message) {
+  clearPersistedSession()
   reset()
   if (!ready)
     return sheet(
@@ -583,7 +684,7 @@ function startWorker(done) {
   }
   send({ module }, done)
 }
-function load(file, demo = false) {
+function load(file, demo = false, options = {}) {
   if (!ready || !file || opening) return
   if (document.querySelector('dialog[open]')) return
   if (active && !confirm('Close database and discard this session?')) return
@@ -595,12 +696,14 @@ function load(file, demo = false) {
   pristine = false
   opening = true
   isDemo = demo
+  const restoreState = options.restoreState || null
   const openFile = () =>
     send({ file, demo }, ({ rows, ...meta }) => {
       opening = false
       catalog = rows
       fileInfo = { ...meta, size: file.size }
       rememberSessionFile(file, demo)
+      saveSnapshot(file, demo)
       active = true
       show('start', false)
       show('app')
@@ -615,8 +718,13 @@ function load(file, demo = false) {
         b.dir = 'auto'
         el('objects').append(b)
       })
-      if (rows.length) select(0)
-      else {
+      if (rows.length) {
+        const restored =
+          restoreState &&
+          typeof restoreWorkspaceState === 'function' &&
+          restoreWorkspaceState(restoreState)
+        if (!restored) select(0)
+      } else {
         for (const id of ['jump', 'copy', 'explore']) show(id, false)
         show('tools', false)
         show('editor', false)
@@ -645,18 +753,21 @@ function pick() {
   el('picker').click()
 }
 click('open', pick)
+async function getDemoFile() {
+  if (!demoFile) {
+    const stream = new Blob([bytes(sample)])
+      .stream()
+      .pipeThrough(new DecompressionStream('gzip'))
+    const image = await new Response(stream).arrayBuffer()
+    demoFile = new File([image], 'Bookshop.db')
+  }
+  return demoFile
+}
 click('demo', async () => {
   if (!ready || opening) return
   el('demo').disabled = true
   try {
-    if (!demoFile) {
-      const stream = new Blob([bytes(sample)])
-        .stream()
-        .pipeThrough(new DecompressionStream('gzip'))
-      const image = await new Response(stream).arrayBuffer()
-      demoFile = new File([image], 'Bookshop.db')
-    }
-    load(demoFile, true)
+    load(await getDemoFile(), true)
   } catch {
     sheet(
       'Demo unavailable',
@@ -736,6 +847,7 @@ function toggleSidebar(force) {
     const use = btn.querySelector('use')
     if (use) use.setAttribute('href', sidebarCollapsed ? '#i-right' : '#i-sidebar')
   }
+  if (typeof scheduleSaveUi === 'function') scheduleSaveUi()
 }
 function hasSessionWork() {
   return (
@@ -745,8 +857,12 @@ function hasSessionWork() {
   )
 }
 function requestClose() {
-  if (!active) return reset()
-  if (!hasSessionWork()) return reset()
+  const close = () => {
+    clearPersistedSession()
+    reset()
+  }
+  if (!active) return close()
+  if (!hasSessionWork()) return close()
   const actions = make('div', '', 'sheet-actions')
   const keep = button(
     'Keep open',
@@ -763,6 +879,7 @@ function requestClose() {
       'Close database',
       () => {
         closeDialogs()
+        clearPersistedSession()
         reset()
       },
       'trash',
@@ -993,6 +1110,7 @@ function refresh(request) {
     const pending = pendingResultAction
     pendingResultAction = null
     pending?.()
+    if (typeof scheduleSaveUi === 'function') scheduleSaveUi()
   })
 }
 function change(options) {
@@ -1642,7 +1760,14 @@ window.onkeydown = (e) => {
     }
   } else if (key === '?' && !e.target.matches('input,select,textarea')) help()
 }
-window.onpagehide = () => reset(false)
+window.onpagehide = () => {
+  saveUiNow()
+  reset(false)
+}
+window.addEventListener('beforeunload', saveUiNow)
+document.addEventListener('input', scheduleSaveUi, true)
+document.addEventListener('change', scheduleSaveUi, true)
+document.addEventListener('click', scheduleSaveUi, true)
 if (el('sidebarToggle')) click('sidebarToggle', () => toggleSidebar())
 async function compileEngine() {
   // Only the build-generated engine is compressed. Never pass input files here.
@@ -1659,12 +1784,21 @@ async function boot() {
     const [compiled] = await Promise.all([compileEngine(), mountChrome()])
     module = compiled
     if (WebAssembly.Module.imports(module).length) throw Error()
-    startWorker(() => {
+    startWorker(async () => {
       clearTimeout(pending)
       pristine = true
       ready = true
       setLabel(el('open'), 'Open database')
       el('open').disabled = el('demo').disabled = false
+      const snap = await loadSnapshot()
+      if (!snap) return
+      const ui = readStoredWorkspace()
+      try {
+        if (snap.demo) load(await getDemoFile(), true, { restoreState: ui })
+        else if (snap.file) load(snap.file, false, { restoreState: ui })
+      } catch {
+        clearPersistedSession()
+      }
     })
   } catch {
     sheet(

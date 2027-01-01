@@ -7,6 +7,14 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   X-DNS-Prefetch-Control: off
+
+/
+  Cache-Control: public, no-transform
+
+/index.html
+  Cache-Control: public, no-transform
+
+/404.html
   Cache-Control: public, no-transform
 
 /assets/*

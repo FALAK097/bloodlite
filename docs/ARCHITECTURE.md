@@ -66,7 +66,7 @@ On boot `host.js` loads the snapshot and workspace and restores them together; `
 
 ## Appearance
 
-The interface uses its own original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents. Blood dark is the default; a light theme is optional. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and persists `bloodlite.theme`, Hugeicons load from the local `icons.svg` sprite plus inline symbols, and the header includes a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`).
+The interface uses its own original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents. Blood dark is the default; a light theme is optional. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and persists `bloodlite.theme`, Hugeicons load from the local `icons.svg` sprite plus inline symbols, and the header includes a GitHub icon link to https://github.com/FALAK097/bloodlite (`target="_blank"`, `rel="noopener"`).
 
 ## Value handling
 

@@ -29,7 +29,7 @@ Snapshots up to **100 MiB** are accepted (WASM linear memory capped at 384 MiB; 
 
 ## What theme, logo and favicon does Bloodlite use?
 
-Bloodlite uses its own original stacked-pages mark (the pre-existing Bloodlite logo) recolored Blood red `#dc1f3a` in `icon.svg` and the header — not Blood's logo or favicon. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#090909`, Blood red `#dc1f3a` and `#ff4258`, with no green/teal accents. The dark Blood theme is the default; a light/dark/auto toggle in the header is initialized from `localStorage` key `bloodlite.theme` (`auto`/`dark`/`light`) and persists across refresh and return. Theme tokens live in `style.css`; the header control uses the Blood Web chrome island.
+Bloodlite uses its own original stacked-pages mark (the pre-existing Bloodlite logo) recolored Blood red `#dc1f3a` in `icon.svg` and the header — not Blood's logo or favicon. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace typography and sharp borders: ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a` and `#ff4258`, with no green/teal accents. The dark Blood theme is the default; a light/dark/auto toggle in the header is initialized from `localStorage` key `bloodlite.theme` (`auto`/`dark`/`light`) and persists across refresh and return. Theme tokens live in `style.css`; the header control uses the Blood Web chrome island.
 
 ## What does Bloodlite store locally?
 

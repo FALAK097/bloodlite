@@ -1,6 +1,6 @@
 # Bloodlite workspace
 
-Use trusted synthetic snapshots. This build keeps the Blood engine and Blood Web shell. It has no SQLite fallback or application backend. The engine owns the closed SELECT grammar; several UI features still live in JavaScript. A worker owns a single read-only database image and keeps an 8-page LRU result cache including SQL pages. The interface uses its own original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header; Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace type and sharp borders (ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents; see `style.css`).
+Use trusted synthetic snapshots. This build keeps the Blood engine and Blood Web shell. It has no SQLite fallback or application backend. The engine owns the closed SELECT grammar; several UI features still live in JavaScript. A worker owns a single read-only database image and keeps an 8-page LRU result cache including SQL pages. The interface uses its own original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header; Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace type and sharp borders (ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents; see `style.css`).
 
 ## Command palette and navigation
 
@@ -14,7 +14,7 @@ Collapse the sidebar with the header sidebar toggle or command palette **Toggle 
 
 This build persists locally for convenience with **zero cloud upload** (`connect-src 'none'`, no backend or analytics):
 
-- `localStorage` `bloodlite.theme` stores the theme preference (`auto`/`dark`/`light`); the header toggle is initialized from it and Blood dark is the default.
+- `localStorage` `bloodlite.theme` stores the theme preference (`auto`/`dark`/`light`); the header toggle is initialized from it and Dark is the default.
 - `localStorage` `bloodlite.workspace` stores workspace UI state: current table, tab, per-table filter/sort/page/layout, SQL drafts/history/cursor draft and sidebar collapsed.
 - IndexedDB `bloodlite-local`, store `kv`, key `snapshot` stores the current database snapshot as a File/Blob (or `{demo:true}` for the bundled demo, regenerated from embedded bytes). User files remain only in this browser's local IndexedDB.
 

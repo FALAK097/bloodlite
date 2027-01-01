@@ -85,8 +85,10 @@ html = (
     .replace("DEMO_SQL", query.strip())
 )
 (out / "index.html").write_text(html)
-shutil.copy("_headers", out)
+not_found = Path("404.html").read_text().replace("404.css", emit(Path("404.css").read_bytes(), "css"))
+(out / "404.html").write_text(not_found)
+for name in ("_headers", "icon.svg", "robots.txt", "sitemap.xml"):
+    shutil.copy(name, out)
 for file in assets.iterdir():
-    if file.name not in html:
+    if file.name not in html and file.name not in not_found:
         file.unlink()
-shutil.copy("icon.svg", out)

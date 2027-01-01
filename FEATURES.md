@@ -6,7 +6,7 @@
 
 Bloodlite is a local, offline-capable SQLite viewer built on [Blood](https://blood-lang.org/), `bsqlite` and WebAssembly. A synthetic Bookshop database is bundled so the complete workflow works without an account, backend, installation or network connection after the app has loaded.
 
-Live: https://bloodlite.morrowoodstudio.dev · Source: https://github.com/FALAK097/bloodlite · Screenshot gallery (19 captures including sidebar collapse and database switcher): [docs/screenshots](screenshots/README.md). The interface uses its own original stacked-pages mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace type and sharp borders (ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents). The dark Blood theme is default; a light theme is optional. See `style.css`.
+Live: https://bloodlite.morrowoodstudio.dev · Source: https://github.com/FALAK097/bloodlite · Screenshot gallery (19 captures including sidebar collapse and database switcher): [docs/screenshots](screenshots/README.md). The interface uses its own original stacked-pages mark recolored Blood red `#dc1f3a` in `icon.svg` and the header. Blood-lang.org is only inspiration for the dark ink + crimson/red palette, monospace type and sharp borders (ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a`/`#ff4258`, no green/teal accents). The dark theme is default (`#191919` main, `#202020` sidebar); the light theme is optional and uses white/smoke-white surfaces (`#FFFFFF` main background, `#FBFAF8` sidebar) with `#2C2C2B` default text and no grey shades. See `style.css`.
 
 ## Privacy and locality
 
@@ -72,7 +72,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Accessibility, responsive design and appearance
 
-- Blood-inspired dark ink + crimson/red theme (palette, monospace type, sharp borders only; Blood-lang.org inspiration does not include borrowing its logo): ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header, with an optional light theme and no green/teal accents. Blood dark is the default. Tokens live in `style.css`; the header theme control uses the Blood Web chrome island initialized from the persisted `bloodlite.theme` preference (`auto`/`dark`/`light`).
+- Blood-inspired dark ink + crimson/red theme (palette, monospace type, sharp borders only; Blood-lang.org inspiration does not include borrowing its logo): ground `#191919` / sidebar `#202020`, Blood red `#dc1f3a`/`#ff4258`, original stacked-pages Bloodlite mark recolored Blood red `#dc1f3a` in `icon.svg` and the header, with an optional light theme and no green/teal accents. Dark is the default. Tokens live in `style.css`; the header theme control uses the Blood Web chrome island initialized from the persisted `bloodlite.theme` preference (`auto`/`dark`/`light`).
 - Responsive layout: docked sidebar on desktop, collapsible compact navigation and mobile drawer, mobile table picker with keyboard navigation, SQL editor collapse toggle on short screens.
 - Roving grid tab stop, `aria-sort`, `aria-rowcount`, labelled dialogs, live status region, visible focus rings, forced-colors support and keyboard alternatives for column controls.
 - Touch target sizing on coarse pointers and reduced-motion-safe interactions.

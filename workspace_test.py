@@ -1,6 +1,8 @@
 """Offline end-to-end tests. Only synthetic, disposable inputs."""
 
 from pathlib import Path
+import csv
+import io
 import json
 import sqlite3
 import tempfile
@@ -154,6 +156,109 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     exported = json.loads(event.value.path().read_text())
     assert exported["rows"][0][1] == {"real": "1.5"}, exported
     assert exported["rows"][0][2] == {"base64": "/wA="}, exported
+    # Selected-row exports require a cell range and preserve schema order/types.
+    p.fill(
+        "#query",
+        "SELECT id, payload, score, image FROM data ORDER BY id LIMIT 3",
+    )
+    click("#run")
+    wait('tbody tr:nth-child(3) td:text-is("3")')
+    click("#export")
+    assert p.locator(
+        '#content button:text-is("Selected rows · CSV")'
+    ).is_disabled()
+    escape()
+    click('tbody tr:nth-child(1) td:nth-child(2)')
+    click('tbody tr:nth-child(2) td:nth-child(3)', modifiers=["Shift"])
+    click("#export")
+    assert p.locator(
+        '#content button:text-is("Selected rows · CSV")'
+    ).is_enabled()
+    with p.expect_download() as event:
+        click('button:text-is("Selected rows · CSV")')
+    selected_csv = list(csv.reader(io.StringIO(event.value.path().read_text())))
+    assert selected_csv[0] == ["id", "payload", "score", "image"], selected_csv
+    assert len(selected_csv) == 3, selected_csv
+    assert selected_csv[1] == ["1", '{"key":true}', "1.5", "base64:/wA="]
+    assert selected_csv[2][0] == "2"
+    click('tbody tr:nth-child(1) td:nth-child(2)')
+    click('tbody tr:nth-child(3) td:nth-child(4)', modifiers=["Shift"])
+    with p.expect_download() as event:
+        palette("export selected rows as typed json")
+    selected_json = json.loads(event.value.path().read_text())
+    assert selected_json["cols"] == ["id", "payload", "score", "image"]
+    assert len(selected_json["rows"]) == 3
+    assert selected_json["rows"][0] == [
+        {"integer": "1"},
+        {"text": '{"key":true}'},
+        {"real": "1.5"},
+        {"base64": "/wA="},
+    ], selected_json["rows"][0]
+    # SQL editor gutter, cursor position, bracket matching and indentation.
+    click("#sql")
+    p.fill("#query", "SELECT (1 + (2)) FROM data")
+    assert p.get_attribute("#query", "maxlength") == "8192"
+    assert p.locator("#gutter .gutter-line").count() == 1
+    p.evaluate(
+        """() => {
+        const q = document.getElementById('query')
+        q.focus()
+        q.setSelectionRange(8, 8)
+        q.dispatchEvent(new Event('select'))
+      }"""
+    )
+    assert p.locator("#highlight .bracket").count() == 2
+    assert "Ln 1, Col 9" in p.inner_text("#editorPos")
+    p.evaluate(
+        """() => {
+        const q = document.getElementById('query')
+        q.setSelectionRange(0, 0)
+        q.dispatchEvent(new Event('select'))
+      }"""
+    )
+    assert "Ln 1, Col 1" in p.inner_text("#editorPos")
+    p.fill("#query", "SELECT '(1)' FROM data")
+    p.evaluate(
+        """() => {
+        const q = document.getElementById('query')
+        q.setSelectionRange(8, 8)
+        q.dispatchEvent(new Event('select'))
+      }"""
+    )
+    assert p.locator("#highlight .bracket").count() == 0
+    p.fill("#query", "SELECT 1\nFROM data")
+    assert p.locator("#gutter .gutter-line").count() == 2
+    p.evaluate(
+        """() => {
+        const q = document.getElementById('query')
+        q.focus()
+        q.setSelectionRange(0, q.value.length)
+      }"""
+    )
+    p.keyboard.press("Tab")
+    assert p.input_value("#query") == "  SELECT 1\n  FROM data"
+    p.keyboard.press("Shift+Tab")
+    assert p.input_value("#query") == "SELECT 1\nFROM data"
+    p.fill("#query", "SEL")
+    p.evaluate(
+        """() => {
+        const q = document.getElementById('query')
+        q.focus()
+        q.setSelectionRange(3, 3)
+      }"""
+    )
+    p.keyboard.press("Tab")
+    assert p.input_value("#query") == "SELECT"
+    p.fill("#query", "  SELECT 1")
+    p.evaluate(
+        """() => {
+        const q = document.getElementById('query')
+        q.focus()
+        q.setSelectionRange(q.value.length, q.value.length)
+      }"""
+    )
+    p.keyboard.press("Enter")
+    assert p.input_value("#query") == "  SELECT 1\n  "
     assert not requests, requests
     assert not errors, errors
     browser.close()

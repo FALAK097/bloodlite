@@ -398,6 +398,7 @@
           <button id="insert" class="tool-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-insert"></use></svg>Insert</button>
         </div>
         <div class="code">
+          <pre aria-hidden="true" id="gutter" class="gutter"></pre>
           <pre aria-hidden="true" id="highlight"></pre>
           <textarea wrap="off" id="query" rows="5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="8192" aria-label="Read-only SQL"></textarea>
         </div>
@@ -405,6 +406,7 @@
           <button class="primary" id="run"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"></use></svg>Run SELECT</button>
           <button id="syntax" class="tool-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"></use></svg>SQL help</button>
           <button id="fold" class="ghost" aria-expanded="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"></use></svg>Hide editor</button>
+          <small id="editorPos" class="editor-pos">Ln 1, Col 1</small>
           <small>Ctrl / ⌘ Enter · selection or full query</small>
         </div>
         <template id="demoQuery">DEMO_SQL</template>

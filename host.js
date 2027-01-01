@@ -748,6 +748,7 @@ function help() {
     ['Filter from a cell', 'filter', '/'],
     ['Move between cells', 'grid', 'Arrow keys'],
     ['Inspect row', 'row', 'Enter'],
+    ['Indent / outdent SQL lines', 'code', 'Tab / Shift Tab'],
     ['Close panel or page', 'left', 'Esc'],
     ['Keyboard help', 'help', '?'],
   ]
@@ -1461,12 +1462,32 @@ click('export', () => {
     make('span', result.cols.join(', ')),
   )
   summary.append(iconWrap, text)
+  const selected = selectedRowRange()
   const actions = make('div', '', 'sheet-actions column')
   actions.append(
     button('Typed JSON', () => download(1), 'doccode', 'primary'),
     button('CSV', () => download(2), 'file', 'secondary'),
     button('Page formats…', pageFormats, 'grid', 'ghost'),
   )
+  const selectedActions = make('div', '', 'sheet-actions column')
+  for (const [label, format, ic] of [
+    ['Selected rows · CSV', 'csv', 'export'],
+    ['Selected rows · TSV', 'tsv', 'grid'],
+    ['Selected rows · Typed JSON', 'json', 'doccode'],
+    ['Selected rows · JSON Lines', 'jsonl', 'file'],
+  ]) {
+    const action = button(
+      label,
+      () => {
+        el('modal').close()
+        exportSelectedRows(format)
+      },
+      ic,
+      'secondary',
+    )
+    action.disabled = !selected
+    selectedActions.append(action)
+  }
   sheet(
     'Export ' + (source.table || 'Bookshop join'),
     summary,
@@ -1480,7 +1501,19 @@ click('export', () => {
       'CSV uses blank fields for NULL and quoted empty strings. Protective prefixes change some text, including non-ASCII starts. Spreadsheet behavior varies. Use typed JSON for exact values.',
       'form-note',
     ),
+    make(
+      'p',
+      selected
+        ? 'Selected rows · ' +
+            selected.rows.length +
+            ' row' +
+            (selected.rows.length === 1 ? '' : 's') +
+            ' · all columns in schema order. CSV and TSV protect formula-like text, quote empty strings and keep NULL blank; typed formats keep exact value types.'
+        : 'Select cells or use Shift+click / Shift+Arrow keys to enable selected-row exports.',
+      'form-note',
+    ),
     actions,
+    selectedActions,
   )
 })
 window.onkeydown = (e) => {

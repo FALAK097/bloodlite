@@ -102,45 +102,145 @@ click('closeQuery', () => {
   draft = Math.min(draft, drafts.length - 1)
   switchTab('sql')
 })
+function selectedLineRange(value, start, end) {
+  const lineStarts = [0]
+  for (let i = 0; i < value.length; i++)
+    if (value[i] === '\n') lineStarts.push(i + 1)
+  const probe = end > start && value[end - 1] === '\n' ? end - 1 : end
+  let first = 0,
+    last = 0
+  for (let i = 0; i < lineStarts.length; i++) {
+    if (lineStarts[i] <= start) first = i
+    if (lineStarts[i] <= probe) last = i
+  }
+  return { lineStarts, first, last }
+}
+function indentLines(input, outdent) {
+  const value = input.value
+  const start = input.selectionStart,
+    end = input.selectionEnd
+  const { lineStarts, first, last } = selectedLineRange(value, start, end)
+  let result = '',
+    lastIndex = 0,
+    removedTotal = 0,
+    removedFirst = 0
+  for (let li = first; li <= last; li++) {
+    const s = lineStarts[li]
+    const e = li + 1 < lineStarts.length ? lineStarts[li + 1] : value.length
+    result += value.slice(lastIndex, s)
+    let line = value.slice(s, e)
+    if (outdent) {
+      let rem = 0
+      while (rem < 2 && line[rem] === ' ') rem++
+      if (!rem && line[0] === '\t') rem = 1
+      removedTotal += rem
+      if (li === first) removedFirst = rem
+      line = line.slice(rem)
+    } else {
+      line = '  ' + line
+    }
+    result += line
+    lastIndex = e
+  }
+  result += value.slice(lastIndex)
+  let nextStart, nextEnd
+  if (outdent) {
+    if (start === end) {
+      nextStart = nextEnd = Math.max(lineStarts[first], start - removedFirst)
+    } else {
+      nextStart = Math.max(lineStarts[first], start - removedFirst)
+      nextEnd = Math.max(nextStart, end - removedTotal)
+    }
+  } else {
+    nextStart = start + 2
+    nextEnd = end + 2 * (last - first + 1)
+  }
+  input.value = result
+  input.setSelectionRange(nextStart, nextEnd)
+  input.oninput()
+  return true
+}
+function autoIndentNewline(input) {
+  const pos = input.selectionStart
+  const before = input.value.slice(0, pos)
+  const lineStart = before.lastIndexOf('\n') + 1
+  const indent = before.slice(lineStart).match(/^[ \t]*/)?.[0] || ''
+  input.setRangeText('\n' + indent, pos, input.selectionEnd, 'end')
+  input.oninput()
+}
 el('query').onkeydown = (e) => {
-  if (e.key !== 'Tab' || e.shiftKey) return
   const input = e.target
-  const word = input.value
-    .slice(0, input.selectionStart)
-    .match(/[a-z_][a-z_0-9]*$/i)?.[0]
-  if (!word) return
-  const candidates = [
-    'SELECT',
-    'WHERE',
-    'ORDER BY',
-    'GROUP BY',
-    'FROM',
-    'COUNT',
-    'DISTINCT',
-    'JOIN',
-    'LIMIT',
-    'OFFSET',
-    ...catalog.map((t) => t[0]),
-    ...(result?.cols || []),
-    ...(graph || []).flatMap((t) => t.cols?.map((c) => c[0]) || []),
-  ]
-  const completion = candidates.find(
-    (v) =>
-      v.length > word.length &&
-      v.toLowerCase().startsWith(word.toLowerCase()) &&
-      /^[\w ]+$/.test(v),
-  )
-  if (completion) {
-    e.preventDefault()
-    input.setRangeText(
-      completion,
-      input.selectionStart - word.length,
-      input.selectionStart,
-      'end',
+  if (e.key === 'Tab') {
+    if (e.shiftKey) {
+      e.preventDefault()
+      indentLines(input, true)
+      return
+    }
+    const multi =
+      input.selectionEnd > input.selectionStart &&
+      input.value
+        .slice(input.selectionStart, input.selectionEnd)
+        .includes('\n')
+    if (multi) {
+      e.preventDefault()
+      indentLines(input, false)
+      return
+    }
+    const word = input.value
+      .slice(0, input.selectionStart)
+      .match(/[a-z_][a-z_0-9]*$/i)?.[0]
+    if (!word) return
+    const candidates = [
+      'SELECT',
+      'WHERE',
+      'ORDER BY',
+      'GROUP BY',
+      'FROM',
+      'COUNT',
+      'DISTINCT',
+      'JOIN',
+      'LIMIT',
+      'OFFSET',
+      ...catalog.map((t) => t[0]),
+      ...(result?.cols || []),
+      ...(graph || []).flatMap((t) => t.cols?.map((c) => c[0]) || []),
+    ]
+    const completion = candidates.find(
+      (v) =>
+        v.length > word.length &&
+        v.toLowerCase().startsWith(word.toLowerCase()) &&
+        /^[\w ]+$/.test(v),
     )
-    input.oninput()
+    if (completion) {
+      e.preventDefault()
+      input.setRangeText(
+        completion,
+        input.selectionStart - word.length,
+        input.selectionStart,
+        'end',
+      )
+      input.oninput()
+    }
+    return
+  }
+  if (
+    e.key === 'Enter' &&
+    !e.shiftKey &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !e.isComposing &&
+    input.selectionStart === input.selectionEnd
+  ) {
+    e.preventDefault()
+    autoIndentNewline(input)
   }
 }
+for (const type of ['click', 'keyup', 'select', 'mouseup', 'focus'])
+  el('query').addEventListener(type, () => highlight())
+document.addEventListener('selectionchange', () => {
+  if (document.activeElement === el('query')) highlight()
+})
 function runEditor() {
   const e = el('query')
   const sql = (
@@ -200,6 +300,7 @@ click('syntax', () => {
   for (const [ic, text] of [
     ['database', 'One SELECT from simple tables. Use AS for aliases. INNER and LEFT JOIN with ON, WHERE, IN, LIKE, GROUP BY, HAVING, ORDER BY, LIMIT and OFFSET are supported. Up to 10,000 results, 100 per page.'],
     ['code', 'Functions include count, avg, sum, min, max, lower, upper, length, coalesce, json_extract and row_number() over (order by …). One non-recursive WITH clause and IN (SELECT …) are supported. No comments, writes or PRAGMA. Cancellation closes the snapshot.'],
+    ['terminal', 'Editor keys: Tab completes a keyword, table or column at the word end, or indents selected lines by 2 spaces. Shift+Tab outdents selected lines. Enter keeps the current indentation. Matching parentheses highlight beside the cursor.'],
   ]) {
     const row = make('div', '', 'help-row wrap')
     const icWrap = make('span', '', 'help-icon')
@@ -1062,23 +1163,88 @@ function asTSV(rows) {
     )
     .join('\n')
 }
+function typedRow(row) {
+  return row.map((v) =>
+    v === null
+      ? null
+      : typeof v === 'bigint'
+        ? { integer: String(v) }
+        : typeof v === 'string'
+          ? { text: v }
+          : typeof v === 'number'
+            ? { real: String(v) }
+            : { base64: blobBase64(v.data) },
+  )
+}
+function selectedRowRange() {
+  if (!result || !selection || !result.rows.length) return null
+  if (selection.table && !selection.table.isConnected) return null
+  const { y, endY, x, endX } = selection
+  const firstRow = Math.max(0, Math.min(y, endY))
+  const lastRow = Math.min(result.rows.length - 1, Math.max(y, endY))
+  if (
+    !Number.isInteger(firstRow) ||
+    !Number.isInteger(lastRow) ||
+    firstRow > lastRow
+  )
+    return null
+  const firstCol = Math.max(1, Math.min(x, endX))
+  const lastCol = Math.max(1, Math.max(x, endX))
+  if (!Number.isFinite(firstCol) || !Number.isFinite(lastCol)) return null
+  return {
+    rows: result.rows.slice(firstRow, lastRow + 1),
+    firstRow,
+    lastRow,
+    firstCol,
+    lastCol,
+  }
+}
+function delimitedRows(cols, rows, delimiter) {
+  const cell = (v) => {
+    if (v === null) return ''
+    const text = safeCell(v)
+    if (text === '' || text.includes(delimiter) || /["\r\n]/.test(text))
+      return '"' + text.replaceAll('"', '""') + '"'
+    return text
+  }
+  return [cols, ...rows].map((row) => row.map(cell).join(delimiter)).join('\n')
+}
+function exportSelectedRows(format) {
+  const range = selectedRowRange()
+  if (!range) return false
+  const { cols } = result
+  const { rows } = range
+  let name, text
+  if (format === 'csv') {
+    name = 'selected-rows.csv'
+    text = delimitedRows(cols, rows, ',')
+  } else if (format === 'tsv') {
+    name = 'selected-rows.tsv'
+    text = delimitedRows(cols, rows, '\t')
+  } else if (format === 'json') {
+    name = 'selected-rows.json'
+    text = JSON.stringify({ cols, rows: rows.map(typedRow) }, null, 2)
+  } else {
+    name = 'selected-rows.jsonl'
+    text = [
+      JSON.stringify(cols),
+      ...rows.map((row) => JSON.stringify(typedRow(row))),
+    ].join('\n')
+  }
+  saveBytes(name, text)
+  if (active)
+    el('status').textContent =
+      'Exported ' +
+      rows.length +
+      ' selected row' +
+      (rows.length === 1 ? '' : 's') +
+      ' · ' +
+      format.toUpperCase()
+  return true
+}
 function pageFormats() {
   const { cols, rows } = result
-  const lines = rows.map((row) =>
-    JSON.stringify(
-      row.map((v) =>
-        v === null
-          ? null
-          : typeof v === 'bigint'
-            ? { integer: String(v) }
-            : typeof v === 'string'
-              ? { text: v }
-              : typeof v === 'number'
-                ? { real: String(v) }
-                : { base64: safeCell(v).slice(7) },
-      ),
-    ),
-  )
+  const lines = rows.map((row) => JSON.stringify(typedRow(row)))
   const markdown = [cols, cols.map(() => '---'), ...rows]
     .map(
       (row) =>
@@ -1330,41 +1496,127 @@ function enhanceGrid(table, ordered, layout, resize) {
     th.append(grip)
   })
 }
+function editorCaret(text, pos) {
+  const before = text.slice(0, pos)
+  const lineStart = before.lastIndexOf('\n') + 1
+  return { line: before.split('\n').length, col: pos - lineStart + 1 }
+}
+function bracketPairs(text) {
+  const stack = [],
+    pairs = new Map()
+  let quote = ''
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]
+    if (quote) {
+      if (c === quote) {
+        if (text[i + 1] === quote) i++
+        else quote = ''
+      }
+      continue
+    }
+    if (c === "'" || c === '"') {
+      quote = c
+      continue
+    }
+    if (c === '(') stack.push(i)
+    else if (c === ')') {
+      const open = stack.pop()
+      if (open !== undefined) {
+        pairs.set(i, open)
+        pairs.set(open, i)
+      }
+    }
+  }
+  return pairs
+}
+function renderGutter(text, activeLine) {
+  const gutter = el('gutter')
+  if (!gutter) return
+  const count = text.split('\n').length
+  if (gutter.childElementCount !== count) {
+    const fragment = document.createDocumentFragment()
+    for (let i = 1; i <= count; i++)
+      fragment.append(make('span', String(i), 'gutter-line'))
+    gutter.replaceChildren(fragment)
+  }
+  const lines = gutter.children
+  for (let i = 0; i < lines.length; i++)
+    lines[i].classList.toggle('active', i === activeLine - 1)
+  gutter.scrollTop = el('query').scrollTop
+}
+function updateEditorStatus() {
+  const input = el('query'),
+    text = input.value
+  const start = input.selectionStart ?? 0,
+    end = input.selectionEnd ?? 0
+  const { line, col } = editorCaret(text, start)
+  const status = el('editorPos')
+  if (status) {
+    const selected = Math.max(0, end - start)
+    status.textContent =
+      'Ln ' + line + ', Col ' + col + (selected ? ' · ' + selected + ' sel' : '')
+  }
+  const gutter = el('gutter')
+  if (gutter) {
+    const lines = gutter.children
+    for (let i = 0; i < lines.length; i++)
+      lines[i].classList.toggle('active', i === line - 1)
+    gutter.scrollTop = input.scrollTop
+  }
+}
 // Highlight a text-only mirror. The native control owns selection and editing.
 function highlight() {
   const input = el('query'),
-    layer = el('highlight')
-  const text = input.value
-  const tokens =
-    text.match(
-      /'(?:[^']|'')*'|"(?:[^"]|"")*"|\b(?:with|select|distinct|as|from|inner|left|join|on|where|and|or|like|in|group|order|by|having|limit|offset|asc|desc|is|not|null|over|partition|count|sum|avg|max|min)\b|\b\d+(?:\.\d+)?\b/gi,
-    ) || []
-  let offset = 0
+    layer = el('highlight'),
+    text = input.value
+  const spans = []
+  const tokenRe =
+    /'(?:[^']|'')*'|"(?:[^"]|"")*"|\b(?:with|select|distinct|as|from|inner|left|join|on|where|and|or|like|in|group|order|by|having|limit|offset|asc|desc|is|not|null|over|partition|count|sum|avg|max|min)\b|\b\d+(?:\.\d+)?\b/gi
+  let tokenMatch
+  while ((tokenMatch = tokenRe.exec(text))) {
+    const token = tokenMatch[0]
+    spans.push({
+      start: tokenMatch.index,
+      end: tokenMatch.index + token.length,
+      cls: /^['"]/.test(token)
+        ? 'string'
+        : /^\d/.test(token)
+          ? 'number'
+          : 'keyword',
+    })
+  }
+  const cursor = input.selectionStart ?? 0
+  let near = -1
+  if (text[cursor] === '(' || text[cursor] === ')') near = cursor
+  else if (text[cursor - 1] === '(' || text[cursor - 1] === ')') near = cursor - 1
+  if (near >= 0) {
+    const pairs = bracketPairs(text)
+    if (pairs.has(near)) {
+      spans.push({ start: near, end: near + 1, cls: 'bracket' })
+      const other = pairs.get(near)
+      spans.push({ start: other, end: other + 1, cls: 'bracket' })
+    }
+  }
+  spans.sort((a, b) => a.start - b.start)
   const fragment = document.createDocumentFragment()
-  for (const token of tokens) {
-    const pos = text.indexOf(token, offset)
-    fragment.append(
-      text.slice(offset, pos),
-      make(
-        'span',
-        token,
-        /^['"]/.test(token)
-          ? 'string'
-          : /^\d/.test(token)
-            ? 'number'
-            : 'keyword',
-      ),
-    )
-    offset = pos + token.length
+  let offset = 0
+  for (const span of spans) {
+    if (span.start < offset) continue
+    if (span.start > offset) fragment.append(text.slice(offset, span.start))
+    fragment.append(make('span', text.slice(span.start, span.end), span.cls))
+    offset = span.end
   }
   fragment.append(text.slice(offset) + '\n')
   layer.replaceChildren(fragment)
   layer.scrollTop = input.scrollTop
   layer.scrollLeft = input.scrollLeft
+  renderGutter(text, editorCaret(text, cursor).line)
+  updateEditorStatus()
 }
 el('query').onscroll = () => {
   el('highlight').scrollTop = el('query').scrollTop
   el('highlight').scrollLeft = el('query').scrollLeft
+  el('gutter').scrollTop = el('query').scrollTop
 }
 function runWithData(fn) {
   if (!active || !catalog[current]?.[2]) return
@@ -1509,6 +1761,42 @@ function commandMenu() {
         el('copy').click()
       },
     })
+    for (const [label, format, ic, keywords] of [
+      [
+        'Export selected rows as CSV',
+        'csv',
+        'file',
+        'download selection range copy spreadsheet csv',
+      ],
+      [
+        'Export selected rows as TSV',
+        'tsv',
+        'grid',
+        'download selection range copy spreadsheet tsv tab',
+      ],
+      [
+        'Export selected rows as Typed JSON',
+        'json',
+        'doccode',
+        'download selection range typed exact json',
+      ],
+      [
+        'Export selected rows as JSON Lines',
+        'jsonl',
+        'file',
+        'download selection range typed exact jsonl ndjson',
+      ],
+    ])
+      add('Tools', {
+        label,
+        icon: ic,
+        keywords,
+        disabled: !selectedRowRange(),
+        run: () => {
+          closePage(false)
+          exportSelectedRows(format)
+        },
+      })
     add('Tools', {
       label: 'Previous page',
       icon: 'left',

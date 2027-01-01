@@ -8,6 +8,9 @@
   Cross-Origin-Resource-Policy: same-origin
   X-DNS-Prefetch-Control: off
 
+/*
+  Cache-Control: public, no-transform
+
 /
   Cache-Control: public, no-transform
 

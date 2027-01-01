@@ -8,14 +8,6 @@ __pycache__/
 .env*
 patcher.js
 node_modules/
-baseline/generated.mjs
-benchmarks/fixtures/*
-benchmarks/tools/
-benchmarks/.venv/
-benchmarks/runs/
-
 .wrangler/
-
 .DS_Store
 *.tmp
-deploy/

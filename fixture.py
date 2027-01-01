@@ -4,7 +4,7 @@ from pathlib import Path
 import sqlite3
 
 setup, query = [
-    part.split("```")[0] for part in Path("SPEC.md").read_text().split("```sql\n")[1:]
+    part.split("```")[0] for part in Path("docs/SPEC.md").read_text().split("```sql\n")[1:]
 ]
 
 

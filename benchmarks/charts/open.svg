@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="323" viewBox="0 0 840 323" role="img" aria-labelledby="t d">
-<title id="t">Opening a 5 MiB snapshot</title><desc id="d">Milliseconds to mounted rows and two animation frames · 30 observations each</desc>
-<rect width="840" height="323" rx="12" fill="#101113"/>
-<g fill="#f1f2f4" font-family="system-ui,sans-serif" font-size="14">
-<text font-size="21" font-weight="600" x="28" y="40">Opening a 5 MiB snapshot</text>
-<text x="28" y="68" fill="#b6bec9">Milliseconds to mounted rows and two animation frames · 30 observations each</text>
-<rect x="28" y="90" width="10" height="10" rx="2" fill="#74d9c3"/><text x="45" y="101">Median</text><rect x="228" y="90" width="10" height="10" rx="2" fill="#ada5f8"/><text x="245" y="101">P95</text><text x="28" y="143">First open</text><rect x="176" y="130" width="230.23" height="14" rx="2" fill="#74d9c3"/><text x="808" y="143" text-anchor="end">69.60</text><rect x="176" y="153" width="313.92" height="14" rx="2" fill="#ada5f8"/><text x="808" y="166" text-anchor="end">94.90</text><text x="28" y="204">Replace</text><rect x="176" y="191" width="256.03" height="14" rx="2" fill="#74d9c3"/><text x="808" y="204" text-anchor="end">77.40</text><rect x="176" y="214" width="520.00" height="14" rx="2" fill="#ada5f8"/><text x="808" y="227" text-anchor="end">157.20</text><text x="28" y="265">Reopen</text><rect x="176" y="252" width="233.04" height="14" rx="2" fill="#74d9c3"/><text x="808" y="265" text-anchor="end">70.45</text><rect x="176" y="275" width="314.91" height="14" rx="2" fill="#ada5f8"/><text x="808" y="288" text-anchor="end">95.20</text>
-</g></svg>

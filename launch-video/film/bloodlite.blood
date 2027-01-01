@@ -23,8 +23,6 @@ priv const SLOT_RECORDS_LIGHT: u32 = 3u32
 priv const SLOT_ORDERS_FILTER: u32 = 4u32
 priv const SLOT_FILTER_STRIP: u32 = 5u32
 priv const SLOT_INSPECTOR: u32 = 6u32
-priv const SLOT_INSPECTOR_PAGE: u32 = 7u32
-priv const SLOT_SQL: u32 = 8u32
 priv const SLOT_SQL_CROP: u32 = 9u32
 priv const SLOT_EXPORT: u32 = 10u32
 priv const SLOT_MOBILE: u32 = 11u32
@@ -1002,8 +1000,6 @@ priv fn build_scene() -> bloodshot.Scene<Rig> needs { bloodshot.TextHost } fails
         bloodshot.ImageSpec { slot: SLOT_ORDERS_FILTER, path: "launch_assets/orders_filter_dark.png" }
         bloodshot.ImageSpec { slot: SLOT_FILTER_STRIP, path: "launch_assets/filter_strip_dark.png" }
         bloodshot.ImageSpec { slot: SLOT_INSPECTOR, path: "launch_assets/inspector_mira.png" }
-        bloodshot.ImageSpec { slot: SLOT_INSPECTOR_PAGE, path: "launch_assets/inspector_mira_page.png" }
-        bloodshot.ImageSpec { slot: SLOT_SQL, path: "launch_assets/sql_join_dark.png" }
         bloodshot.ImageSpec { slot: SLOT_SQL_CROP, path: "launch_assets/sql_result_crop.png" }
         bloodshot.ImageSpec { slot: SLOT_EXPORT, path: "launch_assets/export_dialog.png" }
         bloodshot.ImageSpec { slot: SLOT_MOBILE, path: "launch_assets/mobile_grid_dark.png" }

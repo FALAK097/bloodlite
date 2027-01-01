@@ -9,4 +9,5 @@ eb4e495c3c98f19f960a573b56afc0a6047385db4008976d9dd326788053cfb6  launch-video/a
 8c34257b762737a15ee6d75b2fcae9a9338d46a679937716ca4487fcd1bb4aa0  launch-video/audio/bloodlite-launch-preview.mp3
 2831016deeb7a4f872c1c30fc16fceb527955dc2cfa4eaa9a566f28fbf1e3c45  launch-video/qa/bloodshot-verify.json
 371345b493a4c7fadcbd73c587833a4e5c3c6f2c2ed8003ba601605b820e4e27  launch-video/qa/bloodshot-qa.json
+995230e59a2067c5a2c27e02ac1476eeb7a1e2b3f9c2d372f1afec8573d80495  launch-video/qa/bloodshot-qa-strict-health.json
 fa91fb3416e82e0ff0f7a4705069ce74db677a72d1f292f969becc85cab5c7fd  launch-video/qa/ffprobe.json

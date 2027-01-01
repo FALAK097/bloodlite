@@ -45,7 +45,7 @@ Every claim is traced to a source in `PLAN.md §8`; the final production deviati
 
 - `./scripts/bloodshot verify bloodlite --json`: **CLEAN** — 1,560 frames, 0 findings (0 contrast, 0 motion, 0 word collisions, 0 blur risks), peak 37 quads / 3 tris / 3 shader rects.
 - `./scripts/bloodshot qa --video launch-video/bloodlite-launch-1080p60.mp4 --check-audio --strict-small-patch --strict-peak --json`: **`passed: true`** — 0 flash violations, 0 flash warnings, `strict_peak.passed: true` (raw cell peak 3 general / 3 saturated-red, both within the limit of 3); audio passed at −16.04 LUFS, −2.10 dBTP true peak, 0 clipped samples, 0 clicks; A/V duration delta 0.00 ms; cut-to-onset sync on 10 detected cuts median −1.0 ms / p90 11.0 ms / worst −19.0 ms.
-- 18 advisory frozen-span warnings are intentional design holds (static proof beats and the 4 s end-card hold); they do not fail QA. Use `--hold` if running `--strict-health`.
+- 18 advisory frozen-span warnings in the default scan are intentional design holds (static proof beats and the 4 s end-card hold); they do not fail QA. Declaring those exact ranges with `--hold` passes `--strict-health` as well: `passed: true`, zero warnings (`qa/bloodshot-qa-strict-health.json`, holds in `qa/holds.txt`).
 - `ffprobe`: 1920×1080, yuv420p BT.709 tv-range, 60/1 fps, 1,560 decoded frames, 26.000 s; AAC-LC 48 kHz stereo 256 kbps, 26.000 s; 12,457,157 bytes, 3.83 Mbps.
 - No external web requests at runtime; UI captures are from the local `dist/` build; no product source files were changed by launch-video work.
 

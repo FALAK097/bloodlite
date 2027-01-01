@@ -6,6 +6,8 @@
 
 Bloodlite is a local, offline-capable SQLite viewer built on [Blood](https://blood-lang.org/), `bsqlite` and WebAssembly. A synthetic Bookshop database is bundled so the complete workflow works without an account, backend, installation or network connection after the app has loaded.
 
+Live: https://bloodlite.morrowoodstudio.dev · Screenshot gallery: [docs/screenshots](screenshots/README.md). The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/ (ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace type, sharp borders, Blood drop favicon mark in `icon.svg`, optional light theme, no green/teal accents). See `style.css`.
+
 ## Privacy and locality
 
 | Capability | What it means |
@@ -24,7 +26,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 - **Start screen** with file picker, drag-and-drop and one-click Bookshop sample.
 - **Bundled million-row seed:** Bookshop tables plus a deterministic `records` table with **1,000,000 rows**, gzip-embedded and unpacked locally.
-- **Standalone SQLite snapshots** up to **100 MiB**, 100 ordinary tables and 128 columns, subject to schema/page budgets. Invalid headers, WAL mode, oversized files and unsupported snapshots are refused with local guidance.
+- **Standalone SQLite snapshots** up to **100 MiB** under a 384 MiB WASM ceiling (verified opening a 103.6 MB file), 100 ordinary tables and 128 columns, subject to schema/page budgets. Invalid headers, WAL mode, oversized files and unsupported snapshots are refused with local guidance.
 - **Explorer** with object counts, Hugeicons, compact mobile drawer and keyboard navigation; table/column search and every command live in the Ctrl/⌘ K command palette.
 - **Data grid** with sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number distinction, 100-row pages, Previous/Next/Jump, deterministic sorting and literal `contains` filtering.
 - **Wide-grid virtualization** on both axes for tables above 32 columns; rows and columns recycle while keeping focus and selection stable. Benchmarked 4.5× faster diagonal traversal with ~198 mounted cells instead of ~2,778 on a 100-column fixture.
@@ -36,7 +38,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 ## Investigation workflow
 
 - **Full-page tools** for Schema map, Other objects, Search all, Database info and Compare snapshot, with Back/Escape restoring the previous grid/filter/scroll state.
-- **Custom components:** accessible custom dropdown listboxes (synced with hidden native selects for form semantics), custom Hugeicons checkboxes, icon buttons and polished dialogs/tables/tabs; Hugeicons are bundled locally as `icons.svg` and inline symbols.
+- **Custom components:** accessible custom dropdown listboxes (synced with hidden native selects for form semantics), custom Hugeicons checkboxes, icon buttons and polished dialogs/tables/tabs; Hugeicons are bundled locally in the `icons.svg` sprite and inline symbols.
 - **Filter dialog** with type-aware operators: equals, not equals, less/greater, ranges, literal contains, starts with, IS NULL and IS NOT NULL. `/` from a focused cell opens literal contains.
 - **Schema map** searches table and column names and visualises declared foreign-key relationships; single-column arrows open the referenced record.
 - **Record inspector** shows typed fields, bounded JSON preview, potential Unix timestamp hints, hex/binary preview and a download button for binary cells. **View related record** resolves a declared foreign key inside the inspector; Escape returns to the exact original cell.
@@ -58,7 +60,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Export and copy
 
-- **Typed JSON** and **spreadsheet-protected CSV** for the current query or filtered table result, bounded to 5,000 rows / 1 MiB, supporting INTEGER, REAL, TEXT, BLOB (base64) and NULL up to 4 KiB per cell.
+- **Lossless typed JSON** and **spreadsheet-protected CSV** for the current query or filtered table result, bounded to 5,000 rows / 1 MiB, preserving INTEGER, REAL, TEXT, BLOB (base64) and NULL up to 4 KiB per cell.
 - **Page formats** for the current page: TSV, typed JSON Lines and Markdown, including hidden columns.
 - **Selected-rows export** to CSV, TSV, typed JSON and JSON Lines (all result columns in schema order, spreadsheet protection retained) from the Export dialog and command palette when a cell/range selection exists.
 - **Exact value copy** in the inspector with formula-text warning; clipboard access is write-only on an explicit gesture.
@@ -66,7 +68,7 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 
 ## Accessibility, responsive design and appearance
 
-- System, dark and light themes using the Blood Web chrome island; local tokens from the design contract.
+- Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the Blood drop favicon mark (`icon.svg`), with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header control uses the Blood Web chrome island.
 - Responsive layout: docked sidebar on desktop, collapsible compact navigation and mobile drawer, mobile table picker with keyboard navigation, SQL editor collapse toggle on short screens.
 - Roving grid tab stop, `aria-sort`, `aria-rowcount`, labelled dialogs, live status region, visible focus rings, forced-colors support and keyboard alternatives for column controls.
 - Touch target sizing on coarse pointers and reduced-motion-safe interactions.
@@ -78,17 +80,19 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md) and the a
 | SQLite engine | Pinned `anomalyco/blood` `bsqlite.cabi` built to `wasm32` with Blood, Binaryen `-Oz`, capped at 384 MiB memory. |
 | Viewer engine logic | [viewer.blood](viewer.blood): header validation, identifier quoting, browse SQL construction, bound predicates, pagination/count helpers, typed CSV/JSON serialization, read-only plan check and **the restricted SELECT grammar/validator** (migrated from JavaScript). |
 | UI chrome | [chrome.blood](chrome.blood) compiled with Blood Web and a patched, trimmed local DOM adapter. |
-| Host adapter | Thin `host.js`, `workspace.js`, `worker.js`, `bridge.js` transport/render code for browser APIs, DOM events, worker messaging and WASM ABI marshalling. |
+| Host adapter | Thin `host.js`, `workspace.js`, `worker.js`, `bridge.js` transport/render code for browser APIs, DOM events, worker messaging, 8-page LRU result caching (including SQL pages) and WASM ABI marshalling. |
 | Tests and benchmarks | Python/Node harnesses generate synthetic fixtures and run differential, privacy, layout, grid and performance trials offline. |
 
 See [BLOOD-OWNERSHIP.md](BLOOD-OWNERSHIP.md) for the module-by-module migration manifest.
+
+Build tooling includes a macOS-portable `web.sh` and the GitHub Actions `Verify` workflow (`.github/workflows/ci.yml`) for engine, SQL grammar, worker and browser checks.
 
 ## Known limitations
 
 - Read-only by design: cell editing, schema editing, writes, transactions and saving changes are not available in this build.
 - Restricted SELECT grammar rather than arbitrary SQLite SQL; some valid SQLite syntax is rejected and comments/PRAGMA/EXPLAIN are not supported.
 - One standalone database per tab; no multi-tab database sessions, WAL/journal recovery, encrypted databases or remote URLs.
-- 100 MiB snapshot cap, 100-row pages, one sort key and one bound predicate at a time in the data grid; no lazy pager.
+- 100 MiB snapshot cap (103.6 MB file verified) under a 384 MiB WASM ceiling, 100-row pages, one sort key and one bound predicate at a time in the data grid; no lazy pager.
 - Large cells over 4 KiB can cause page refusal; JSON preview can round numbers; typed exports support REAL and BLOB values up to 4 KiB per cell.
 - Busy-worker cancellation still relies on a watchdog/worker termination and misses the 250 ms release target; session recovery is incomplete.
 - No service worker or installable offline cache under the v1 privacy contract; a fresh visit needs network access.
@@ -96,4 +100,4 @@ See [BLOOD-OWNERSHIP.md](BLOOD-OWNERSHIP.md) for the module-by-module migration 
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for the prioritized work plan covering cancellation, continuous scrolling, lossless exports, editor mode, full Blood migration and release gates.
+See [ROADMAP.md](ROADMAP.md) for the prioritized work plan covering cancellation, continuous scrolling, larger streamed exports, editor mode, full Blood migration and release gates.

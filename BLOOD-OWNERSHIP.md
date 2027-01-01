@@ -7,10 +7,10 @@ Goal: all product decisions, SQL policy, data processing and application state l
 | Module | Language | Responsibility | Status |
 |---|---|---|---|
 | `viewer.blood` → `engine.wasm` | Blood | Header validation, identifier quoting, browse SQL construction, bound predicates, exports (INTEGER/REAL/TEXT/BLOB/NULL), plan check, page/link helpers, restricted SELECT grammar/validator | **Product logic in Blood** |
-| `chrome.blood` → `chrome.wasm` | Blood + Blood Web | Theme and help header controls with inline Hugeicons via the pinned island ABI | **Product logic in Blood** |
+| `chrome.blood` → `chrome.wasm` | Blood + Blood Web | Theme and help header controls with inline Hugeicons via the pinned island ABI; Blood-inspired tokens in `style.css` and drop mark in `icon.svg` | **Product logic in Blood** |
 | `viewer.blood` SELECT section | Blood | Closed SELECT tokenizer, parser, reconstructor, function allowlist and bounds (export `bsqlite_select`) | Migrated from `select.js`; no JS fallback |
 | `bridge.js` | JavaScript host | Typed ABI marshalling, memory views, ByBigInt decimal-safe cell transport, 1 MiB file slices | Host adapter (candidate for generated bindings) |
-| `worker.js` | JavaScript host | Worker message transport, session/message validation, catalog checks, page cache, async file reads | Host adapter; policy/cache decisions targeted for Blood session module |
+| `worker.js` | JavaScript host | Worker message transport, session/message validation, catalog checks, 8-page LRU result cache including SQL pages, async file reads | Host adapter; policy/cache decisions targeted for Blood session module |
 | `host.js` | JavaScript host | Browser boot, file picker/drop, worker lifecycle/watchdog, DOM rendering, dialogs, clipboard, downloads, screen state | Host adapter; screen state targeted for Blood UI |
 | `workspace.js` | JavaScript host | Editor UI events, highlighting mirror, query builder, grid helpers, page formats, selection/copy, diff rendering | Host adapter; state/serializers targeted for Blood |
 | `patcher.js` | JavaScript host (generated) | Trimmed Blood Web DOM adapter (dynamic hooks and trusted-HTML insertion disabled) | Generated host adapter |

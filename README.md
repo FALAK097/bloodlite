@@ -14,7 +14,11 @@
 | **SQL workspace** | **Inspector · related record** |
 | ![SQL workspace](docs/screenshots/08-sql-join.png) | ![Inspector](docs/screenshots/06-inspector.png) |
 
-More in [docs/screenshots](docs/screenshots/README.md) · [FEATURES.md](FEATURES.md) · [ROADMAP.md](ROADMAP.md) · [WORKSPACE.md](WORKSPACE.md) · [FAQ](docs/FAQ.md)
+Screenshot gallery: [docs/screenshots](docs/screenshots/README.md) · [FEATURES.md](FEATURES.md) · [ROADMAP.md](ROADMAP.md) · [WORKSPACE.md](WORKSPACE.md) · [FAQ](docs/FAQ.md)
+
+## Theme
+
+Bloodlite uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: a near-black `#090909` ground, Blood red `#dc1f3a` and `#ff4258` accents, monospace typography, sharp borders and the Blood drop favicon mark in `icon.svg`. An optional light theme is available and there are no green/teal accents. Tokens and styles live in `style.css`; the header theme control is the Blood Web chrome island.
 
 ## Try it
 
@@ -37,15 +41,15 @@ See [SECURITY.md](SECURITY.md), [PRIVACY-REPORT.md](PRIVACY-REPORT.md), [docs/AR
 
 ## Features
 
-- **Open and browse:** start screen, picker, drag-and-drop, local Bookshop demo with a bundled **1,000,000-row** `records` table; standalone SQLite snapshots up to **100 MiB**, 100 tables and 128 columns; invalid, WAL, oversized and unsupported snapshots refused locally.
+- **Open and browse:** start screen, picker, drag-and-drop, local Bookshop demo with a bundled **1,000,000-row** `records` table; standalone SQLite snapshots up to **100 MiB** (verified opening a 103.6 MB file) under a 384 MiB WASM ceiling, 100 tables and 128 columns; invalid, WAL, oversized and unsupported snapshots refused locally.
 - **Command palette first:** a wide `Ctrl/⌘ K` palette searches tables, columns, tools and actions — open files/sample, switch tabs, filter, columns, exports, schema map, database info, search-all, exact row count, query commands, theme and help. No separate sidebar search box or rail clutter.
-- **Grid:** sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number rendering, explicit 100-row pages with Previous/Next/Jump, one bound predicate with type-aware operators, one sort column, literal `/` contains filter, **exact filtered row count** in Blood, cell and rectangular selection, spreadsheet-safe TSV copy.
+- **Grid:** sticky headers, row-number gutter, NULL/empty/whitespace/BLOB/number rendering, explicit 100-row pages with Previous/Next/Jump, one bound predicate with type-aware operators, one sort column, literal `/` contains filter, **Count rows** exact filtered count through Blood `bsqlite_count`, cell and rectangular selection, spreadsheet-safe TSV copy.
 - **Performance-aware grid:** both-axis virtualization above 32 columns with row/column recycling, focus retention and ~4.5× faster diagonal traversal on the 100-column fixture.
 - **Columns:** drag to reorder, focusable separators with keyboard 8 px resize and double-click reset, `Alt+ArrowLeft/Right` reorder, pin, hide and layout reset.
 - **Investigation:** full-page schema map with declared foreign-key arrows, full-page Other objects, Search all and Database info views with Back/Escape state preservation; record inspector with typed fields, bounded JSON preview, Unix-time hints, hex/binary preview and byte download; single-column **View related record** with return to the exact cell; **Explore** page profiling; **Compare snapshot** in an isolated worker.
 - **SQL workspace:** 12 session drafts, syntax highlighting, line-number gutter, active-line highlight, `Ln X, Col Y` cursor indicator, quote-aware bracket matching, multi-line Tab/Shift+Tab indentation, Enter auto-indent, simple Tab completion, identifier insertion, run selection or draft with `Ctrl/⌘ Enter`, last-20 history, visual query builder, restricted read-only SELECT grammar with joins, one non-recursive CTE, `IN` subqueries, grouping, ordering, selected aggregates, window and JSON functions.
-- **Exports:** typed JSON and spreadsheet-protected CSV up to 5,000 rows / 1 MiB (INTEGER, REAL, TEXT, BLOB/base64 and NULL up to 4 KiB per cell); page TSV, JSON Lines and Markdown; **selected-rows export** to CSV, TSV, typed JSON and JSON Lines from the Export dialog or command palette.
-- **Components and accessibility:** locally bundled **Hugeicons** throughout, custom accessible dropdowns replacing native-looking selects, custom Hugeicons checkboxes, icon-only dialog close buttons, polished buttons/inputs/tabs/drawers, system/dark/light themes, labelled dialogs, live status announcements, roving grid tab stop, `aria-sort`/`aria-rowcount`/`aria-colcount`, keyboard alternatives for column controls, mobile drawer/table picker, forced-colors styles and reduced-motion-safe transitions.
+- **Exports:** lossless typed JSON and spreadsheet-protected CSV up to 5,000 rows / 1 MiB (INTEGER, REAL, TEXT, BLOB/base64 and NULL up to 4 KiB per cell); page TSV, JSON Lines and Markdown; **selected-rows export** to CSV, TSV, typed JSON and JSON Lines from the Export dialog or command palette.
+- **Components and accessibility:** locally bundled **Hugeicons** sprite (`icons.svg`) and inline symbols throughout, custom accessible dropdowns replacing native-looking selects, custom Hugeicons checkboxes, icon-only dialog close buttons, polished buttons/inputs/tabs/drawers, system/dark/light themes including the Blood-inspired default, labelled dialogs, live status announcements, roving grid tab stop, `aria-sort`/`aria-rowcount`/`aria-colcount`, keyboard alternatives for column controls, mobile drawer/table picker, forced-colors styles and reduced-motion-safe transitions.
 
 Full status and boundaries: [FEATURES.md](FEATURES.md) · [WORKSPACE.md](WORKSPACE.md) · [STATUS.md](STATUS.md).
 
@@ -58,7 +62,7 @@ The application logic target is **Blood owns the product**; only the browser hos
 | Engine | Pinned `anomalyco/blood` `bsqlite.cabi` compiled to WASM by Blood 0.0.26, Binaryen `-Oz`, memory capped at 6,144 pages (384 MiB), no host imports. |
 | `viewer.blood` → `engine.wasm` | Header validation, identifier quoting, browse SQL construction, bound predicates, pagination/link helpers, lossless typed CSV/JSON serialization and the **full closed SELECT tokenizer/validator/reconstructor and read-only plan check**. |
 | `chrome.blood` → `chrome.wasm` | Blood Web theme/help island using the pinned generic island ABI and inline Hugeicons SVG symbols. |
-| JavaScript host | Thin `bridge.js`, `worker.js`, `host.js`, `workspace.js` and generated `patcher.js` for transport, rendering and browser APIs. See [docs/FAQ.md](docs/FAQ.md) for why zero JavaScript is not technically possible in a browser. |
+| JavaScript host | Thin `bridge.js`, `worker.js` (8-page LRU result cache including SQL pages), `host.js`, `workspace.js` and generated `patcher.js` for transport, rendering and browser APIs. See [docs/FAQ.md](docs/FAQ.md) for why zero JavaScript is not technically possible in a browser. |
 
 See [BLOOD-OWNERSHIP.md](BLOOD-OWNERSHIP.md) for the module manifest and migration queue.
 
@@ -79,7 +83,7 @@ macOS arm64 path used for this repository's local builds:
 # Download Blood 0.0.26 macos-arm64 and check out pinned blood + blood-web commit SHAs, then:
 export PATH=/path/to/blood-0.0.26:$PATH
 bash compile.sh /path/to/pinned/blood
-bash web.sh /path/to/pinned/blood-web
+bash web.sh /path/to/pinned/blood-web   # portable macOS/GNU-BSD shell script
 python3 build.py
 ```
 
@@ -87,7 +91,7 @@ For HTML/CSS/host-adapter-only edits, run `python3 build.py` while `engine.wasm`
 
 ## Verify
 
-The test environment used Python 3.12, SQLite 3.53.1, Node 24.22.3, Playwright 1.62.0 and Chromium. Browser tests can use any Chromium via `CHROMIUM=/path/to/chromium`; they start their own loopback server. Use synthetic data only.
+The test environment used Python 3.12, SQLite 3.53.1, Node 24.22.3, Playwright 1.62.0 and Chromium. GitHub Actions runs the `Verify` workflow (`.github/workflows/ci.yml`) for build, engine, SQL grammar and browser tests. Browser tests can use any Chromium via `CHROMIUM=/path/to/chromium`; they start their own loopback server. Use synthetic data only.
 
 ```sh
 python3 -m pip install playwright==1.62.0
@@ -108,7 +112,7 @@ The normal suite passes. `test.py --release` still fails the known busy-worker c
 
 ## Deploy
 
-Production is Cloudflare Pages project `bloodlite`, connected to GitHub `FALAK097/bloodlite` branch `main`, with `dist/` committed as the published artifact (`build_command` skips toolchain rebuilds on the Pages image). Every push to `main` triggers a production deployment. The custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the Pages project via a proxied CNAME to `bloodlite.pages.dev`. No Cloudflare Worker, proxy, analytics, Functions, KV, D1, R2 or server-side database exists; only the browser's local Web Worker is used.
+Featured live URL: https://bloodlite.morrowoodstudio.dev. Production is Cloudflare Pages project `bloodlite`, connected to GitHub `FALAK097/bloodlite` branch `main`, with `dist/` committed as the published artifact (`build_command` skips toolchain rebuilds on the Pages image). Every push to `main` triggers a production deployment. The custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the Pages project via a proxied CNAME to `bloodlite.pages.dev` (Active, SSL enabled). The former `bloodlite-edge` Cloudflare Worker has been removed; no Cloudflare Worker, proxy, analytics, Functions, KV, D1, R2 or server-side database exists. Only the browser's local Web Worker is used.
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for headers, verification, rollback and security notes. After a deployment, verify headers/hashes with `curl` and the [deployed benchmark](benchmarks/README.md#check-a-live-cloudflare-deployment).
 

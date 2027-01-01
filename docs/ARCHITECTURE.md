@@ -5,7 +5,7 @@ Bloodlite is a static, local-only SQLite viewer built with [Blood](https://blood
 ## Runtime shape
 
 ```text
-index.html + style.css
+index.html + style.css + icon.svg + icons.svg (Hugeicons sprite)
         │
         └── one fingerprinted module (dist/assets/*.js)
               ├── Blood Web UI island (chrome.wasm, theme/help chrome with inline Hugeicons)
@@ -29,7 +29,7 @@ In-memory copy of the SQLite snapshot (never written back to the File)
 
 ## Where Blood runs
 
-- **`viewer.blood` → `engine.wasm`** (compiled with pinned Blood `0.0.26` and `bsqlite.cabi` at `3a4ccc4d…`, optimized with Binaryen `-Oz`): header validation up to 100 MiB, quoted identifier generation, bound browse/filter/sort SQL, catalog checks, typed CSV/JSON serialization for INTEGER/REAL/TEXT/BLOB/NULL, page/link helpers, the complete SELECT grammar/validator and read-only prepared-statement plan check.
+- **`viewer.blood` → `engine.wasm`** (compiled with pinned Blood `0.0.26` and `bsqlite.cabi` at `3a4ccc4d…`, optimized with Binaryen `-Oz`): header validation up to 100 MiB (a 103.6 MB file has been opened), quoted identifier generation, bound browse/filter/sort SQL, catalog checks, lossless typed CSV/JSON serialization preserving INTEGER, REAL, TEXT, BLOB/base64 and NULL, exact filtered row count via `bsqlite_count`, page/link helpers, the complete SELECT grammar/validator and read-only prepared-statement plan check. Memory is capped at 6,144 pages (384 MiB).
 - **`chrome.blood` → `chrome.wasm`** (compiled with pinned Blood Web `49f7dca…`): theme/help chrome island using the generic `bw_open`/`bw_mount`/`bw_event` island ABI and Hugeicons `<use>` symbols from the inline sprite.
 - The JavaScript `select.js` parser has been **removed**; the closed SELECT tokenizer, validator and reconstructor now live in `viewer.blood` and are exported as `bsqlite_select`. `BLOOD-OWNERSHIP.md` tracks the module-by-module manifest.
 
@@ -52,7 +52,11 @@ Every message carries `v` (protocol version), `id` (monotonic request ID), `sid`
 | `{request:{action:15, ...}}` | Bounded snapshot-compare extraction (single primary key, ≤100 rows). |
 | `{request:{format}}` | Blood serializer for typed JSON or spreadsheet-safe CSV; bypasses page cache. |
 
-The worker keeps a bounded four-page LRU browse cache, per-table metadata cache and immutable snapshot state. Closing terminates the worker and clears the cache; replacement always uses a fresh worker before fully ingesting the new file.
+The worker keeps a bounded 8-page LRU result cache covering both browse and SQL pages, a per-table metadata cache and immutable snapshot state. Closing terminates the worker and clears the cache; replacement always uses a fresh worker before fully ingesting the new file.
+
+## Appearance
+
+The interface uses a Blood-inspired dark ink + crimson/red theme matching https://blood-lang.org/: ground `#090909`, Blood red `#dc1f3a`/`#ff4258`, monospace typography, sharp borders and the Blood drop favicon mark in `icon.svg`, with an optional light theme and no green/teal accents. Tokens live in `style.css`; the header theme control runs in `chrome.blood` and Hugeicons load from the local `icons.svg` sprite plus inline symbols.
 
 ## Value handling
 
@@ -69,9 +73,9 @@ Cells are typed across the ABI: NULL (`null`), signed 64-bit integers (`BigInt`,
 
 1. `bootstrap.sh` fetches pinned Blood, Blood Web, LLVM/Binaryen tooling and builds in a disposable directory (Linux x86-64 path; macOS can use the published arm64 Blood compiler with the same `compile.sh`/`web.sh` steps).
 2. `compile.sh` copies `viewer.blood` into the pinned `bsqlite.cabi` checkout and builds `engine.raw.wasm`; `optimize.sh` runs Binaryen `-Oz --all-features` to produce `engine.wasm`.
-3. `web.sh` builds the trimmed theme island into `chrome.wasm` and generates a safe `patcher.js` without dynamic hooks or trusted-HTML insertion.
+3. `web.sh` (macOS-portable, GNU/BSD shell compatible) builds the trimmed theme island into `chrome.wasm` and generates a safe `patcher.js` without dynamic hooks or trusted-HTML insertion.
 4. `fixture.demo()` generates the deterministic Bookshop + 1,000,000-row `records` database; `build.py` caps WASM memory to 6,144 pages (384 MiB), gzip-compresses the engine and demo, embeds engine/UI WASM/sample/worker source as build-generated constants, fingerprints CSS/JS and writes `dist/` with `_headers`, `icon.svg` and `icons.svg`.
 
 ## Deployment shape
 
-Cloudflare Pages serves the static `dist/` artifact from the GitHub repository at `bloodlite.pages.dev`; the custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the same Pages project with a proxied CNAME. No Cloudflare Worker or application backend exists. All application content, headers and CSP come from the committed artifact; `_headers` sets `public, no-transform` so the zone does not inject analytics beacons. No logs, analytics or database data are sent to Cloudflare beyond normal static-asset HTTP requests.
+Cloudflare Pages project `bloodlite` serves the static `dist/` artifact from the GitHub repository at `bloodlite.pages.dev`; the custom domain `bloodlite.morrowoodstudio.dev` is attached directly to the same Pages project with a proxied CNAME (Active, SSL enabled). The former `bloodlite-edge` Cloudflare Worker has been removed; no Cloudflare Worker, proxy or application backend exists. All application content, headers and CSP come from the committed artifact; `_headers` sets `public, no-transform` so the zone does not inject analytics beacons, and the strict CSP is verified on the live domain. No logs, analytics or database data are sent to Cloudflare beyond normal static-asset HTTP requests.

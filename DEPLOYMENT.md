@@ -1,6 +1,6 @@
 # Deployment
 
-**Production origin:** https://bloodlite.morrowoodstudio.dev  
+**Production origin:** https://bloodlite.morrowoodstudio.dev (custom domain Active, SSL enabled)
 **Cloudflare Pages origin:** https://bloodlite.pages.dev  
 **GitHub repository:** https://github.com/FALAK097/bloodlite (branch `main`)
 
@@ -18,7 +18,7 @@ dist/
     <hash>.js       Blood engine (gzip WASM), UI island, sample, worker source, host adapters
 ```
 
-There is no runtime API, Functions, D1, KV, R2, server-side database or analytics. `dist/` is built locally or in CI with `bash bootstrap.sh` (Linux) or `bootstrap.sh`-equivalent steps, then committed so Cloudflare Pages can publish it without rebuilding the pre-alpha Blood toolchain on the Pages image (the Pages build image's older glibc cannot execute the pinned Debian 13 LLVM binaries).
+There is no runtime API, Worker, proxy, Functions, D1, KV, R2, server-side database or analytics. The former `bloodlite-edge` Worker has been removed; the custom domain is served directly by Pages. `dist/` is built locally or in CI (`.github/workflows/ci.yml`) with `bash bootstrap.sh` (Linux) or the macOS `compile.sh`/portable `web.sh` steps, then committed so Cloudflare Pages can publish it without rebuilding the pre-alpha Blood toolchain on the Pages image (the Pages build image's older glibc cannot execute the pinned Debian 13 LLVM binaries).
 
 ## GitHub → Cloudflare Pages
 
@@ -34,9 +34,9 @@ Every push to `main` triggers a GitHub-connected Pages build and production depl
 
 ## Custom domain
 
-`bloodlite.morrowoodstudio.dev` is attached **directly to the Cloudflare Pages project `bloodlite`** as a custom domain. The proxied CNAME record in zone `morrowoodstudio.dev` is `bloodlite` → `bloodlite.pages.dev`. No Cloudflare Worker, proxy, Functions or runtime backend exists for Bloodlite; the only worker is the browser's local Web Worker.
+`bloodlite.morrowoodstudio.dev` is attached **directly to the Cloudflare Pages project `bloodlite`** as a custom domain (Active, SSL enabled). The proxied CNAME record in zone `morrowoodstudio.dev` is `bloodlite` → `bloodlite.pages.dev`. The former `bloodlite-edge` Cloudflare Worker has been removed; no Cloudflare Worker, proxy, Functions or runtime backend exists for Bloodlite. The only worker is the browser's local Web Worker.
 
-The Pages `_headers` file sets `Cache-Control: public, no-transform` on `/` so the Cloudflare zone does not inject a Web Analytics beacon into the HTML (the strict CSP would block it anyway). Live verification confirms no beacon and only the four app requests occur at boot.
+The Pages `_headers` file sets `Cache-Control: public, no-transform` on `/` so the Cloudflare zone does not inject a Web Analytics beacon into the HTML (the strict CSP would block it anyway). Live verification confirms no beacon, the strict CSP headers listed below, and only the app requests occur at boot.
 
 ## Headers verified on production
 
@@ -55,7 +55,7 @@ cache-control: public, no-transform (document via _headers; prevents zone script
 ## Verify a deployment
 
 ```sh
-# Headers and body (local resolver can bypass with a known Cloudflare edge IP)
+# Headers and body (local resolver can bypass with a known Cloudflare anycast IP)
 curl -sS -I https://bloodlite.morrowoodstudio.dev/
 curl -sS https://bloodlite.morrowoodstudio.dev/ | head
 

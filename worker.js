@@ -5,9 +5,23 @@ let session,
   catalog,
   demo
 const metadata = new Map()
-// One immutable snapshot per worker. Keep at most four bounded browse
-// pages. Exports, metadata and the sample join always run independently.
+// One immutable snapshot per worker. Keep at most eight bounded result
+// pages (browse and SQL, LRU). Exports, metadata and the sample join always
+// run independently.
+const PAGE_CACHE_LIMIT = 8
 const pages = new Map()
+function remember(key, page) {
+  pages.delete(key)
+  pages.set(key, page)
+  while (pages.size > PAGE_CACHE_LIMIT) pages.delete(pages.keys().next().value)
+}
+function cached(key) {
+  if (!key || !pages.has(key)) return null
+  const hit = pages.get(key)
+  pages.delete(key)
+  pages.set(key, hit)
+  return hit
+}
 function pageKey(q) {
   return JSON.stringify([
     q.table,
@@ -55,12 +69,16 @@ onmessage = async ({ data: m }) => {
     const q = m.request
     if ('compiled' in q) throw Error()
     if (q.action === 12) {
+      const key = q.format ? null : JSON.stringify([12, q.sql, q.skip])
+      const hit = cached(key)
+      if (hit) return reply(hit)
       try {
         const compiled = api.select(q.sql, catalog.rows, q.skip, !!q.format)
         const out = api.query({ compiled, format: q.format })
         if (!q.format) {
           out.next = q.skip + 100
           out.previous = Math.max(0, q.skip - 100)
+          remember(key, out)
         }
         return reply(out)
       } catch (err) {
@@ -168,12 +186,8 @@ onmessage = async ({ data: m }) => {
     if (q.op && !info.rows.some((r) => r[1] === q.field)) throw Error()
     if (q.dir && !info.rows.some((r) => r[1] === q.sort)) throw Error()
     const key = q.format ? null : pageKey(q)
-    if (key && pages.has(key)) {
-      const hit = pages.get(key)
-      pages.delete(key)
-      pages.set(key, hit)
-      return reply(hit)
-    }
+    const hit = cached(key)
+    if (hit) return reply(hit)
     const out = api.query(q)
     if (!q.format) {
       out.previous = api.page(q.skip, 1)
@@ -187,8 +201,7 @@ onmessage = async ({ data: m }) => {
         if (target && api.link(arity, 1, +ok))
           out.links.push({ table, field, target })
       }
-      if (pages.size === 4) pages.delete(pages.keys().next().value)
-      pages.set(key, out)
+      remember(key, out)
     }
     reply(out)
   } catch {

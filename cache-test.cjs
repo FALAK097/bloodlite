@@ -30,6 +30,7 @@ const context = vm.createContext({
       if (q.op === 10) return { rows: [] }
       return { rows: [[++calls]] }
     },
+    select: () => 'SELECT 1',
     page: () => 0,
   }),
 })
@@ -74,8 +75,15 @@ async function test() {
     assert.equal(await page({}), first)
   }
   assert.notEqual(await page({ format: 1 }), await page({ format: 1 }))
-  for (let skip = 100; skip <= 400; skip += 100) await page({ skip })
+  for (let skip = 100; skip <= 800; skip += 100) await page({ skip })
   assert.notEqual(await page({}), first)
+  // SQL result pages are cached by exact statement and offset, exports bypass.
+  const sqlReq = (changes = {}) => ({ request: { action: 12, sql: 'SELECT 1', skip: 0, ...changes } })
+  const firstSql = (await send(sqlReq())).result.rows[0][0]
+  assert.equal((await send(sqlReq())).result.rows[0][0], firstSql)
+  assert.notEqual((await send(sqlReq({ skip: 100 }))).result.rows[0][0], firstSql)
+  assert.notEqual((await send(sqlReq({ format: 1 }))).result.rows[0][0], firstSql)
+  assert.notEqual((await send(sqlReq({ format: 1 }))).result.rows[0][0], firstSql)
   assert.equal((await send({ file })).error, -4)
   console.log(
     'Worker page identity, LRU eviction, export bypass and isolation passed',
